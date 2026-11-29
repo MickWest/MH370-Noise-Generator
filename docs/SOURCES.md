@@ -1,0 +1,52 @@
+# Sources
+
+## The videos (in `videos/`)
+
+| Video | YouTube | Archived copy that we used | Bytes | SHA-256 |
+|---|---|---|---:|---|
+| "Satellite Video: Airliner and UFOs", stereo side by side, 1280 x 720, 24 fps, 2,959 frames (content ends at frame 1641) | `5Ok1A1fSzxY`, posted 19 May 2014 by "RegicideAnon" | https://web.archive.org/web/2oe_/http://wayback-fakeurl.archive.org/yt/5Ok1A1fSzxY (capture of 26 May 2014, YouTube format 84) | 12,453,139 | `e657503400d3207f80d582cf3cd258dbe9da2315e9fd90f74940bbdbbe54dd55` |
+| The same satellite video, 2D, one view of 1280 x 720, 24 fps, 2,959 frames | `5Ok1A1fSzxY` | https://web.archive.org/web/20140101000000oe_/http://wayback-fakeurl.archive.org/yt/5Ok1A1fSzxY (capture of 26 May 2014, YouTube format 22) | 12,517,633 | `02b487529131a7a2e9edd5fd87cc3ce1f0f8681cff3a7572da3172c57688f494` |
+| "UAV-Captures Airliner and UFOs", thermal, 1280 x 720, 24 fps, 3,282 frames | `ShapuD290K0`, posted 12 June 2014 by "RegicideAnon" | https://web.archive.org/web/2oe_/http://wayback-fakeurl.archive.org/yt/ShapuD290K0 (capture of 7 January 2019, YouTube format 22; the stream is a YouTube re-encode of 21 August 2016) | 17,297,887 | `f11499cc30c23b6ab3cc3284bf601597c16f243e828b55d93a039fbecc07d251` |
+
+`videos/drone.mp4`, `videos/satellite.mp4` and `videos/satellite_2d.mp4` are byte for byte the same as these
+archived copies: see
+`docs/PROVENANCE.md`, and run `tools/check_provenance.py` to check it yourself. Other copies (re-uploads, the Vimeo compilation of
+August 2014, screen recordings) are other encodes: frame numbers can differ and the noise is weaker. The tools
+print the SHA-256 of their input and say whether it is one of the files above.
+
+## The plug-in builds that were read (not in this repository)
+
+| Build | File | SHA-256 |
+|---|---|---|
+| After Effects 2026, version 26.5.0 (arm64 and x86_64) | `Adobe After Effects 2026/Plug-ins/Effects/AddGrain.plugin/Contents/MacOS/AddGrain` | `a7a76a26d5a1937bbe6d373bd23bf55093b81d64afc1edad4f1b0975a9370470` |
+| After Effects 2025, version 25.6.6 | `Adobe After Effects 2025/Plug-ins/Effects/AddGrain.plugin/Contents/MacOS/AddGrain` | `4f9fd3c60ff8cfe5681b2ab692ebf8d60c67e6e58cfc7a3ab311ba4cc2ef3db3` |
+| Grain Surgery 2.0 for After Effects, demo, Windows ("Add Grain 2.0", "Mar 28 2002") | `AddGrain_DEMO.aex` (1,097,728 bytes), inside the installer in the archive below | `f7257bcf598fecfc7e3183d4481d926fd993ea3e35fc15840a41c560a9665344` |
+
+The 2002 demo is the vendor's own download as archived by the Wayback Machine on 23 June 2002:
+https://web.archive.org/web/20020623124157id_/http://www.visinf.com:80/user/GrainSurgeryFDV2Demo.zip?ID=106&ni
+(SHA-256 of the ZIP: `26f282319ebf1a911d8382a5b704e2aaf33bc8918f8bca7814857f39ccad4732`). The installer inside it
+(MindVision Installer VISE) can be unpacked without running it: its archive starts at the marker `ESIV` at offset
+69,632; each file is at its entry position + 69,632, with each byte pair swapped, then raw deflate. This is given for
+scholarly research into a 24-year-old program; the demo is the vendor's own free download as archived in 2002, and it
+is not included here (`LICENSE`, exception 4).
+
+## Our renders
+
+After Effects 2026 (26.5.0), macOS, a gray solid of 720 x 540 at 24 fps with Add Grain at default settings (Viewing
+Mode = Final Output), Apple ProRes 4444. `data/render_samples/` holds crops (layer pixels x 64-255, y 64-191) as 16-bit
+RGB. The full renders are not included; their SHA-256: Random Seed 0, 240 frames
+`16d2db2d81c114671b19fa600a51d9860e659f7fe0947295b886464516269664`; Random Seed 7, 240 frames
+`720f3206dfb7586d662e924f9dc4b63dcc7f5a3c54877c0b2592ca6037a599e5`.
+
+## References
+
+- W. H. Press, S. A. Teukolsky, W. T. Vetterling, B. P. Flannery, *Numerical Recipes in C*, 2nd edition (Cambridge
+  University Press, 1992), section 7.1 (`ran2`) and section 7.2 (`gasdev`). A public implementation of the same
+  generator: GNU Scientific Library, https://sources.debian.org/src/gsl/2.6%2Bdfsg-2/rng/ran2.c
+- P. L'Ecuyer, "Efficient and portable combined random number generators", *Communications of the ACM* 31 (1988).
+- Visual Infinity, Grain Surgery documentation for Apple Shake, archived 16 August 2003:
+  https://web.archive.org/web/20030816080255id_/http://www.visinf.com/gs/shake/doc/AGshake.jsp
+- Metabunk, the main thread on the videos:
+  https://www.metabunk.org/threads/alleged-flight-mh370-ufo-teleportation-videos-hoax.13104/ ; the noise thread:
+  https://www.metabunk.org/threads/mh370-teleportation-video-synthetic-repeating-noise.15140/ ; doctorpangloss,
+  17 August 2023: https://www.metabunk.org/posts/298824/

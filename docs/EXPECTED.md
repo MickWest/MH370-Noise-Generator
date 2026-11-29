@@ -1,0 +1,95 @@
+# Expected results
+
+Our numbers for each step, from runs of the tools in this repository on 28 November 2026 (Python 3.11, NumPy 2,
+OpenCV 5, FFmpeg 7, macOS arm64). If you want to work blind, read this only after your own run. Small differences in
+the last digit can come from other library versions; a different ranking or a different key is a real difference.
+
+## Step 1: the generator
+
+| Check | Result |
+|---|---|
+| `addgrain_noise.py --selftest` | passed; raw noise mean 0.0010, standard deviation 0.9998 |
+| `crosscheck_c.py` | 12,000 tiles; largest difference between the Python and the C implementation 1.6e-5; 0 tiles differ by more than 0.001 |
+| `check_render.py`, Test A | 16 of 16 seed-7 frames k match seed-0 frame k XOR 7, NCC 1.000 |
+| Test B, fit on frame 0 | NCC R 0.963, G 0.977, B 0.953 |
+| Test B, held-out frames 1, 7, 31, 32, 33, 47 | R 0.962-0.964, G 0.976-0.977, B 0.949-0.952; control (frame index + 1): \|NCC\| at most 0.033 |
+| Test C (our render with Animation Speed 0.25, not included) | frame k = frame index floor(k / 4): NCC 0.976-0.977 at frames 1-159; frame index k: \|NCC\| at most 0.021 |
+
+## Step 2: the videos
+
+| Check | Result |
+|---|---|
+| `check_provenance.py` | all three files: the archive's index digest equals the file's SHA-1, and a full download has the same SHA-256 (`docs/PROVENANCE.md`) |
+| `stereo_check.py` (frames 80, 320, 1000, 1400) | 2D frame f = stereo frame f (NCC 0.978-0.992; other pictures 0.449-0.964); left eye = 2D squeezed 2:1, shift 0.00 px; right eye = 2D shifted sideways: one shift fits each of 64 bands of 40 rows, median NCC 0.968 (0.421 with no shift), shift +6.40 to +6.55 px at the top, +2.65 to +3.40 px at the bottom; both eyes lit only in columns 25-614 |
+
+## Step 3: the drone video
+
+**Search** (frame 994, offsets 0-2047): offset **36**, NCC 0.123. Second best: offset 1841, 0.031. All 2,048 offsets:
+median 0.016, standard deviation 0.005.
+
+**Scan** (`--step 7`): 206 held-out frames in 31 noise phases (the fit phase left out). Offset 36 above all five controls
+in **206 of 206** frames; median NCC 0.167 (0.027-0.394).
+
+| Control offset | Median NCC | Largest NCC |
+|---|---:|---:|
+| 35 | 0.017 | 0.054 |
+| 37 | 0.008 | 0.046 |
+| 4 | -0.011 | 0.018 |
+| 68 | -0.012 | 0.017 |
+| 100 | 0.000 | 0.028 |
+
+- Random Seed (mean over frames 578, 960, 1300): 0 gives 0.370; 1, 2, 3, 7, 16, 32, 64 and 99 give -0.033 to 0.004.
+- Layer shift in x and in y: 0.370 at 0, 0.338-0.361 at 3 grain pixels, 0.270-0.312 at 6, at most 0.037 at 16 or 64.
+- Frames 1193-1198 at the nominal place: 1193, 1194, 1197, 1198 give 0.047-0.080; 1195 and 1196 give about 0. Frame
+  1195 gives 0.066 with the layer moved +160 video pixels, frame 1196 gives 0.057 with it moved -160.
+- With `--step 16` (the first run, two noise phases): 94 of 94, median 0.167 (0.029-0.460).
+
+**Frames 1083 and 1132** (`paste_check.py`, `docs/PASTE.md`; NCC by distance from the airliner outline in frame
+1083):
+
+| Distance (px) | Own grain (1119) | Frame 1132's grain, pasted (1168) | Controls 1167, 1169, 1232 | Frame 1084, own | Frame 1132, own |
+|---|---:|---:|---:|---:|---:|
+| 0-40 | 0.007 | 0.024 | -0.050 to -0.001 | 0.017 | 0.012 |
+| 40-80 | 0.018 | 0.151 | 0.014 to 0.025 | 0.149 | 0.122 |
+| 80-110 | 0.037 | 0.222 | -0.007 to 0.016 | 0.230 | 0.206 |
+| 110-150 | 0.227 | 0.100 | -0.044 to -0.023 | 0.336 | 0.366 |
+| 150-250 | 0.321 | 0.035 | -0.011 to 0.000 | 0.368 | 0.366 |
+| beyond 250 | 0.322 | -0.023 | -0.028 to -0.005 | 0.245 | 0.319 |
+
+## Step 4: the satellite video
+
+**Search** (strip -3, pictures 13-29, all 2,048 keys):
+
+| Copy | Best key | NCC | Second best | Median, all keys |
+|---|---|---:|---:|---:|
+| 2D copy (default) | **29** (sv 2.05, offset 2074) | 0.480 | 0.074 (key 1542) | 0.046 |
+| Left eye (`--view eye`) | **29** (sv 2.05, offset 2074) | 0.456 | 0.067 (key 1542) | 0.046 |
+
+**Hold-out**: H0 = 0, A = 32, so frame index = picture + 1 in block 0. Blocks 1-4, nothing fitted, 200 distinct random
+keys for each test:
+
+| Copy | Tests | Predicted key above all 200 random keys | NCC of the predicted keys | Best random key in each test |
+|---|---:|---:|---:|---:|
+| 2D copy | 24 | **24** | 0.085-0.460 | 0.029-0.052 |
+| Left eye | 24 | **24** | 0.073-0.410 | 0.031-0.051 |
+
+**Frame-fixed control** (`--layer frame --x-shift X search`, X = 0, 4, ..., 36): the best key at each position scores
+0.070-0.094 (median of all keys 0.047 at every position); the best over all positions is key 30 at X = 32, 0.094.
+
+In block 0 several H0 values give the same keys, so they tie exactly; the first (0) is taken. The hold-out blocks then
+test that choice.
+
+## A second, separate implementation
+
+A second agent wrote its own generator (the C file in `tools/reference_c/`) and its own pixel tests from a separate
+reading of the plug-in, with knowledge of the claimed result. Only its C generator is in this repository; its pixel
+tests are not, so the numbers below cannot be repeated with these tools. With other crops, filters and controls:
+
+- Render: one 7 x 7 filter fitted on frame 0, seven other frames: median NCC R 0.957, G 0.971, B 0.945; wrong frames
+  below 0.036.
+- Drone: offset +36 first among 2,048 on frame 961 (0.191, next 0.058). A joint search over 100 Random Seeds and 2,048
+  offsets on frames 987-988 chose seed 0 and +36. A frozen filter beat all five controls on 48 of 49 frames in 30 noise
+  phases (median 0.378); the miss was jump frame 1196, which fits with the layer moved -160 pixels.
+- Satellite (left eye, its own track and geometry): key 29 and phase 22 first among 2,560 on picture 21 (0.628, next
+  0.253). With the geometry held fixed, the prediction beat all wrong keys on 73 of 76 strips through picture 158 and
+  on 35 of 36 strips from pictures 162-203, and on only 4 of 41 strips from pictures 229-325, where the layer changes.

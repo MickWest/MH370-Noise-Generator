@@ -1,0 +1,133 @@
+# Method, controls and weak points
+
+Terms. **Frame**: one image of a video file, counted from 0 in decode order. **Picture**: one new image of the
+scene; the satellite video shows a new picture on every 4th frame (picture g = frames 4g to 4g+3). **NCC**:
+normalized cross-correlation, 1 for a perfect linear match, 0 for none. **Noise phase**: the frame index mod 32,
+which selects one of the 32 noise pictures. **Key**: the column number of a 32-pixel strip after the XOR rule.
+
+## Step 1: the generator against After Effects
+
+- Test A needs no generator: a render with Random Seed 7 is compared with a render with Random Seed 0, frame by
+  frame. The rule predicts that seed-7 frame k is seed-0 frame k XOR 7.
+- Test B: raw noise from `tools/addgrain_noise.py` (3 channels), and one linear filter for each output channel (a
+  7 x 7 window over the 3 raw channels: 147 values), fitted by least squares on frame 0. The filter stands in for the
+  stages that were not read (blur, color). It is then held fixed and scored on other frames. Control: the same
+  filter with the frame index of the next frame.
+- Test C: the same filter on a render with Animation Speed 0.25: the rule predicts frame index floor(k / 4).
+
+## Step 3: the drone video
+
+**Measured noise.** The blue-difference (Cb) plane of the video (640 x 360), the picture area x 81-558 and y 5-354.
+A band-pass (Gaussian 0.6 px minus Gaussian 2.5 px). The mean over frames 0-1488 is subtracted: the scene moves and
+the noise changes, but the screen overlay stays, so this removes the overlay and the fixed part. Pixels where that
+mean is large (the overlay) are set to 0.
+
+**Prediction.** Raw noise for frame index = frame + offset, Random Seed 0, on a layer of 1920 x 1080 grain pixels
+whose origin is the frame origin, at 2/3 size: one Cb pixel is 3 x 3 grain pixels. Each raw channel is blurred, area
+averaged to the Cb grid and band-passed like the video.
+
+**Search** (one frame, all offsets). For each offset, three channel weights are fitted by least squares (and the best
+of 9 shifts of one pixel). Every wrong offset gets the same freedom, so the other 2,047 offsets are the controls.
+The measure is how far the best offset stands above the rest, not a probability.
+
+**Scan** (many frames, one offset). One filter (5 x 5 window x 3 channels = 75 values) is fitted on frames 994 and
+1026 and then held fixed. Frames with the same noise phase as these two are left out. Each held-out frame is scored
+at the offset and at five wrong offsets: -1, +1 (neighbor pictures), -32, +32 and +64 (the same picture with the
+strips in another order, so these test the strip placement). Then: Random Seed values other than 0, the layer moved
+by up to 64 grain pixels, and frames 1193-1198, where the layer jumps.
+
+## Step 4: the satellite video
+
+**Measured noise.** The 2D copy (`videos/satellite_2d.mp4`, 1280 x 720), the closest copy of the upload that is
+available, at the first frame of each picture. The stereo copy's left eye is the same picture squeezed 2:1 across
+(`docs/STEREO.md`); `--view eye` repeats every test on it as a check. All geometry values below are in left-eye pixels
+(640 across); on the 2D copy x coordinates are doubled, and so is the band-pass width across. The background
+photo stands still in 9 stretches ("holds"); in each hold the temporal median is subtracted, which removes the
+background and leaves the noise and the moving airliner. A band-pass (Gaussian 1 px minus Gaussian 6 px).
+
+**Inputs from the earlier pattern analysis** (measured before the generator was known, and used here as given):
+the hold ranges; the noise layer moves with the airliner (`data/satellite_airliner_track.csv`); the strips are 39.8
+left-eye pixels wide with edges at airliner x + 21 + 39.8 c; blocks of 32 pictures start at picture 31. A patch is the
+inner 24 pixels of one strip, rows 30-689, with the rows near the airliner left out.
+
+**Prediction.** The raw noise of one 32-pixel column with key K at noise phase (g + 1) mod 32, Random Seed 0;
+Add Grain's default filter (`data/addgrain_default_filter.json`); luma (0.299 R + 0.587 G + 0.114 B); resampled to
+eye pixels (39.8 / 32 across, sv pixels down for each grain row); band-passed like the video.
+
+**Search** (one strip, 9 pictures of one block, all 2,048 keys). The pictures are shifted against each other by the
+airliner track. Free values: the key, the vertical scale sv (2.05 or 2.49) and one vertical offset common to all 9
+pictures. Every wrong key is a control.
+
+**Hold-out.** The XOR rule gives the key of strip c in block b as (A + c) XOR (H0 + b). H0 is chosen on five other
+strips of block 0 (the fitted block); A follows from the found key. Then the keys of blocks 1-4 are predicted with
+nothing fitted, at the fixed geometry (each score the best of 5 vertical positions within 2 pixels), and each is
+scored against 200 random keys at the same geometry with the same freedom.
+
+**Frame-fixed control** (`--layer frame`). The search and the hold-out already test that the grain moves with the
+airliner: over pictures 13-29 the airliner moves 73 px across (about two strips) and 125 px down, so a grain fixed to the
+frame would give each picture another key and other rows, and no single key could fit all nine; the hold-out then works
+in holds where the airliner moves 244-337 px. This control shows the same thing directly. The same search, but the grain
+layer stays fixed to the frame at the airliner's place in the first picture, with its sideways position scanned in ten
+steps across one strip width (all 2,048 keys, both scales, every vertical offset at each step). If the grain were laid
+over the finished picture, this layer would fit as well as the moving one. Result: the best key over all ten positions
+scores 0.094 (at each position the best is 0.070-0.094 and the median 0.047), against 0.480 for the moving layer. Keys
+29-31 rise a little (0.077-0.094) because the fixed layer matches the moving one in the first picture and drifts away
+from it as the airliner moves.
+
+## What was fitted, and where each value came from
+
+Every test has values that were chosen or fitted on the same video. The controls get the same values, so they cannot
+make a wrong setting look right, but a reader should know them.
+
+| Value | Where it came from |
+|---|---|
+| The generator (seeding, `ran2`, the Gaussian) | Read in the plug-in code; tested on After Effects renders. Nothing fitted on the videos |
+| Random Seed 0 | Add Grain's default. Tested: seeds 1, 2, 3, 7, 16, 32, 64 and 99 score at chance on the drone video (the second check tried all of 1-99) |
+| Drone frame offset + 36 | Searched over all 2,048 values on frame 994; then held fixed for every other frame |
+| Drone layer 1920 x 1080 at 2/3, origin at the frame origin | The 2/3 scale from the strip width measured on the video (21.33 px = 32 x 2/3); size and origin assumed, then scanned (shifts of up to 64 grain px) |
+| Drone filter (5 x 5 x 3 = 75 values) and blur (0.8 or 1.2 grain px) | Fitted on frames 994 and 1026 (scan), or anew for each offset (search, 3 values); held fixed for the test frames |
+| Satellite strip width 39.8 px, edge at airliner x + 21, block start at picture 31, the holds | The earlier pattern analysis, measured on the video before the generator was known |
+| Satellite airliner track | Measured on the video (earlier analysis); a second, separate measurement agreed to 1.2 px (median) |
+| Satellite key 29, vertical scale 2.05, vertical offset 2074 | Searched on 9 pictures of block 0 (2,048 keys x 2 scales x every offset) |
+| Satellite H0 = 0 (so frame number = picture + 1) | Chosen on five other strips of block 0; then blocks 1-4 are predicted with nothing fitted |
+| Add Grain's blur and color stage | One linear filter fitted on frame 0 of our own render (`data/addgrain_default_filter.json`), not on the videos |
+
+## How much of each video is tested
+
+| Video | Tested | Not tested |
+|---|---|---|
+| Drone | Frames 0-1488 (1,489 of 3,282 frames): the first section at normal zoom | Frames 1489-3281: zoomed replays of the event; a model of their scale is open |
+| Satellite | Pictures 13-158 here, and to picture 203 in a second check (of pictures 0-410; the video's content ends at frame 1641) | Pictures after 203: the strips change width and angle; the right eye (the same picture again) |
+
+Events that are measured but not explained: at drone frames 1195 and 1196 the grain layer sits 160 pixels to one side
+of its place (to the right, then to the left), for one frame each; frames 1193, 1194, 1197 and 1198 score lower
+(0.047-0.080) than the median frame (0.167).
+
+## Weak points
+
+1. **The later stages are fitted, not read.** Only the random numbers come from the code. The filters have 3 to 147
+   values; they cannot make random numbers match, but they set how high a match can score. The controls use the
+   same filters.
+2. **The geometry is an effective geometry.** "1920 x 1080 at 2/3, origin at the frame origin" and "frame + 36" give
+   the measured noise, but they are not unique: adding 2,048 to both the x coordinate and the frame index gives the
+   same tile seeds. The size of the layer outside the picture cannot be seen.
+3. **The satellite inputs come from earlier work.** The holds, the strip width and edge, the block start and the
+   airliner track were measured by the earlier pattern analysis. A second reading measured the track again (median
+   difference 1.2 pixels) and fitted the scales again (1.250 and 2.070 against 39.8/32 = 1.244 and 2.05).
+4. **The satellite model holds only for a part of the video.** With the geometry held fixed it predicts sampled
+   pictures through 203 and fails later (4 of 41 strips on pictures 229-325). The earlier pattern analysis saw the
+   strips grow and turn there; no model of that change is fitted, so the cause is not shown. That part, and the right
+   eye, are not tested.
+5. **Counts are not independent trials.** Strips of one picture share a noise phase, and pictures 32 apart reuse
+   the same random numbers in another order. Read "beats all controls in n of m" as a count, not as a probability.
+6. **The search margins are the evidence.** A best value among 2,048 candidates always exists; what counts is its
+   distance from the second best and from the spread of the rest.
+7. **The source route is open.** A pre-rendered grain plate made with this generator, or another program that
+   contains it, gives the same numbers.
+8. **Our copies.** The tests use the YouTube streams as archived in 2014 and 2019 (`docs/PROVENANCE.md`). The drone
+   copy is a 2016 re-encode by YouTube, not the first stream. The Vimeo compilation of August 2014 (a separate encode)
+   has not been tested with these tools.
+9. **Not reproducible from this repository.** Some numbers in `docs/PASTE.md` and `docs/STEREO.md` come from the
+   earlier analysis (the RMS of the copied airliner, the H.264 block test, the unrelated converted video), and the
+   second implementation's pixel tests (pictures 162-203, its joint seed search) are not included. They are labelled
+   where they appear.

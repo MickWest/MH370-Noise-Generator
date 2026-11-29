@@ -1,0 +1,339 @@
+# The grain in the 2014 MH370 "UFO" videos is the output of the Add Grain noise generator
+
+> **In memory of the 239 people aboard Malaysia Airlines Flight 370**, 227 passengers and 12 crew, lost on 8 March 2014
+> on their way from Kuala Lumpur to Beijing. Their families have waited more than twelve years for a full answer, and
+> the main wreckage has never been found.
+>
+> Videos that claim to show how they died, made to look like secret footage of their last moments, exploit that loss.
+> They turn a real tragedy into entertainment, and sometimes into attention and money for those who make and spread
+> them, and they put false stories in front of families who are still waiting for the truth. We condemn that
+> exploitation, by whoever made these videos and by anyone who presents them as genuine footage of the flight. This
+> repository exists to show, with evidence that anyone can check, what these two videos are.
+
+## In one minute
+
+In 2014 two videos appeared on YouTube that claimed to show the airliner MH370 being taken by three orbs: a stereo
+"satellite" video (posted 19 May 2014) and a thermal "drone" video (posted 12 June 2014). Both videos carry a faint
+grain, like film grain. Real camera noise is new and random in every frame. This grain is not: it comes back every 32
+pictures, with its vertical strips in a new order.
+
+This repository shows where that grain comes from. It is the output of the random-number generator of **Add Grain**, a
+grain effect sold since 2002 (first as Visual Infinity's Grain Surgery, today built into Adobe After Effects). Add
+Grain exists to make clean or computer-made pictures look as if a camera filmed them. The generator was rebuilt from
+the plug-in's machine code. With its default **Random Seed 0**, the rebuilt generator predicts the grain of each frame
+of both videos, in frames that no fit used, and 2,047 wrong settings do not.
+
+One drone frame also shows how the video was edited: at 00:45 the airliner is a copy of the airliner at 00:47, shrunk
+and pasted in, together with the grain around it. So that frame was edited after the grain was on.
+
+What this means: the published videos went through visual-effects software, and the grain is a known effect, not
+the noise of a sensor. Together with the stock explosion and the stock cloud photos found by others (see Timeline), the
+videos are composites. This repository does not show who made them, with which program, or how much of the airliner
+footage was real; and it says nothing about what happened to MH370.
+
+![How the grain repeats](docs/figures/strips.png)
+
+*How the grain repeats. Add Grain has 32 noise pictures. After 32 frames the same picture comes back, but its 32-pixel
+strips are in a new order, set by the frame number. Camera noise never does this.*
+
+![The predicted grain is the grain in the video](docs/figures/grain.png)
+
+*One drone frame that no fit used. Left: the color grain in the video. Middle: the grain that the rebuilt generator
+predicts for this frame. Right: the same computation with other random numbers. The middle and left panels share their
+shapes; the right one does not.*
+
+![One setting fits](docs/figures/offsets.png)
+
+*The generator can be started at any frame number. All 2,048 possible starting points were tried on one drone frame.
+One fits: "video frame + 36". The other 2,047 stay at the level of chance.*
+
+## How strong is this?
+
+The match is measured with a correlation (NCC): 1 means identical, 0 means no relation, and wrong guesses score near 0.
+
+- On one drone frame, the right setting scores **0.123**. The other 2,047 settings score 0.016 on average (standard
+  deviation 0.005), and the best of them 0.031. So the right one stands about 20 standard deviations above chance.
+- On 206 other drone frames, with everything fixed in advance, it beats all five wrong settings in **206 of 206**.
+- In the satellite video, the right strip key scores **0.480**; the best of the other 2,047 keys scores 0.074. The rule
+  then predicts the keys of four later blocks with nothing fitted, and each beats 200 random keys (**24 of 24**).
+
+Why are the scores below 1? The grain is faint, and YouTube's compression and the picture itself bury most of it, so
+even the right prediction explains only a few percent of what is measured. On a clean After Effects render, the same
+generator scores 0.95-0.98 (step 1). What matters is not the size of the score but how far it stands above every wrong
+setting, scored on the same pixels with the same freedom. Nothing here is a probability that the videos are fake.
+
+## The pasted airliner (00:45 and 00:47)
+
+![The airliner at 00:45 is a copy of the one at 00:47](docs/figures/paste.png)
+
+*Drone frames 1132 (00:47) and 1083 (00:45). Right: the generator's map of frame 1083. Orange: frame 1132's grain,
+shrunk with the airliner. Blue: frame 1083's own grain.*
+
+This was found in November 2023 by @EOTS_Comic on X: the same grain around the plane in two frames, at two scales. The
+generator now shows whose grain is where. Near the airliner, frame 1083 holds frame 1132's grain and none of its own;
+farther out it holds its own. So the copy was cut from frame 1132 after its grain was on and placed over frame 1083.
+Details: `docs/PASTE.md`.
+
+## What this shows, and what it does not show
+
+It shows:
+
+- **The generator.** How Add Grain makes its random numbers (`docs/ALGORITHM.md`). The rule explains the 32-picture
+  repeat, the strips that change order, and their width. Read in the plug-in builds of 2002 (Grain Surgery 2.0 for
+  After Effects, a Visual Infinity plug-in), 2025 and 2026; the builds in between were not available and are assumed
+  to be the same.
+- **The drone video, frames 0-1488** (the first 62 seconds at normal zoom; 1,489 of 3,282 frames): the grain is this
+  generator's output with Random Seed 0 and frame number = video frame + 36, on a full-frame grain layer shown at 2/3
+  size.
+- **The drone frames 1083 and 1132**: a pasted airliner, edited after the grain was on (`docs/PASTE.md`).
+- **The satellite video, pictures 13-158** (tested here) **and to 203** (a second check): the grain is this
+  generator's output with Random Seed 0 and frame number = picture + 1, on a layer that moves with the airliner while
+  the background stands still. With the grain fixed to the frame instead, nothing fits: the best of 2,048 keys at ten
+  positions scores 0.094, at the level of chance, against 0.480 for the moving layer.
+- **The stereo of the satellite video** is YouTube's automatic 2D-to-3D conversion, not a second camera
+  (`docs/STEREO.md`).
+
+It does not show:
+
+- **Which program or person added the grain.** Any program that contains this generator gives the same numbers: Add
+  Grain in After Effects, Grain Surgery in other programs, or a grain plate made with them.
+- **Whether the scenes under the grain were real or rendered.** A synthetic grain layer and one edited frame show
+  that the published files went through a compositor; other evidence (the stock explosion and the stock clouds)
+  addresses the scenes.
+- **The rest of each video.** The drone video after frame 1488 is a set of zoomed replays; it was not tested here. In
+  the satellite video after picture 203 (of about 410) the fixed model stops working; the earlier pattern analysis saw
+  the grain strips grow and turn there, but no model of that is fitted yet. At drone frames 1195 and 1196 the grain
+  layer is 160 pixels away from its place, for one frame each; why is not known.
+- **The orb motion and the agreement between the two videos.** This repository does not test them.
+- **Anything about the fate of MH370.**
+
+## Questions
+
+**Does this prove that the videos are fake?** It proves that the grain is a visual-effects grain and that one drone frame
+was edited after the grain was applied. With the stock explosion and the stock cloud photos that others found, the
+videos are composites. This repository alone does not prove that every element in them was made by computer.
+
+**Could a real camera, YouTube, or video compression make this pattern?** No. A camera's noise is new in every frame.
+Compression does not invent a random-number sequence; it can only blur the grain (`docs/METHOD.md`). The numbers that
+fit are those of one specific generator, `ran2` of *Numerical Recipes*, seeded in Add Grain's own way.
+
+**Could someone have added the grain to genuine footage later?** Grain added over finished footage would sit still on
+the frame. In the satellite video it does not: the grain moves with the airliner while the background photo stands
+still. The search and the hold-out fit only that way, and with the grain fixed to the frame instead (`--layer frame`)
+the best of 2,048 keys at ten positions scores 0.094, at chance, against 0.480. So in the satellite video the grain
+belongs to the airliner's own layer: the airliner and the background were separate layers of a composite. In the drone
+video the grain is fixed to the frame, so the grain alone does not decide this there.
+
+**Couldn't you find a "match" by trying enough settings?** Every wrong setting gets the same pixels and the same
+freedom as the right one. The right one is not just the best: it stands far above all of them, and it then predicts
+other frames and other blocks with nothing changed. See `docs/METHOD.md`.
+
+**Why "+ 36"?** It is what the search found: the effect's own frame counter started 36 frames before the first frame of
+the published drone video, for example because the project's timeline started earlier. For the satellite video it is
++1 picture.
+
+**Why is the drone file from 2016?** The only archived copy of the drone video is YouTube's own re-encode of 2016,
+captured in 2019 (`docs/PROVENANCE.md`). A re-encode can blur the grain, but it cannot add these random numbers.
+
+**Why does the satellite part stop at picture 203?** There the grain strips change width and angle (the earlier pattern
+analysis saw this); the model here uses one fixed size and angle. A model of the change is open work.
+
+**Who checked this?** See "Status" below.
+
+## See the repeat yourself in Sitrec, with nothing installed
+
+Sitrec, a free browser tool, has a Noise Pattern Detection view (Sitrec 2.180.0 or later): open
+https://www.metabunk.org/sitrec, drag `videos/drone.mp4` onto the page, open **Video > Forensics > Noise Pattern
+Detection** and press **Run**. In a few seconds it reports that the noise repeats every 32 frames, in frames 0-1488,
+with strips about 21 pixels wide that change order by the XOR rule, and it shows each frame pair. It finds the repeat; it
+does not use the generator. A guide to what each part of the view means: `docs/SITREC.md`.
+
+## Run it on GitHub, with nothing installed
+
+On GitHub, press **Fork** to make your own copy of this repository, then open **Actions > verify > Run workflow**.
+GitHub's machines then run every step below (about 30 minutes, in parallel), compare each result with
+`docs/EXPECTED.md`, and show a table of PASS and FAIL on the run's summary page; all outputs are attached to the run.
+Each push to the repository runs steps 1 and 2 and the paste check (a few minutes). The workflow is
+`.github/workflows/verify.yml`; it runs the same commands as `tools/run.sh`. You can also open the repository in a
+GitHub Codespace (a Linux computer in the browser) and type the steps below.
+
+## Run it on your computer
+
+**If you run only two things:** `python3 tools/paste_check.py` (10 seconds) and the drone search of step 3 (5 minutes).
+
+You need Python 3.10 or later, FFmpeg, a C compiler for step 1b, and the packages in `requirements.txt`. Run every
+command from this folder.
+
+- **Mac:** `xcode-select --install` (the C compiler), FFmpeg from https://ffmpeg.org or `brew install ffmpeg`.
+- **Linux:** `sudo apt install ffmpeg gcc python3-venv`.
+- **Windows:** use WSL (Windows Subsystem for Linux) and follow the Linux line, or use a Codespace.
+- Then, in a fresh Python environment (the headless OpenCV package clashes with a normal `opencv-python` in the same
+  environment): `python3 -m venv .venv && . .venv/bin/activate && python3 -m pip install -r requirements.txt`. Without
+  the packages, Python stops with `ModuleNotFoundError: No module named 'numpy'`.
+
+`bash tools/run.sh all` runs every step one after the other (about 1.5 hours), saves the outputs in `out/` under the
+names that the comparison of step 5 reads, and ends with that comparison. `bash tools/run.sh` lists the single steps.
+Times below are for one laptop core. Nothing writes outside `out/`.
+
+**Step 1. The generator** (seconds; no network):
+
+```bash
+python3 tools/addgrain_noise.py --selftest      # (a) the rule's own properties
+python3 tools/crosscheck_c.py                   # (b) the Python and the C implementation agree
+python3 tools/check_render.py                   # (c) the generator against After Effects renders
+```
+
+Step 1c uses crops of our After Effects 2026 renders (`data/render_samples/`). To use your own renders, run
+`aftereffects/make_renders.jsx` in After Effects (not yet run in exactly this form) and give the files to
+`check_render.py` (see `--help`).
+
+**Step 2. The videos** are in `videos/`: the drone video and the satellite video in two renditions, stereo and 2D, as
+archived by the Wayback Machine (`docs/PROVENANCE.md`). `python3 tools/check_provenance.py` downloads the archived
+copies (about 42 MB) and checks them against the archive's own digests (1-3 minutes; writes `out/provenance.json`).
+`python3 tools/stereo_check.py` shows that the stereo file is the 2D file made into two views (seconds).
+
+**Step 3. The drone video:**
+
+```bash
+python3 tools/paste_check.py --out out/paste_check.csv --png out/paste_check.png           # 10 s
+python3 tools/drone_test.py --out out/drone_search.csv search --frame 994 --offsets 0:2048   # 5 min
+python3 tools/drone_test.py --out out/drone_scan.csv scan --offset 36 --step 7              # 6 min
+```
+
+The search tries every starting frame of the generator on one frame. The scan fixes one filter on two frames, then
+scores 206 other frames at the found setting and at five wrong ones, and tests the Random Seed, the layer position and
+the two frames where the layer jumps.
+
+**Step 4. The satellite video:**
+
+```bash
+python3 tools/satellite_test.py --out out/sat_search.csv search --pictures 13:29:2 --stripe -3   # 15 min
+python3 tools/satellite_test.py holdout --key 29 --sv 2.05 --offset 2074                       # 25 min
+python3 tools/satellite_test.py --view eye holdout                                             # 25 min, the check
+```
+
+The search tries all 2,048 strip keys on one strip (`--stripe -3`: the third strip to the left of the airliner) in 9
+pictures of one 32-picture block. The hold-out predicts the keys of four later blocks from the XOR rule, with nothing
+fitted, and scores each against 200 random keys. The tests use the 2D file, the closest copy of the upload that is
+available; `--view eye` repeats them on the left eye of the stereo file. `--layer frame` runs the search with the
+grain layer fixed to the frame instead of moving with the airliner (a control).
+
+**Step 5. Compare.** Our numbers are in `docs/EXPECTED.md`; to work blind, read it only after your own run.
+`python3 tools/compare_expected.py out/` checks the outputs that `tools/run.sh` saved (it knows them by those names).
+`docs/VERIFY.md` has tasks and a report form for an independent check, with or without our tools.
+
+`python3 tools/make_figures.py --search out/drone_search.csv --outdir out/figures` makes the figures of this page
+(needs `python3 -m pip install matplotlib`).
+
+## Status: who made this, and who checked it
+
+**Author:** Mick West, Metabunk (https://www.metabunk.org). **Status: draft, not yet checked by an independent person.**
+
+Most of the analysis, code, figures and text were produced by AI coding agents, directed by the author:
+
+- **Claude** (Anthropic's AI model, working in the Claude Code tool) read the plug-in's machine code (a static reading of
+  the compiled plug-in; nothing of it was run), wrote the Python generator and every tool in this repository, made the
+  predictions and ran the tests, checked the provenance of the videos in the Internet Archive, searched the forum and
+  the web for earlier work, made the figures and wrote the documents.
+- **Codex** (OpenAI's coding agent) made a second, separate reading of the plug-in, wrote the C generator in
+  `tools/reference_c/` and ran its own pixel tests. It had seen the first agent's claims, so it is a replication, not a
+  blind test.
+- **Claude**, in three reviewer roles (a reporter new to the case, an interested non-specialist, and a critic who argues
+  that the videos are authentic), reviewed the draft; `CHANGES.md` lists what changed.
+- **The author** chose the questions, ran After Effects for the renders (the agents cannot start desktop programs),
+  made the decisions recorded here, and reviewed the results.
+
+No person has yet repeated the measurements with their own code. `docs/VERIFY.md` asks for exactly that, and
+`CONTRIBUTING.md` says how to report it; reports are welcome as issues here or in the Metabunk thread.
+
+Draft reviews by AI reviewers in three roles (a reporter new to the case, an interested non-specialist, and a critic
+who argues that the videos are authentic) led to this version.
+
+## Timeline
+
+| When | What |
+|---|---|
+| 2002 | Visual Infinity sells Grain Surgery 2.0 for After Effects, with Add Grain; its demo is archived in June 2002 |
+| 19 May and 12 Jun 2014 | "RegicideAnon" posts the satellite and the drone videos on YouTube |
+| 26 May 2014; 7 Jan 2019 | The Wayback Machine captures the satellite video (stereo and 2D) and, later, the drone video |
+| Aug 2023 | The videos go viral; on Metabunk, doctorpangloss names After Effects' Add Grain as the grain, by eye |
+| Aug-Dec 2023 | Others find that the explosion is a stock effect from the Pyromania pack and that the clouds are stock photos |
+| 19 Nov 2023 | @EOTS_Comic finds the same grain around the plane at 00:45 and 00:47 |
+| 17 Oct 2026 | The 32-frame repeat and its strip order are posted on Metabunk |
+| 27 Nov 2026 | Renders of Add Grain show the same repeat. An earlier conclusion of this analysis, that After Effects' noise effects show no such repeat (drawn from tutorial videos), is withdrawn |
+| 28 Nov 2026 | The generator is read from the plug-in code and predicts the grain of both videos; this repository |
+
+**What is new here:** the generator itself, its prediction of the grain of both videos, the test of whose grain is where
+in the pasted frame, the archived 2D copy of the satellite video, and tools that let anyone repeat all of it.
+
+## Glossary
+
+| Word | Meaning here |
+|---|---|
+| Frame | One image of a video file (24 per second), counted from 0 |
+| Picture | One new image of the scene. The satellite video shows a new picture every 4 frames (6 per second) |
+| Grain, noise | The fine random speckle over the picture |
+| Noise picture | One of Add Grain's 32 grain images; the frame number picks which one |
+| Strip | A 32-pixel-wide vertical band of the grain layer, where the generator restarts. The tools call it a stripe |
+| Key | The number of a strip in the generator; it sets the random numbers of that strip |
+| XOR | "Exclusive or": a bit-by-bit operation on two numbers. Strip c XOR 1 swaps neighbor strips in pairs (0 and 1, 2 and 3, ...) |
+| Random Seed | A setting of Add Grain; 0 is the default |
+| Frame offset | The generator's frame number minus the video's frame number (36 for the drone video) |
+| NCC | Normalized cross-correlation: 1 = identical, 0 = unrelated. Measured on the grain only, after the scene is removed |
+| Band-pass | A filter that keeps the fine grain and removes larger shapes of the scene |
+| Cb | The blue-difference color channel of the video, where the grain is clearest |
+| Control | The same test with a wrong setting; it shows what chance gives |
+| Hold-out | A test on frames or blocks that no fit used |
+| Effective geometry | A layer size and place that give the measured grain; other, equivalent ones exist |
+
+## Layout
+
+| Path | Holds |
+|---|---|
+| `videos/drone.mp4`, `videos/satellite.mp4`, `videos/satellite_2d.mp4` | The videos, byte for byte as archived: the drone video (YouTube's 2016 re-encode of the 2014 upload), and the satellite video in its stereo and 2D renditions |
+| `CONTRIBUTING.md`, `.github/ISSUE_TEMPLATE/`, `.github/pull_request_template.md` | How to challenge, replicate or improve this work |
+| `CHANGES.md` | What changed after each challenge or review |
+| `LICENSE` | MIT, with the exceptions for the videos and other third-party material |
+| `docs/figures/` | The figures of this page |
+| `docs/ALGORITHM.md` | The generator, where it is in the plug-in, and why it gives the repeat |
+| `docs/METHOD.md` | Each test: what is measured, what is fitted and where it came from, the controls, the weak points |
+| `docs/PASTE.md` | Frames 1083 and 1132: the pasted airliner and its grain, with the 2023 finders |
+| `docs/STEREO.md` | How YouTube made the stereo satellite video from the 2D one |
+| `docs/PROVENANCE.md`, `docs/provenance_check_2026-11-28.json` | Where the videos come from, how that was checked, and the record |
+| `docs/SITREC.md` | A guide to Sitrec's Noise Pattern Detection view |
+| `docs/SOURCES.md` | The videos, the plug-in builds and the other sources, with SHA-256 |
+| `docs/EXPECTED.md` | Our numbers for each step |
+| `docs/VERIFY.md` | How to check this independently, and how to report |
+| `tools/addgrain_noise.py` | The generator (raw noise of Add Grain), with a self-test |
+| `tools/reference_c/addgrain_tiles.c`, `tools/crosscheck_c.py` | A second implementation in C, and the comparison |
+| `tools/check_render.py` | Step 1c: the generator against After Effects renders |
+| `tools/check_provenance.py`, `tools/stereo_check.py` | Step 2 |
+| `tools/paste_check.py`, `tools/drone_test.py` | Step 3 |
+| `tools/satellite_test.py` | Step 4 |
+| `tools/run.sh`, `tools/compare_expected.py` | Run the steps into `out/`; compare with `docs/EXPECTED.md` |
+| `tools/make_figures.py` | The figures of this page |
+| `tools/common.py` | Shared helpers |
+| `.github/workflows/verify.yml` | The steps on GitHub's machines |
+| `aftereffects/make_renders.jsx` | Makes your own Add Grain renders for step 1c |
+| `data/` | Add Grain's default filter, crops of our renders, and the airliner track of the satellite video |
+
+The plug-ins are not in this repository. **License:** MIT for the code, documents, figures and data made for this
+repository, with exceptions (`LICENSE`): the videos belong to their maker and are included, unchanged, as fair use for
+scholarship and research, so that the analysis can be repeated on the exact files; video frames in figures, quotations
+of others and third-party software and names are excluded too. None of them is under the MIT License.
+
+## Credits and responses
+
+On 17 August 2023 the Metabunk member doctorpangloss named After Effects' Add Grain as the source of the drone grain, by
+eye, and recreated its look (https://www.metabunk.org/posts/298824/). The pasted airliner was found by @EOTS_Comic on 19
+November 2023 (https://x.com/EOTS_Comic/status/1726367977447035324). The 32-picture repeat and its strip order were found
+in this analysis and posted in the Metabunk noise thread
+(https://www.metabunk.org/threads/mh370-teleportation-video-synthetic-repeating-noise.15140/). The main thread on the
+videos is https://www.metabunk.org/threads/alleged-flight-mh370-ufo-teleportation-videos-hoax.13104/. Visual Infinity's
+manual for Apple Shake (archived 16 August 2003) says that Add Grain "has an internal randomizer which silently changes
+the positions of the noise pixels between frames". No earlier public description of the seed rule was found.
+
+If you think the videos are genuine, the strongest test of this work is your own: run the steps, try the controls, and
+report what fails. The open questions above are real; they are listed so that they can be worked on. How to raise a
+challenge, report a replication or propose a change: `CONTRIBUTING.md`. What changed after earlier challenges:
+`CHANGES.md`.
