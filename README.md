@@ -56,6 +56,11 @@ The match is measured with a correlation (NCC): 1 means identical, 0 means no re
 - On 206 other drone frames, with everything fixed in advance, it beats all five wrong settings in **206 of 206**.
 - In the satellite video, the right strip key scores **0.480**; the best of the other 2,047 keys scores 0.074. The rule
   then predicts the keys of four later blocks with nothing fitted, and each beats 200 random keys (**24 of 24**).
+- On **21 other videos** (real hand-held, dashcam and military sensor video, among them a real MQ-9 Reaper video, five
+  videos made with After Effects and three other UFO videos), the same drone test finds no offset that stands out: the best scores 0.022-0.040,
+  and the next best is within 0.008 of it. No grain was planted in those videos, so this shows that the test does not
+  make a match from any video, not that it would find the grain in each of them
+  ([`docs/RESPONSES.md`](docs/RESPONSES.md)).
 
 Why are the scores below 1? The grain is faint, and YouTube's compression and the picture itself bury most of it, so
 even the right prediction explains only a few percent of what is measured. On a clean After Effects render, the same
@@ -316,13 +321,15 @@ in the pasted frame, the archived 2D copy of the satellite video, and tools that
 | [`tools/check_provenance.py`](tools/check_provenance.py), [`tools/stereo_check.py`](tools/stereo_check.py) | Step 2 |
 | [`tools/paste_check.py`](tools/paste_check.py), [`tools/drone_test.py`](tools/drone_test.py) | Step 3 |
 | [`tools/satellite_test.py`](tools/satellite_test.py) | Step 4 |
+| [`tools/test_other_video.py`](tools/test_other_video.py), [`data/other_videos.tsv`](data/other_videos.tsv) | The drone test on any other video, and its results on 21 other videos, with the source and the SHA-256 of each video copy |
+| [`docs/RESPONSES.md`](docs/RESPONSES.md) | Public criticisms, quoted and linked, with the answers and the work they led to |
 | [`tools/run.sh`](tools/run.sh), [`tools/compare_expected.py`](tools/compare_expected.py) | Run the steps into `out/`; compare with [`docs/EXPECTED.md`](docs/EXPECTED.md) |
 | [`tools/make_figures.py`](tools/make_figures.py) | The figures of this page |
 | [`tools/common.py`](tools/common.py) | Shared helpers |
 | [`.github/workflows/verify.yml`](.github/workflows/verify.yml) | The steps on GitHub's machines |
 | [`.github/workflows/hide-download-links.yml`](.github/workflows/hide-download-links.yml), [`.github/scripts/hide_download_links.sh`](.github/scripts/hide_download_links.sh) | Hides comments from new accounts that link downloads ([`CONTRIBUTING.md`](CONTRIBUTING.md), "Safety") |
 | [`aftereffects/make_renders.jsx`](aftereffects/make_renders.jsx) | Makes your own Add Grain renders for step 1c |
-| [`data/`](data/) | Add Grain's default filter, crops of our renders, and the airliner track of the satellite video |
+| [`data/`](data/) | Add Grain's default filter, crops of our renders, the airliner track of the satellite video, and the results on other videos |
 
 The plug-ins are not in this repository. **License:** MIT for the code, documents, figures and data made for this
 repository, with exceptions ([`LICENSE`](LICENSE)): the videos belong to their maker and are included, unchanged, as fair use for
@@ -339,6 +346,19 @@ in this analysis and posted in the Metabunk noise thread
 videos is https://www.metabunk.org/threads/alleged-flight-mh370-ufo-teleportation-videos-hoax.13104/. Visual Infinity's
 manual for Apple Shake (archived 16 August 2003) says that Add Grain "has an internal randomizer which silently changes
 the positions of the noise pixels between frames". No earlier public description of the seed rule was found.
+
+**Responses to public criticism**, quoted and linked, with the answer and the work that each one led to:
+[`docs/RESPONSES.md`](docs/RESPONSES.md).
+
+- **"make the same test on a random video with same parameters"** (pyevwry on X, 29 November 2026,
+  https://x.com/pyevwry/status/2127144371040506345). Done: the drone test on 21 other videos finds no offset that
+  stands out, with a new tool that runs it on any video.
+- **"Run his repo on just a regular reaper video, it will tell you the same"** (marklarforever on X, 29 November 2026,
+  https://x.com/marklarforever/status/2127153916056158631). Done on a real MQ-9 turret video (DOW-UAP-PR051) and five
+  more military airborne sensor videos: chance values only.
+
+The camera shake of the drone video, which these posts also name, is answered in
+https://github.com/MickWest/MH370x-Camera-Shake.
 
 If you think the videos are genuine, the strongest test of this work is your own: run the steps, try the controls, and
 report what fails. The open questions above are real; they are listed so that they can be worked on. How to raise a

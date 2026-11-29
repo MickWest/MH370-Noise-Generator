@@ -3,6 +3,15 @@
 Each entry: the date, what prompted the change, and what changed. Withdrawn or corrected claims stay listed here. See
 [`CONTRIBUTING.md`](CONTRIBUTING.md) for how to raise a challenge.
 
+## 2026-11-29: the same test on other videos, after two public criticisms
+
+Two posts on X asked for the same test on other videos, and one said that the result would be the same on an
+ordinary MQ-9 Reaper video ([`docs/RESPONSES.md`](docs/RESPONSES.md) quotes and links both). Added:
+[`tools/test_other_video.py`](tools/test_other_video.py) (the drone test on any video, scaled to the drone video's
+size first) and its results on 21 other videos in [`data/other_videos.tsv`](data/other_videos.tsv). No other video
+gives an offset that stands out, among them a real MQ-9 turret video. No claim changed. No power check was made: the
+generator's grain was not planted in the other videos.
+
 ## 2026-11-29: issue 1, the start of six holds (DrestinBlack)
 
 - **Challenge accepted.** Six of the nine holds of [`tools/satellite_test.py`](tools/satellite_test.py) (the stretches in which the background photo

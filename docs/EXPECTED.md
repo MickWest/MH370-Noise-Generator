@@ -83,6 +83,18 @@ camera pan, and the values were 0.085-0.460 (2D copy) and 0.073-0.410 (left eye)
 In block 0 several H0 values give the same keys, so they tie exactly; the first (0) is taken. The hold-out blocks then
 test that choice.
 
+## The drone test on other videos
+
+[`tools/test_other_video.py`](../tools/test_other_video.py) (not in `tools/run.sh`; about 5 minutes for each frame):
+
+- `--drone` (the drone video as it is, frame 994): offset **36**, NCC 0.123, next best 0.031, the same as the search
+  of step 3.
+- `videos/drone.mp4` as VIDEO (scaled to 1280x720 and encoded again, as every other video is): offset **36**, NCC 0.116,
+  next best 0.034.
+- Our results on 21 other videos are in [`../data/other_videos.tsv`](../data/other_videos.tsv): best 0.022-0.040, at a
+  different offset in each video, with the next best within 0.008. The other videos are not in this repository, so
+  those rows can be repeated only with copies of the videos from their sources (the table gives each copy's SHA-256).
+
 ## A second, separate implementation
 
 A second agent wrote its own generator (the C file in [`tools/reference_c/`](../tools/reference_c/)) and its own pixel tests from a separate
