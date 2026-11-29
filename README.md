@@ -141,7 +141,8 @@ analysis saw this); the model here uses one fixed size and angle. A model of the
 **Do the drone and the satellite videos use the same noise?** They use the same random numbers: the same generator
 with the same default seed, and overlapping frame indices (satellite picture g has the index of drone frame g - 35).
 But the numbers appear at different sizes, in different places and in different strip orders, and a shared default
-does not show that both videos came from one project. See [`docs/SHARED.md`](docs/SHARED.md).
+does not show that both videos came from one project. [`docs/SHARED.md`](docs/SHARED.md) explains it, with a figure of one
+pair: satellite picture 132 and drone frame 97, both frame index 133.
 
 **Who checked this?** See "Status" below.
 
@@ -227,7 +228,8 @@ grain layer fixed to the frame instead of moving with the airliner (a control).
 `python3 tools/compare_expected.py out/` checks the outputs that [`tools/run.sh`](tools/run.sh) saved (it knows them by those names).
 [`docs/VERIFY.md`](docs/VERIFY.md) has tasks and a report form for an independent check, with or without our tools.
 
-`python3 tools/make_figures.py --search out/drone_search.csv --outdir out/figures` makes the figures of this page
+`python3 tools/make_figures.py --search out/drone_search.csv --outdir out/figures` makes the figures in
+[`docs/figures/`](docs/figures/) (about 4 minutes)
 (needs `python3 -m pip install matplotlib`).
 
 ## Status: who made this, and who checked it
