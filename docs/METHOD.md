@@ -46,7 +46,8 @@ photo stands still in 9 stretches ("holds"); in each hold the temporal median is
 background and leaves the noise and the moving airliner. A band-pass (Gaussian 1 px minus Gaussian 6 px).
 
 **Inputs from the earlier pattern analysis** (measured before the generator was known, and used here as given):
-the hold ranges; the noise layer moves with the airliner (`data/satellite_airliner_track.csv`); the strips are 39.8
+the hold ranges (six of their starts corrected on 2026-11-29, GitHub issue 1: the first picture still had the end of a
+camera pan); the noise layer moves with the airliner (`data/satellite_airliner_track.csv`); the strips are 39.8
 left-eye pixels wide with edges at airliner x + 21 + 39.8 c; blocks of 32 pictures start at picture 31. A patch is the
 inner 24 pixels of one strip, rows 30-689, with the rows near the airliner left out.
 

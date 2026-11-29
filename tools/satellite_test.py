@@ -34,7 +34,10 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import addgrain_noise as gen  # noqa: E402
 from common import DATA, VIDEOS, check_file, decode_gray, dog, grain_rgb, load_filter  # noqa: E402
 
-HOLDS = [(0, 51), (59, 99), (110, 139), (146, 186), (195, 206), (212, 276), (283, 327), (329, 356), (364, 409)]
+# Pictures in which the background photo stands still. Six starts corrected on 2026-11-29 (GitHub issue 1, DrestinBlack):
+# the first picture of those holds still had the end of a camera pan (60, 112, 147, 196, 213, 284 were 59, 110, 146,
+# 195, 212, 283).
+HOLDS = [(0, 51), (60, 99), (112, 139), (147, 186), (196, 206), (213, 276), (284, 327), (329, 356), (364, 409)]
 STRIPE, S0, NY = 39.8, 21.0, 1600
 XS = 1          # view pixels per left-eye pixel across: 1 for the left eye of the stereo copy, 2 for the 2D copy
 LAYER = "airliner"   # "airliner": the noise layer moves with the airliner; "frame": it stays fixed to the frame

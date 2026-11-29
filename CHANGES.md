@@ -3,6 +3,19 @@
 Each entry: the date, what prompted the change, and what changed. Withdrawn or corrected claims stay listed here. See
 `CONTRIBUTING.md` for how to raise a challenge.
 
+## 2026-11-29: issue 1, the start of six holds (DrestinBlack)
+
+- **Challenge accepted.** Six of the nine holds of `tools/satellite_test.py` (the stretches in which the background photo
+  stands still) began one or two pictures before the camera pan had ended. Checked with two separate measurements here
+  (a template match and the mean difference of neighbor pictures): the shifts agree with the issue to about 1 pixel.
+  The starts are now 60, 112, 147, 196, 213 and 284 (were 59, 110, 146, 195, 212 and 283).
+- **Effect.** The search and the frame-fixed control use the first hold, which was correct: unchanged. The hold-outs
+  stay at 24 of 24, and their weakest tests become stronger: block 3 had used a picture with the end of a pan, and its
+  strip -2 goes from 0.085 to 0.330 (2D copy). The NCC range of the predicted keys is now 0.088-0.460 (2D copy) and
+  0.093-0.410 (left eye).
+- **Safety.** A comment on the issue from a new account linked a file that the file host flags as malware; it was deleted.
+  Comments from new accounts that link downloads are now hidden automatically (`CONTRIBUTING.md`, "Safety").
+
 ## 2026-11-28: first review round, before publication
 
 Three AI reviewers read the draft: one in the role of a newspaper reporter new to the case, one in the role of an

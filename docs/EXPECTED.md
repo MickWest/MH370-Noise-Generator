@@ -70,11 +70,15 @@ keys for each test:
 
 | Copy | Tests | Predicted key above all 200 random keys | NCC of the predicted keys | Best random key in each test |
 |---|---:|---:|---:|---:|
-| 2D copy | 24 | **24** | 0.085-0.460 | 0.029-0.052 |
-| Left eye | 24 | **24** | 0.073-0.410 | 0.031-0.051 |
+| 2D copy | 24 | **24** | 0.088-0.460 | 0.029-0.057 |
+| Left eye | 24 | **24** | 0.093-0.410 | 0.031-0.055 |
 
 **Frame-fixed control** (`--layer frame --x-shift X search`, X = 0, 4, ..., 36): the best key at each position scores
 0.070-0.094 (median of all keys 0.047 at every position); the best over all positions is key 30 at X = 32, 0.094.
+
+With the hold starts corrected in issue 1 (2026-11-29). Before that correction, block 3 used a picture with the end of a
+camera pan, and the values were 0.085-0.460 (2D copy) and 0.073-0.410 (left eye); for example block 3, strip -2 scored
+0.085 and now scores 0.330.
 
 In block 0 several H0 values give the same keys, so they tie exactly; the first (0) is taken. The hold-out blocks then
 test that choice.
