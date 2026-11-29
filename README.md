@@ -314,6 +314,7 @@ in the pasted frame, the archived 2D copy of the satellite video, and tools that
 | `tools/make_figures.py` | The figures of this page |
 | `tools/common.py` | Shared helpers |
 | `.github/workflows/verify.yml` | The steps on GitHub's machines |
+| `.github/workflows/hide-download-links.yml`, `.github/scripts/hide_download_links.sh` | Hides comments from new accounts that link downloads (`CONTRIBUTING.md`, "Safety") |
 | `aftereffects/make_renders.jsx` | Makes your own Add Grain renders for step 1c |
 | `data/` | Add Grain's default filter, crops of our renders, and the airliner track of the satellite video |
 

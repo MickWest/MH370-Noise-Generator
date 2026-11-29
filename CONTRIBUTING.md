@@ -90,6 +90,17 @@ What we cannot accept:
 4. A claim that a challenge shows to be wrong is corrected or withdrawn, not quietly removed: `CHANGES.md` keeps the
    record.
 
+## Safety
+
+This project never asks anyone to download or run a file from an issue or a comment; its tools are only the files in
+this repository. If a comment links an archive or a program and asks you to run it, do not. A known campaign posts such
+fake "fixes" on GitHub issues, with text written to fit the issue, and they install password-stealing software. Report
+the comment (its "..." menu, then Report).
+
+Comments from accounts younger than 60 days that link a download (a file-sharing site, a link shortener, or an archive or
+program file) are hidden automatically, with a warning, until a maintainer checks them
+(`.github/workflows/hide-download-links.yml`). To share result files, paste the tables as text, or link a fork or a gist.
+
 ## Ground rules
 
 - Argue about the evidence, not about the people. No personal attacks, in either direction.
