@@ -9,8 +9,8 @@ the last digit can come from other library versions; a different ranking or a di
 | Check | Result |
 |---|---|
 | `addgrain_noise.py --selftest` | passed; raw noise mean 0.0010, standard deviation 0.9998 |
-| `crosscheck_c.py` | 12,000 tiles; largest difference between the Python and the C implementation 1.6e-5; 0 tiles differ by more than 0.001 |
-| `check_render.py`, Test A | 16 of 16 seed-7 frames k match seed-0 frame k XOR 7, NCC 1.000 |
+| [`crosscheck_c.py`](../tools/crosscheck_c.py) | 12,000 tiles; largest difference between the Python and the C implementation 1.6e-5; 0 tiles differ by more than 0.001 |
+| [`check_render.py`](../tools/check_render.py), Test A | 16 of 16 seed-7 frames k match seed-0 frame k XOR 7, NCC 1.000 |
 | Test B, fit on frame 0 | NCC R 0.963, G 0.977, B 0.953 |
 | Test B, held-out frames 1, 7, 31, 32, 33, 47 | R 0.962-0.964, G 0.976-0.977, B 0.949-0.952; control (frame index + 1): \|NCC\| at most 0.033 |
 | Test C (our render with Animation Speed 0.25, not included) | frame k = frame index floor(k / 4): NCC 0.976-0.977 at frames 1-159; frame index k: \|NCC\| at most 0.021 |
@@ -19,8 +19,8 @@ the last digit can come from other library versions; a different ranking or a di
 
 | Check | Result |
 |---|---|
-| `check_provenance.py` | all three files: the archive's index digest equals the file's SHA-1, and a full download has the same SHA-256 (`docs/PROVENANCE.md`) |
-| `stereo_check.py` (frames 80, 320, 1000, 1400) | 2D frame f = stereo frame f (NCC 0.978-0.992; other pictures 0.449-0.964); left eye = 2D squeezed 2:1, shift 0.00 px; right eye = 2D shifted sideways: one shift fits each of 64 bands of 40 rows, median NCC 0.968 (0.421 with no shift), shift +6.40 to +6.55 px at the top, +2.65 to +3.40 px at the bottom; both eyes lit only in columns 25-614 |
+| [`check_provenance.py`](../tools/check_provenance.py) | all three files: the archive's index digest equals the file's SHA-1, and a full download has the same SHA-256 ([`docs/PROVENANCE.md`](PROVENANCE.md)) |
+| [`stereo_check.py`](../tools/stereo_check.py) (frames 80, 320, 1000, 1400) | 2D frame f = stereo frame f (NCC 0.978-0.992; other pictures 0.449-0.964); left eye = 2D squeezed 2:1, shift 0.00 px; right eye = 2D shifted sideways: one shift fits each of 64 bands of 40 rows, median NCC 0.968 (0.421 with no shift), shift +6.40 to +6.55 px at the top, +2.65 to +3.40 px at the bottom; both eyes lit only in columns 25-614 |
 
 ## Step 3: the drone video
 
@@ -44,7 +44,7 @@ in **206 of 206** frames; median NCC 0.167 (0.027-0.394).
   1195 gives 0.066 with the layer moved +160 video pixels, frame 1196 gives 0.057 with it moved -160.
 - With `--step 16` (the first run, two noise phases): 94 of 94, median 0.167 (0.029-0.460).
 
-**Frames 1083 and 1132** (`paste_check.py`, `docs/PASTE.md`; NCC by distance from the airliner outline in frame
+**Frames 1083 and 1132** ([`paste_check.py`](../tools/paste_check.py), [`docs/PASTE.md`](PASTE.md); NCC by distance from the airliner outline in frame
 1083):
 
 | Distance (px) | Own grain (1119) | Frame 1132's grain, pasted (1168) | Controls 1167, 1169, 1232 | Frame 1084, own | Frame 1132, own |
@@ -85,7 +85,7 @@ test that choice.
 
 ## A second, separate implementation
 
-A second agent wrote its own generator (the C file in `tools/reference_c/`) and its own pixel tests from a separate
+A second agent wrote its own generator (the C file in [`tools/reference_c/`](../tools/reference_c/)) and its own pixel tests from a separate
 reading of the plug-in, with knowledge of the claimed result. Only its C generator is in this repository; its pixel
 tests are not, so the numbers below cannot be repeated with these tools. With other crops, filters and controls:
 

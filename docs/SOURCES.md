@@ -1,6 +1,6 @@
 # Sources
 
-## The videos (in `videos/`)
+## The videos (in [`videos/`](../videos/))
 
 | Video | YouTube | Archived copy that we used | Bytes | SHA-256 |
 |---|---|---|---:|---|
@@ -8,9 +8,9 @@
 | The same satellite video, 2D, one view of 1280 x 720, 24 fps, 2,959 frames | `5Ok1A1fSzxY` | https://web.archive.org/web/20140101000000oe_/http://wayback-fakeurl.archive.org/yt/5Ok1A1fSzxY (capture of 26 May 2014, YouTube format 22) | 12,517,633 | `02b487529131a7a2e9edd5fd87cc3ce1f0f8681cff3a7572da3172c57688f494` |
 | "UAV-Captures Airliner and UFOs", thermal, 1280 x 720, 24 fps, 3,282 frames | `ShapuD290K0`, posted 12 June 2014 by "RegicideAnon" | https://web.archive.org/web/2oe_/http://wayback-fakeurl.archive.org/yt/ShapuD290K0 (capture of 7 January 2019, YouTube format 22; the stream is a YouTube re-encode of 21 August 2016) | 17,297,887 | `f11499cc30c23b6ab3cc3284bf601597c16f243e828b55d93a039fbecc07d251` |
 
-`videos/drone.mp4`, `videos/satellite.mp4` and `videos/satellite_2d.mp4` are byte for byte the same as these
+[`videos/drone.mp4`](../videos/drone.mp4), [`videos/satellite.mp4`](../videos/satellite.mp4) and [`videos/satellite_2d.mp4`](../videos/satellite_2d.mp4) are byte for byte the same as these
 archived copies: see
-`docs/PROVENANCE.md`, and run `tools/check_provenance.py` to check it yourself. Other copies (re-uploads, the Vimeo compilation of
+[`docs/PROVENANCE.md`](PROVENANCE.md), and run [`tools/check_provenance.py`](../tools/check_provenance.py) to check it yourself. Other copies (re-uploads, the Vimeo compilation of
 August 2014, screen recordings) are other encodes: frame numbers can differ and the noise is weaker. The tools
 print the SHA-256 of their input and say whether it is one of the files above.
 
@@ -28,12 +28,12 @@ https://web.archive.org/web/20020623124157id_/http://www.visinf.com:80/user/Grai
 (MindVision Installer VISE) can be unpacked without running it: its archive starts at the marker `ESIV` at offset
 69,632; each file is at its entry position + 69,632, with each byte pair swapped, then raw deflate. This is given for
 scholarly research into a 24-year-old program; the demo is the vendor's own free download as archived in 2002, and it
-is not included here (`LICENSE`, exception 4).
+is not included here ([`LICENSE`](../LICENSE), exception 4).
 
 ## Our renders
 
 After Effects 2026 (26.5.0), macOS, a gray solid of 720 x 540 at 24 fps with Add Grain at default settings (Viewing
-Mode = Final Output), Apple ProRes 4444. `data/render_samples/` holds crops (layer pixels x 64-255, y 64-191) as 16-bit
+Mode = Final Output), Apple ProRes 4444. [`data/render_samples/`](../data/render_samples/) holds crops (layer pixels x 64-255, y 64-191) as 16-bit
 RGB. The full renders are not included; their SHA-256: Random Seed 0, 240 frames
 `16d2db2d81c114671b19fa600a51d9860e659f7fe0947295b886464516269664`; Random Seed 7, 240 frames
 `720f3206dfb7586d662e924f9dc4b63dcc7f5a3c54877c0b2592ca6037a599e5`.

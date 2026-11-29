@@ -6,7 +6,7 @@ the method.
 
 ## Rules for a blind check
 
-- Do not read `docs/EXPECTED.md` before you have your own numbers for a task.
+- Do not read [`docs/EXPECTED.md`](EXPECTED.md) before you have your own numbers for a task.
 - Write your own code for the part you check. You may read our tools to find inputs.
 - Record your software versions, your random seeds and every control.
 - If you read a plug-in, read it statically and record findings, not code. Respect the license of the software you
@@ -16,7 +16,7 @@ the method.
 
 | ID | Claim |
 |---|---|
-| G1 | Add Grain's raw noise follows `docs/ALGORITHM.md`: frame index, XOR with Random Seed, a restart on every row at every 32 pixels with the tile seed given there, `ran2`, the polar Gaussian, three values for each pixel. |
+| G1 | Add Grain's raw noise follows [`docs/ALGORITHM.md`](ALGORITHM.md): frame index, XOR with Random Seed, a restart on every row at every 32 pixels with the tile seed given there, `ran2`, the polar Gaussian, three values for each pixel. |
 | G2 | The rule plus one linear filter reproduces an After Effects render of Add Grain on frames that the fit did not use. |
 | G3 | Random Seed 7 at frame k equals Random Seed 0 at frame k XOR 7. |
 | G4 | The drone video's noise is the rule's output with Random Seed 0, frame index = frame + 36, on a 1920 x 1080 layer at 2/3 size with its origin at the frame origin (an effective geometry). |
@@ -29,14 +29,14 @@ the method.
 
 1. **Read the plug-in** (G1, G6), if the software license and the law where you live allow it (many places allow
    reading code for interoperability and research; check first). Find the tile restart, the seed formula, the generator, the Gaussian and how the
-   frame index and the Random Seed enter. Compare with `docs/ALGORITHM.md` and note every difference.
-2. **Write your own generator and test it on renders** (G1-G3, G8). Use `data/render_samples/`, or make your own
-   renders (`aftereffects/make_renders.jsx`). Test G3 without any generator.
+   frame index and the Random Seed enter. Compare with [`docs/ALGORITHM.md`](ALGORITHM.md) and note every difference.
+2. **Write your own generator and test it on renders** (G1-G3, G8). Use [`data/render_samples/`](../data/render_samples/), or make your own
+   renders ([`aftereffects/make_renders.jsx`](../aftereffects/make_renders.jsx)). Test G3 without any generator.
 3. **The drone video** (G4). Search the frame offset (at least 0-2047) on one frame, with the Random Seed, the
    layer position and the scale free. Then score many frames, in all 32 noise phases, with a filter that you fix
    first. Look at frames 1195 and 1196.
 4. **The satellite video** (G5). Make your own scene removal and band-pass, and your own key search. The inputs from
-   the earlier pattern analysis (`docs/METHOD.md`) may be tested, not accepted. Then predict blocks that you did not
+   the earlier pattern analysis ([`docs/METHOD.md`](METHOD.md)) may be tested, not accepted. Then predict blocks that you did not
    fit. Optional: pictures after 203, and the right eye.
 5. **Try to break it.** Can the filters, not the random numbers, make the match? Do training and test frames share
    random numbers? Are the controls fair: as free as the prediction, and not relatives of it (an offset of +64 is
@@ -48,5 +48,5 @@ the method.
 
 For each claim G1-G8: **confirmed**, **revised**, **refuted** or **not tested**; your own numbers; your code; the
 controls you used; and every difference from these documents. Then list anything in the weak points of
-`docs/METHOD.md` that you could close, or that is worse than stated. Please send reports to the Metabunk noise thread
-(`docs/SOURCES.md`) or as an issue on this repository.
+[`docs/METHOD.md`](METHOD.md) that you could close, or that is worse than stated. Please send reports to the Metabunk noise thread
+([`docs/SOURCES.md`](SOURCES.md)) or as an issue on this repository.

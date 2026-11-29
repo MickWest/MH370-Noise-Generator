@@ -72,26 +72,26 @@ shrunk with the airliner. Blue: frame 1083's own grain.*
 This was found in November 2023 by @EOTS_Comic on X: the same grain around the plane in two frames, at two scales. The
 generator now shows whose grain is where. Near the airliner, frame 1083 holds frame 1132's grain and none of its own;
 farther out it holds its own. So the copy was cut from frame 1132 after its grain was on and placed over frame 1083.
-Details: `docs/PASTE.md`.
+Details: [`docs/PASTE.md`](docs/PASTE.md).
 
 ## What this shows, and what it does not show
 
 It shows:
 
-- **The generator.** How Add Grain makes its random numbers (`docs/ALGORITHM.md`). The rule explains the 32-picture
+- **The generator.** How Add Grain makes its random numbers ([`docs/ALGORITHM.md`](docs/ALGORITHM.md)). The rule explains the 32-picture
   repeat, the strips that change order, and their width. Read in the plug-in builds of 2002 (Grain Surgery 2.0 for
   After Effects, a Visual Infinity plug-in), 2025 and 2026; the builds in between were not available and are assumed
   to be the same.
 - **The drone video, frames 0-1488** (the first 62 seconds at normal zoom; 1,489 of 3,282 frames): the grain is this
   generator's output with Random Seed 0 and frame number = video frame + 36, on a full-frame grain layer shown at 2/3
   size.
-- **The drone frames 1083 and 1132**: a pasted airliner, edited after the grain was on (`docs/PASTE.md`).
+- **The drone frames 1083 and 1132**: a pasted airliner, edited after the grain was on ([`docs/PASTE.md`](docs/PASTE.md)).
 - **The satellite video, pictures 13-158** (tested here) **and to 203** (a second check): the grain is this
   generator's output with Random Seed 0 and frame number = picture + 1, on a layer that moves with the airliner while
   the background stands still. With the grain fixed to the frame instead, nothing fits: the best of 2,048 keys at ten
   positions scores 0.094, at the level of chance, against 0.480 for the moving layer.
 - **The stereo of the satellite video** is YouTube's automatic 2D-to-3D conversion, not a second camera
-  (`docs/STEREO.md`).
+  ([`docs/STEREO.md`](docs/STEREO.md)).
 
 It does not show:
 
@@ -114,7 +114,7 @@ was edited after the grain was applied. With the stock explosion and the stock c
 videos are composites. This repository alone does not prove that every element in them was made by computer.
 
 **Could a real camera, YouTube, or video compression make this pattern?** No. A camera's noise is new in every frame.
-Compression does not invent a random-number sequence; it can only blur the grain (`docs/METHOD.md`). The numbers that
+Compression does not invent a random-number sequence; it can only blur the grain ([`docs/METHOD.md`](docs/METHOD.md)). The numbers that
 fit are those of one specific generator, `ran2` of *Numerical Recipes*, seeded in Add Grain's own way.
 
 **Could someone have added the grain to genuine footage later?** Grain added over finished footage would sit still on
@@ -126,14 +126,14 @@ video the grain is fixed to the frame, so the grain alone does not decide this t
 
 **Couldn't you find a "match" by trying enough settings?** Every wrong setting gets the same pixels and the same
 freedom as the right one. The right one is not just the best: it stands far above all of them, and it then predicts
-other frames and other blocks with nothing changed. See `docs/METHOD.md`.
+other frames and other blocks with nothing changed. See [`docs/METHOD.md`](docs/METHOD.md).
 
 **Why "+ 36"?** It is what the search found: the effect's own frame counter started 36 frames before the first frame of
 the published drone video, for example because the project's timeline started earlier. For the satellite video it is
 +1 picture.
 
 **Why is the drone file from 2016?** The only archived copy of the drone video is YouTube's own re-encode of 2016,
-captured in 2019 (`docs/PROVENANCE.md`). A re-encode can blur the grain, but it cannot add these random numbers.
+captured in 2019 ([`docs/PROVENANCE.md`](docs/PROVENANCE.md)). A re-encode can blur the grain, but it cannot add these random numbers.
 
 **Why does the satellite part stop at picture 203?** There the grain strips change width and angle (the earlier pattern
 analysis saw this); the model here uses one fixed size and angle. A model of the change is open work.
@@ -143,25 +143,25 @@ analysis saw this); the model here uses one fixed size and angle. A model of the
 ## See the repeat yourself in Sitrec, with nothing installed
 
 Sitrec, a free browser tool, has a Noise Pattern Detection view (Sitrec 2.180.0 or later): open
-https://www.metabunk.org/sitrec, drag `videos/drone.mp4` onto the page, open **Video > Forensics > Noise Pattern
+https://www.metabunk.org/sitrec, drag [`videos/drone.mp4`](videos/drone.mp4) onto the page, open **Video > Forensics > Noise Pattern
 Detection** and press **Run**. In a few seconds it reports that the noise repeats every 32 frames, in frames 0-1488,
 with strips about 21 pixels wide that change order by the XOR rule, and it shows each frame pair. It finds the repeat; it
-does not use the generator. A guide to what each part of the view means: `docs/SITREC.md`.
+does not use the generator. A guide to what each part of the view means: [`docs/SITREC.md`](docs/SITREC.md).
 
 ## Run it on GitHub, with nothing installed
 
 On GitHub, press **Fork** to make your own copy of this repository, then open **Actions > verify > Run workflow**.
 GitHub's machines then run every step below (about 30 minutes, in parallel), compare each result with
-`docs/EXPECTED.md`, and show a table of PASS and FAIL on the run's summary page; all outputs are attached to the run.
+[`docs/EXPECTED.md`](docs/EXPECTED.md), and show a table of PASS and FAIL on the run's summary page; all outputs are attached to the run.
 Each push to the repository runs steps 1 and 2 and the paste check (a few minutes). The workflow is
-`.github/workflows/verify.yml`; it runs the same commands as `tools/run.sh`. You can also open the repository in a
+[`.github/workflows/verify.yml`](.github/workflows/verify.yml); it runs the same commands as [`tools/run.sh`](tools/run.sh). You can also open the repository in a
 GitHub Codespace (a Linux computer in the browser) and type the steps below.
 
 ## Run it on your computer
 
 **If you run only two things:** `python3 tools/paste_check.py` (10 seconds) and the drone search of step 3 (5 minutes).
 
-You need Python 3.10 or later, FFmpeg, a C compiler for step 1b, and the packages in `requirements.txt`. Run every
+You need Python 3.10 or later, FFmpeg, a C compiler for step 1b, and the packages in [`requirements.txt`](requirements.txt). Run every
 command from this folder.
 
 - **Mac:** `xcode-select --install` (the C compiler), FFmpeg from https://ffmpeg.org or `brew install ffmpeg`.
@@ -183,12 +183,12 @@ python3 tools/crosscheck_c.py                   # (b) the Python and the C imple
 python3 tools/check_render.py                   # (c) the generator against After Effects renders
 ```
 
-Step 1c uses crops of our After Effects 2026 renders (`data/render_samples/`). To use your own renders, run
-`aftereffects/make_renders.jsx` in After Effects (not yet run in exactly this form) and give the files to
-`check_render.py` (see `--help`).
+Step 1c uses crops of our After Effects 2026 renders ([`data/render_samples/`](data/render_samples/)). To use your own renders, run
+[`aftereffects/make_renders.jsx`](aftereffects/make_renders.jsx) in After Effects (not yet run in exactly this form) and give the files to
+[`check_render.py`](tools/check_render.py) (see `--help`).
 
-**Step 2. The videos** are in `videos/`: the drone video and the satellite video in two renditions, stereo and 2D, as
-archived by the Wayback Machine (`docs/PROVENANCE.md`). `python3 tools/check_provenance.py` downloads the archived
+**Step 2. The videos** are in [`videos/`](videos/): the drone video and the satellite video in two renditions, stereo and 2D, as
+archived by the Wayback Machine ([`docs/PROVENANCE.md`](docs/PROVENANCE.md)). `python3 tools/check_provenance.py` downloads the archived
 copies (about 42 MB) and checks them against the archive's own digests (1-3 minutes; writes `out/provenance.json`).
 `python3 tools/stereo_check.py` shows that the stereo file is the 2D file made into two views (seconds).
 
@@ -218,9 +218,9 @@ fitted, and scores each against 200 random keys. The tests use the 2D file, the 
 available; `--view eye` repeats them on the left eye of the stereo file. `--layer frame` runs the search with the
 grain layer fixed to the frame instead of moving with the airliner (a control).
 
-**Step 5. Compare.** Our numbers are in `docs/EXPECTED.md`; to work blind, read it only after your own run.
-`python3 tools/compare_expected.py out/` checks the outputs that `tools/run.sh` saved (it knows them by those names).
-`docs/VERIFY.md` has tasks and a report form for an independent check, with or without our tools.
+**Step 5. Compare.** Our numbers are in [`docs/EXPECTED.md`](docs/EXPECTED.md); to work blind, read it only after your own run.
+`python3 tools/compare_expected.py out/` checks the outputs that [`tools/run.sh`](tools/run.sh) saved (it knows them by those names).
+[`docs/VERIFY.md`](docs/VERIFY.md) has tasks and a report form for an independent check, with or without our tools.
 
 `python3 tools/make_figures.py --search out/drone_search.csv --outdir out/figures` makes the figures of this page
 (needs `python3 -m pip install matplotlib`).
@@ -236,15 +236,15 @@ Most of the analysis, code, figures and text were produced by AI coding agents, 
   predictions and ran the tests, checked the provenance of the videos in the Internet Archive, searched the forum and
   the web for earlier work, made the figures and wrote the documents.
 - **Codex** (OpenAI's coding agent) made a second, separate reading of the plug-in, wrote the C generator in
-  `tools/reference_c/` and ran its own pixel tests. It had seen the first agent's claims, so it is a replication, not a
+  [`tools/reference_c/`](tools/reference_c/) and ran its own pixel tests. It had seen the first agent's claims, so it is a replication, not a
   blind test.
 - **Claude**, in three reviewer roles (a reporter new to the case, an interested non-specialist, and a critic who argues
-  that the videos are authentic), reviewed the draft; `CHANGES.md` lists what changed.
+  that the videos are authentic), reviewed the draft; [`CHANGES.md`](CHANGES.md) lists what changed.
 - **The author** chose the questions, ran After Effects for the renders (the agents cannot start desktop programs),
   made the decisions recorded here, and reviewed the results.
 
-No person has yet repeated the measurements with their own code. `docs/VERIFY.md` asks for exactly that, and
-`CONTRIBUTING.md` says how to report it; reports are welcome as issues here or in the Metabunk thread.
+No person has yet repeated the measurements with their own code. [`docs/VERIFY.md`](docs/VERIFY.md) asks for exactly that, and
+[`CONTRIBUTING.md`](CONTRIBUTING.md) says how to report it; reports are welcome as issues here or in the Metabunk thread.
 
 Draft reviews by AI reviewers in three roles (a reporter new to the case, an interested non-specialist, and a critic
 who argues that the videos are authentic) led to this version.
@@ -290,36 +290,36 @@ in the pasted frame, the archived 2D copy of the satellite video, and tools that
 
 | Path | Holds |
 |---|---|
-| `videos/drone.mp4`, `videos/satellite.mp4`, `videos/satellite_2d.mp4` | The videos, byte for byte as archived: the drone video (YouTube's 2016 re-encode of the 2014 upload), and the satellite video in its stereo and 2D renditions |
-| `CONTRIBUTING.md`, `.github/ISSUE_TEMPLATE/`, `.github/pull_request_template.md` | How to challenge, replicate or improve this work |
-| `CHANGES.md` | What changed after each challenge or review |
-| `LICENSE` | MIT, with the exceptions for the videos and other third-party material |
-| `docs/figures/` | The figures of this page |
-| `docs/ALGORITHM.md` | The generator, where it is in the plug-in, and why it gives the repeat |
-| `docs/METHOD.md` | Each test: what is measured, what is fitted and where it came from, the controls, the weak points |
-| `docs/PASTE.md` | Frames 1083 and 1132: the pasted airliner and its grain, with the 2023 finders |
-| `docs/STEREO.md` | How YouTube made the stereo satellite video from the 2D one |
-| `docs/PROVENANCE.md`, `docs/provenance_check_2026-11-28.json` | Where the videos come from, how that was checked, and the record |
-| `docs/SITREC.md` | A guide to Sitrec's Noise Pattern Detection view |
-| `docs/SOURCES.md` | The videos, the plug-in builds and the other sources, with SHA-256 |
-| `docs/EXPECTED.md` | Our numbers for each step |
-| `docs/VERIFY.md` | How to check this independently, and how to report |
-| `tools/addgrain_noise.py` | The generator (raw noise of Add Grain), with a self-test |
-| `tools/reference_c/addgrain_tiles.c`, `tools/crosscheck_c.py` | A second implementation in C, and the comparison |
-| `tools/check_render.py` | Step 1c: the generator against After Effects renders |
-| `tools/check_provenance.py`, `tools/stereo_check.py` | Step 2 |
-| `tools/paste_check.py`, `tools/drone_test.py` | Step 3 |
-| `tools/satellite_test.py` | Step 4 |
-| `tools/run.sh`, `tools/compare_expected.py` | Run the steps into `out/`; compare with `docs/EXPECTED.md` |
-| `tools/make_figures.py` | The figures of this page |
-| `tools/common.py` | Shared helpers |
-| `.github/workflows/verify.yml` | The steps on GitHub's machines |
-| `.github/workflows/hide-download-links.yml`, `.github/scripts/hide_download_links.sh` | Hides comments from new accounts that link downloads (`CONTRIBUTING.md`, "Safety") |
-| `aftereffects/make_renders.jsx` | Makes your own Add Grain renders for step 1c |
-| `data/` | Add Grain's default filter, crops of our renders, and the airliner track of the satellite video |
+| [`videos/drone.mp4`](videos/drone.mp4), [`videos/satellite.mp4`](videos/satellite.mp4), [`videos/satellite_2d.mp4`](videos/satellite_2d.mp4) | The videos, byte for byte as archived: the drone video (YouTube's 2016 re-encode of the 2014 upload), and the satellite video in its stereo and 2D renditions |
+| [`CONTRIBUTING.md`](CONTRIBUTING.md), [`.github/ISSUE_TEMPLATE/`](.github/ISSUE_TEMPLATE/), [`.github/pull_request_template.md`](.github/pull_request_template.md) | How to challenge, replicate or improve this work |
+| [`CHANGES.md`](CHANGES.md) | What changed after each challenge or review |
+| [`LICENSE`](LICENSE) | MIT, with the exceptions for the videos and other third-party material |
+| [`docs/figures/`](docs/figures/) | The figures of this page |
+| [`docs/ALGORITHM.md`](docs/ALGORITHM.md) | The generator, where it is in the plug-in, and why it gives the repeat |
+| [`docs/METHOD.md`](docs/METHOD.md) | Each test: what is measured, what is fitted and where it came from, the controls, the weak points |
+| [`docs/PASTE.md`](docs/PASTE.md) | Frames 1083 and 1132: the pasted airliner and its grain, with the 2023 finders |
+| [`docs/STEREO.md`](docs/STEREO.md) | How YouTube made the stereo satellite video from the 2D one |
+| [`docs/PROVENANCE.md`](docs/PROVENANCE.md), [`docs/provenance_check_2026-11-28.json`](docs/provenance_check_2026-11-28.json) | Where the videos come from, how that was checked, and the record |
+| [`docs/SITREC.md`](docs/SITREC.md) | A guide to Sitrec's Noise Pattern Detection view |
+| [`docs/SOURCES.md`](docs/SOURCES.md) | The videos, the plug-in builds and the other sources, with SHA-256 |
+| [`docs/EXPECTED.md`](docs/EXPECTED.md) | Our numbers for each step |
+| [`docs/VERIFY.md`](docs/VERIFY.md) | How to check this independently, and how to report |
+| [`tools/addgrain_noise.py`](tools/addgrain_noise.py) | The generator (raw noise of Add Grain), with a self-test |
+| [`tools/reference_c/addgrain_tiles.c`](tools/reference_c/addgrain_tiles.c), [`tools/crosscheck_c.py`](tools/crosscheck_c.py) | A second implementation in C, and the comparison |
+| [`tools/check_render.py`](tools/check_render.py) | Step 1c: the generator against After Effects renders |
+| [`tools/check_provenance.py`](tools/check_provenance.py), [`tools/stereo_check.py`](tools/stereo_check.py) | Step 2 |
+| [`tools/paste_check.py`](tools/paste_check.py), [`tools/drone_test.py`](tools/drone_test.py) | Step 3 |
+| [`tools/satellite_test.py`](tools/satellite_test.py) | Step 4 |
+| [`tools/run.sh`](tools/run.sh), [`tools/compare_expected.py`](tools/compare_expected.py) | Run the steps into `out/`; compare with [`docs/EXPECTED.md`](docs/EXPECTED.md) |
+| [`tools/make_figures.py`](tools/make_figures.py) | The figures of this page |
+| [`tools/common.py`](tools/common.py) | Shared helpers |
+| [`.github/workflows/verify.yml`](.github/workflows/verify.yml) | The steps on GitHub's machines |
+| [`.github/workflows/hide-download-links.yml`](.github/workflows/hide-download-links.yml), [`.github/scripts/hide_download_links.sh`](.github/scripts/hide_download_links.sh) | Hides comments from new accounts that link downloads ([`CONTRIBUTING.md`](CONTRIBUTING.md), "Safety") |
+| [`aftereffects/make_renders.jsx`](aftereffects/make_renders.jsx) | Makes your own Add Grain renders for step 1c |
+| [`data/`](data/) | Add Grain's default filter, crops of our renders, and the airliner track of the satellite video |
 
 The plug-ins are not in this repository. **License:** MIT for the code, documents, figures and data made for this
-repository, with exceptions (`LICENSE`): the videos belong to their maker and are included, unchanged, as fair use for
+repository, with exceptions ([`LICENSE`](LICENSE)): the videos belong to their maker and are included, unchanged, as fair use for
 scholarship and research, so that the analysis can be repeated on the exact files; video frames in figures, quotations
 of others and third-party software and names are excluded too. None of them is under the MIT License.
 
@@ -336,5 +336,5 @@ the positions of the noise pixels between frames". No earlier public description
 
 If you think the videos are genuine, the strongest test of this work is your own: run the steps, try the controls, and
 report what fails. The open questions above are real; they are listed so that they can be worked on. How to raise a
-challenge, report a replication or propose a change: `CONTRIBUTING.md`. What changed after earlier challenges:
-`CHANGES.md`.
+challenge, report a replication or propose a change: [`CONTRIBUTING.md`](CONTRIBUTING.md). What changed after earlier challenges:
+[`CHANGES.md`](CHANGES.md).

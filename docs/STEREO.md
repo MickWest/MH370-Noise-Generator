@@ -1,7 +1,7 @@
 # The stereo satellite video: YouTube's automatic 2D-to-3D conversion
 
-**In short.** The stereo copy of the satellite video (`videos/satellite.mp4`) is one picture made into two by YouTube,
-after the upload. The left eye is the 2D picture (`videos/satellite_2d.mp4`) squeezed to half width. The right eye is
+**In short.** The stereo copy of the satellite video ([`videos/satellite.mp4`](../videos/satellite.mp4)) is one picture made into two by YouTube,
+after the upload. The left eye is the 2D picture ([`videos/satellite_2d.mp4`](../videos/satellite_2d.mp4)) squeezed to half width. The right eye is
 the same picture moved sideways, by +6.40 to +6.55 pixels at the top of the frame and +2.65 to +3.40 pixels at the bottom, grain
 included. YouTube's automatic converter made it. So the stereo is not evidence of a stereo satellite camera, and it is
 not evidence about the maker's tools either.
@@ -33,7 +33,7 @@ python3 tools/stereo_check.py --frames 600,768 --out out/stereo.csv
 
 ## What the files show
 
-`tools/stereo_check.py`, on frames 80, 320, 1000 and 1400. Every comparison is on band-passed pictures (Gaussian 1 px
+[`tools/stereo_check.py`](../tools/stereo_check.py), on frames 80, 320, 1000 and 1400. Every comparison is on band-passed pictures (Gaussian 1 px
 minus Gaussian 6 px), so it includes the fine grain. Pixels are left-eye pixels (640 across).
 
 1. **The frames line up one to one.** 2D frame f against stereo frame f: NCC 0.978-0.992. Against the picture before or
@@ -76,7 +76,7 @@ archived.
   the maker.
 - **Use the 2D copy.** It is the closest copy of the upload that is available: encoded first (13 minutes before the
   stereo copy), with the full 1280 samples across (it holds 2 to 2.5 times the fine horizontal detail of the left eye
-  stretched to 1280, about as much as its own vertical detail at the same scale; `stereo_check.py`, part 5), at the
+  stretched to 1280, about as much as its own vertical detail at the same scale; [`stereo_check.py`](../tools/stereo_check.py), part 5), at the
   same bit rate. The left eye is
   the same picture squeezed to half width, and the right eye is the left eye shifted sideways. The noise tests use the
   2D copy and repeat on the left eye (`--view eye`) as a check.

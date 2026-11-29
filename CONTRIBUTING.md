@@ -6,7 +6,7 @@ videos are genuine. If you repeated a step and got the same result, that matters
 worth more than anything we can add ourselves.
 
 Everything here is handled in the open, on GitHub: an **issue** to raise a point, a **pull request** to propose a change.
-Every challenge gets a written answer, and every change that follows from one is recorded in `CHANGES.md` with credit.
+Every challenge gets a written answer, and every change that follows from one is recorded in [`CHANGES.md`](CHANGES.md) with credit.
 
 ## Which kind of contribution?
 
@@ -22,7 +22,7 @@ Every challenge gets a written answer, and every change that follows from one is
 
 A challenge does not need code. It needs to be specific enough that it can be tested.
 
-1. **Name the claim.** Use the claim numbers G1-G8 of `docs/VERIFY.md`, or quote the sentence and give the file.
+1. **Name the claim.** Use the claim numbers G1-G8 of [`docs/VERIFY.md`](docs/VERIFY.md), or quote the sentence and give the file.
 2. **Say what is wrong with it.** For example: a value was fitted but is presented as predicted; a control does not get
    the same freedom as the claim; another process could give the same numbers; a source is misquoted; the text says more
    than the test shows.
@@ -43,12 +43,12 @@ Tell us what you ran, on what, and what you got.
 
 - Your system (operating system, processor) and the versions of Python, NumPy, OpenCV and FFmpeg.
 - Whether you used our tools, your own code, or both. If your own code: which parts, and did you read
-  `docs/EXPECTED.md` before you ran it?
+  [`docs/EXPECTED.md`](docs/EXPECTED.md) before you ran it?
 - The commands, and the table that `python3 tools/compare_expected.py out/` prints (after `bash tools/run.sh ...`).
-- Every difference from `docs/EXPECTED.md`, however small, and what you think causes it.
+- Every difference from [`docs/EXPECTED.md`](docs/EXPECTED.md), however small, and what you think causes it.
 
 A report that finds a different result is as welcome as one that confirms. Independent code from a reading of
-`docs/ALGORITHM.md` (or of the plug-in, where the license and the law where you live allow it) is the strongest check
+[`docs/ALGORITHM.md`](docs/ALGORITHM.md) (or of the plug-in, where the license and the law where you live allow it) is the strongest check
 of all: say so in the title.
 
 ## Pull requests
@@ -56,17 +56,17 @@ of all: say so in the title.
 Before a large change, open an issue so that we can agree on it first. Then:
 
 - **One change for each pull request.** A new test, a fix, a text change: separately.
-- **Keep every result reproducible.** If your change moves any number, update `docs/EXPECTED.md` in the same pull request
+- **Keep every result reproducible.** If your change moves any number, update [`docs/EXPECTED.md`](docs/EXPECTED.md) in the same pull request
   and say why the number moved. The GitHub check (`verify`) must still pass; run `bash tools/run.sh quick` and
   `python3 tools/compare_expected.py out/` before you push.
 - **A new test needs controls.** Score wrong settings on the same pixels with the same freedom as the claim. Do not fit on
   the frames that you then test. Say which values are fitted and where they come from (add them to the table in
-  `docs/METHOD.md`). Write the expected result in the pull request before you report the actual one.
+  [`docs/METHOD.md`](docs/METHOD.md)). Write the expected result in the pull request before you report the actual one.
 - **Report numbers the way the documents do:** NCC with three decimals; counts as "n of m"; no probability unless it is
   computed and its assumptions are stated.
-- **Figures** come from a script in `tools/` (see `tools/make_figures.py`), not from hand-edited images.
+- **Figures** come from a script in [`tools/`](tools/) (see [`tools/make_figures.py`](tools/make_figures.py)), not from hand-edited images.
 - **Sources** are linked, with an archived copy where possible, and quotes are exact.
-- **Plain words.** Explain each new term where it first appears, or add it to the Glossary in `README.md`.
+- **Plain words.** Explain each new term where it first appears, or add it to the Glossary in [`README.md`](README.md).
 
 What we cannot accept:
 
@@ -82,12 +82,12 @@ What we cannot accept:
 2. If it can be tested, we write down the test and its expected outcome before we run it, then report the result in the
    issue, with the files.
 3. The outcome is one of:
-   - **accepted**: the documents or tools change, `CHANGES.md` records it, and you are credited;
+   - **accepted**: the documents or tools change, [`CHANGES.md`](CHANGES.md) records it, and you are credited;
    - **answered**: the test was run and the claim stands; the answer and its numbers stay in the issue, and the point is
-     added to the Questions of `README.md` if others are likely to ask it;
-   - **open**: it cannot be decided yet; it is added to the open questions in `README.md` or `docs/METHOD.md`, with what
+     added to the Questions of [`README.md`](README.md) if others are likely to ask it;
+   - **open**: it cannot be decided yet; it is added to the open questions in [`README.md`](README.md) or [`docs/METHOD.md`](docs/METHOD.md), with what
      would decide it.
-4. A claim that a challenge shows to be wrong is corrected or withdrawn, not quietly removed: `CHANGES.md` keeps the
+4. A claim that a challenge shows to be wrong is corrected or withdrawn, not quietly removed: [`CHANGES.md`](CHANGES.md) keeps the
    record.
 
 ## Safety
@@ -99,7 +99,7 @@ the comment (its "..." menu, then Report).
 
 Comments from accounts younger than 60 days that link a download (a file-sharing site, a link shortener, or an archive or
 program file) are hidden automatically, with a warning, until a maintainer checks them
-(`.github/workflows/hide-download-links.yml`). To share result files, paste the tables as text, or link a fork or a gist.
+([`.github/workflows/hide-download-links.yml`](.github/workflows/hide-download-links.yml)). To share result files, paste the tables as text, or link a fork or a gist.
 
 ## Ground rules
 

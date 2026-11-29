@@ -1,11 +1,11 @@
 # Changes after challenges and reviews
 
 Each entry: the date, what prompted the change, and what changed. Withdrawn or corrected claims stay listed here. See
-`CONTRIBUTING.md` for how to raise a challenge.
+[`CONTRIBUTING.md`](CONTRIBUTING.md) for how to raise a challenge.
 
 ## 2026-11-29: issue 1, the start of six holds (DrestinBlack)
 
-- **Challenge accepted.** Six of the nine holds of `tools/satellite_test.py` (the stretches in which the background photo
+- **Challenge accepted.** Six of the nine holds of [`tools/satellite_test.py`](tools/satellite_test.py) (the stretches in which the background photo
   stands still) began one or two pictures before the camera pan had ended. Checked with two separate measurements here
   (a template match and the mean difference of neighbor pictures): the shifts agree with the issue to about 1 pixel.
   The starts are now 60, 112, 147, 196, 213 and 284 (were 59, 110, 146, 195, 212 and 283).
@@ -14,7 +14,7 @@ Each entry: the date, what prompted the change, and what changed. Withdrawn or c
   strip -2 goes from 0.085 to 0.330 (2D copy). The NCC range of the predicted keys is now 0.088-0.460 (2D copy) and
   0.093-0.410 (left eye).
 - **Safety.** A comment on the issue from a new account linked a file that the file host flags as malware; it was deleted.
-  Comments from new accounts that link downloads are now hidden automatically (`CONTRIBUTING.md`, "Safety").
+  Comments from new accounts that link downloads are now hidden automatically ([`CONTRIBUTING.md`](CONTRIBUTING.md), "Safety").
 
 ## 2026-11-28: first review round, before publication
 
@@ -31,12 +31,12 @@ advocate that the videos are authentic (an AI, not the person).
 - **Coverage.** The parts of each video that are tested are stated (drone frames 0-1488 of 3,282; satellite pictures
   13-158, and to 203 in a second check, of about 410), with the events that are not explained (drone frames
   1195-1196).
-- **Fitted values.** `docs/METHOD.md` lists every value that was fitted or chosen, and where it came from.
+- **Fitted values.** [`docs/METHOD.md`](docs/METHOD.md) lists every value that was fitted or chosen, and where it came from.
 - **A new control.** The satellite search was run with the grain fixed to the frame instead of moving with the
   airliner: the best of 2,048 keys at ten positions scores 0.094, against 0.480 for the moving layer. The critic had
   named, before the run, a best score below 0.10 as a result that would move it toward "the videos are composites".
-- **Corrections.** In `docs/PASTE.md`: the control range at 40-80 px (0.014-0.025, not -0.025-0.025) and the RMS of the
-  copied airliner (both fits, 2.13 and 2.62, against 2.36-3.47 for one picture encoded twice). In `docs/STEREO.md`: the
+- **Corrections.** In [`docs/PASTE.md`](docs/PASTE.md): the control range at 40-80 px (0.014-0.025, not -0.025-0.025) and the RMS of the
+  copied airliner (both fits, 2.13 and 2.62, against 2.36-3.47 for one picture encoded twice). In [`docs/STEREO.md`](docs/STEREO.md): the
   dates of the archived watch pages (May 2014 for the satellite video, August 2014 for the drone video).
 - **Sources.** Links to every quoted social-media post; numbers that come from the earlier analysis and have no tool
   here are labelled.

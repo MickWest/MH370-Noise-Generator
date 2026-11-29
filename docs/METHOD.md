@@ -9,7 +9,7 @@ which selects one of the 32 noise pictures. **Key**: the column number of a 32-p
 
 - Test A needs no generator: a render with Random Seed 7 is compared with a render with Random Seed 0, frame by
   frame. The rule predicts that seed-7 frame k is seed-0 frame k XOR 7.
-- Test B: raw noise from `tools/addgrain_noise.py` (3 channels), and one linear filter for each output channel (a
+- Test B: raw noise from [`tools/addgrain_noise.py`](../tools/addgrain_noise.py) (3 channels), and one linear filter for each output channel (a
   7 x 7 window over the 3 raw channels: 147 values), fitted by least squares on frame 0. The filter stands in for the
   stages that were not read (blur, color). It is then held fixed and scored on other frames. Control: the same
   filter with the frame index of the next frame.
@@ -38,21 +38,21 @@ by up to 64 grain pixels, and frames 1193-1198, where the layer jumps.
 
 ## Step 4: the satellite video
 
-**Measured noise.** The 2D copy (`videos/satellite_2d.mp4`, 1280 x 720), the closest copy of the upload that is
+**Measured noise.** The 2D copy ([`videos/satellite_2d.mp4`](../videos/satellite_2d.mp4), 1280 x 720), the closest copy of the upload that is
 available, at the first frame of each picture. The stereo copy's left eye is the same picture squeezed 2:1 across
-(`docs/STEREO.md`); `--view eye` repeats every test on it as a check. All geometry values below are in left-eye pixels
+([`docs/STEREO.md`](STEREO.md)); `--view eye` repeats every test on it as a check. All geometry values below are in left-eye pixels
 (640 across); on the 2D copy x coordinates are doubled, and so is the band-pass width across. The background
 photo stands still in 9 stretches ("holds"); in each hold the temporal median is subtracted, which removes the
 background and leaves the noise and the moving airliner. A band-pass (Gaussian 1 px minus Gaussian 6 px).
 
 **Inputs from the earlier pattern analysis** (measured before the generator was known, and used here as given):
 the hold ranges (six of their starts corrected on 2026-11-29, GitHub issue 1: the first picture still had the end of a
-camera pan); the noise layer moves with the airliner (`data/satellite_airliner_track.csv`); the strips are 39.8
+camera pan); the noise layer moves with the airliner ([`data/satellite_airliner_track.csv`](../data/satellite_airliner_track.csv)); the strips are 39.8
 left-eye pixels wide with edges at airliner x + 21 + 39.8 c; blocks of 32 pictures start at picture 31. A patch is the
 inner 24 pixels of one strip, rows 30-689, with the rows near the airliner left out.
 
 **Prediction.** The raw noise of one 32-pixel column with key K at noise phase (g + 1) mod 32, Random Seed 0;
-Add Grain's default filter (`data/addgrain_default_filter.json`); luma (0.299 R + 0.587 G + 0.114 B); resampled to
+Add Grain's default filter ([`data/addgrain_default_filter.json`](../data/addgrain_default_filter.json)); luma (0.299 R + 0.587 G + 0.114 B); resampled to
 eye pixels (39.8 / 32 across, sv pixels down for each grain row); band-passed like the video.
 
 **Search** (one strip, 9 pictures of one block, all 2,048 keys). The pictures are shifted against each other by the
@@ -91,7 +91,7 @@ make a wrong setting look right, but a reader should know them.
 | Satellite airliner track | Measured on the video (earlier analysis); a second, separate measurement agreed to 1.2 px (median) |
 | Satellite key 29, vertical scale 2.05, vertical offset 2074 | Searched on 9 pictures of block 0 (2,048 keys x 2 scales x every offset) |
 | Satellite H0 = 0 (so frame number = picture + 1) | Chosen on five other strips of block 0; then blocks 1-4 are predicted with nothing fitted |
-| Add Grain's blur and color stage | One linear filter fitted on frame 0 of our own render (`data/addgrain_default_filter.json`), not on the videos |
+| Add Grain's blur and color stage | One linear filter fitted on frame 0 of our own render ([`data/addgrain_default_filter.json`](../data/addgrain_default_filter.json)), not on the videos |
 
 ## How much of each video is tested
 
@@ -125,10 +125,10 @@ of its place (to the right, then to the left), for one frame each; frames 1193, 
    distance from the second best and from the spread of the rest.
 7. **The source route is open.** A pre-rendered grain plate made with this generator, or another program that
    contains it, gives the same numbers.
-8. **Our copies.** The tests use the YouTube streams as archived in 2014 and 2019 (`docs/PROVENANCE.md`). The drone
+8. **Our copies.** The tests use the YouTube streams as archived in 2014 and 2019 ([`docs/PROVENANCE.md`](PROVENANCE.md)). The drone
    copy is a 2016 re-encode by YouTube, not the first stream. The Vimeo compilation of August 2014 (a separate encode)
    has not been tested with these tools.
-9. **Not reproducible from this repository.** Some numbers in `docs/PASTE.md` and `docs/STEREO.md` come from the
+9. **Not reproducible from this repository.** Some numbers in [`docs/PASTE.md`](PASTE.md) and [`docs/STEREO.md`](STEREO.md) come from the
    earlier analysis (the RMS of the copied airliner, the H.264 block test, the unrelated converted video), and the
    second implementation's pixel tests (pictures 162-203, its joint seed search) are not included. They are labelled
    where they appear.

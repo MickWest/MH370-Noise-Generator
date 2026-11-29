@@ -8,7 +8,7 @@ generator then explains.
 **Steps.**
 
 1. Open https://www.metabunk.org/sitrec.
-2. Drag `videos/drone.mp4` from this repository onto the page.
+2. Drag [`videos/drone.mp4`](../videos/drone.mp4) from this repository onto the page.
 3. Open **Video > Forensics > Noise Pattern Detection** and press **Run**. It takes a few seconds.
 
 ![Sitrec's Noise Pattern Detection on the drone video](figures/sitrec_noise_detection.jpg)
@@ -32,4 +32,4 @@ Right: the results, the repeat score by lag, where the repeat is, and one frame 
 
 **What it does not show.** The view finds that the noise repeats and how its strips are reordered. It does not name the
 software that made the noise; the generator in this repository does that, by predicting the noise itself
-(`README.md`).
+([`README.md`](../README.md)).

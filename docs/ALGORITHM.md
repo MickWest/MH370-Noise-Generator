@@ -1,7 +1,7 @@
 # How Add Grain makes its noise
 
 This is a description of the plug-in's behavior, as read from its machine code and tested on renders. It contains no
-code from the plug-in. `tools/addgrain_noise.py` and `tools/reference_c/addgrain_tiles.c` implement it.
+code from the plug-in. [`tools/addgrain_noise.py`](../tools/addgrain_noise.py) and [`tools/reference_c/addgrain_tiles.c`](../tools/reference_c/addgrain_tiles.c) implement it.
 
 ## In plain words
 
@@ -78,7 +78,7 @@ Two readings were made separately and agree on every point above. Details that t
 
 ## What was not read
 
-The later stages (blur, Size, Softness, color, Intensity and the blend) were not read. `data/addgrain_default_filter.json`
+The later stages (blur, Size, Softness, color, Intensity and the blend) were not read. [`data/addgrain_default_filter.json`](../data/addgrain_default_filter.json)
 stands in for them at default settings: a linear filter from the three raw channels to R, G and B, fitted on frame 0
-of our render. The tests on the videos fit their own small filters (`docs/METHOD.md`). Only the random numbers come
+of our render. The tests on the videos fit their own small filters ([`docs/METHOD.md`](METHOD.md)). Only the random numbers come
 from the code reading.
