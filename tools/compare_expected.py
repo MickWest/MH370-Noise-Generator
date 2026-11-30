@@ -134,6 +134,51 @@ def main():
         check(label, "24 of 24", m and "%s of %s" % m.groups() if m else None,
               None if t is None else bool(m) and m.group(1) == m.group(2) == "24")
 
+    def js(name):
+        p = find(root, name)
+        return json.load(open(p)) if p else None
+
+    s = js("shared_noise_search.json")
+    check("5 shared noise: search", "192 of 280 found, threshold 0.168",
+          s and "%d of %d found, threshold %.3f" % (s["found"], s["tested"], s["threshold"]),
+          None if s is None else s["tested"] == 280 and abs(s["found"] - 192) <= 2 and near(s["threshold"], 0.168, 0.005))
+    p = js("shared_noise_pairs.json")
+    sm = p and p["summary"]
+    check("5 shared noise: pairs", "192 pairs, median +0.805, best of nearby frames in all; generator +0.877, +0.857",
+          sm and "%d pairs, median %+.3f, best of nearby frames in %d; generator %+.3f, %+.3f" % (
+              sm["n"], sm["median"], sm["best_of_nearby"], sm["drone_gen"], sm["sat_gen"]),
+          None if p is None else abs(sm["n"] - 192) <= 2 and sm["best_of_nearby"] == sm["n"] and near(sm["median"], 0.805, 0.01)
+          and near(sm["drone_gen"], 0.877, 0.01) and near(sm["sat_gen"], 0.857, 0.01))
+    al = sm and sm.get("airliner")
+    check("5 shared noise: the place follows the airliner", "slope -0.85 to -1.04 in 6 views",
+          al and "slope %+.2f to %+.2f in %d views" % (max(x["slope"] for x in al), min(x["slope"] for x in al), len(al)),
+          None if p is None else bool(al) and len(al) == 6 and all(-1.15 <= x["slope"] <= -0.75 for x in al))
+    f = js("shared_noise_free.json")
+    fs = f and f["summary"].get("found")
+    check("5 shared noise: free search, found pictures", "g - 35 first in 186 of 192, its noise image first in 192",
+          fs and "g - 35 first in %d of %d, its noise image first in %d" % (fs["rule_first"], fs["n"], fs["rule_first"] + fs["same_image_first"]),
+          None if f is None else abs(fs["rule_first"] - 186) <= 3 and fs["rule_first"] + fs["same_image_first"] == fs["n"])
+    nf = f and f["summary"].get("not_found")
+    check("5 shared noise: free search, pictures not found", "of 126: g - 35 first in 40, its noise image first in 42 more",
+          nf and "of %d: g - 35 first in %d, its noise image first in %d more" % (nf["n"], nf["rule_first"], nf["same_image_first"]),
+          None if f is None else abs(nf["rule_first"] - 40) <= 4 and abs(nf["same_image_first"] - 42) <= 4)
+    x = js("shared_noise_index.json")
+    check("5 shared noise: satellite alone against the generator", "g + 1 best in 14 of 15",
+          x and "g + 1 best in %d of %d" % (x["rule_best"], len(x["rows"])),
+          None if x is None else x["rule_best"] >= 13 and len(x["rows"]) == 15)
+    xn = js("shared_noise_index_notfound.json")
+    nb = xn and sum(r["best"] == 0 for r in xn["rows"])
+    nc = xn and sum(r["best"] == 0 and r["best_score"] - r["control_best"] >= 0.05 for r in xn["rows"])
+    check("5 shared noise: the 126 pictures not found against the generator (index notfound, optional)",
+          "g + 1 best in 109 of 126, 102 of them 0.05 above every other noise image",
+          xn and "g + 1 best in %d of %d, %d of them 0.05 above every other noise image" % (nb, len(xn["rows"]), nc),
+          None if xn is None else len(xn["rows"]) == 126 and abs(nb - 109) <= 4 and abs(nc - 102) <= 5)
+    lt = js("shared_noise_late.json")
+    ls = lt and lt["summary"]
+    check("5 shared noise: drone side where the late pictures land", "fit 0.30-0.69 (late views) against 0.79-0.89 (relatives)",
+          ls and "fit %.2f-%.2f (late views) against %.2f-%.2f (relatives)" % tuple(ls["late_views"]["fit"] + ls["relatives"]["fit"]),
+          None if lt is None else ls["late_views"]["fit"][1] <= 0.75 and ls["relatives"]["fit"][0] >= 0.75)
+
     print("| Check | Expected (docs/EXPECTED.md) | This run | Result |")
     print("|---|---|---|---|")
     for r in ROWS:

@@ -1,9 +1,10 @@
 #!/usr/bin/env bash
 # Run the steps of README.md and save their output in out/, under the names that tools/compare_expected.py reads.
 #   bash tools/run.sh quick | drone-search | drone-scan | satellite-search | satellite-holdout | satellite-holdout-eye
-#   bash tools/run.sh long | all | compare
+#   bash tools/run.sh shared | long | all | compare
 # quick: steps 1 and 2 and the paste check of step 3 (a few minutes; step 2 needs network access to web.archive.org).
-# long: the searches and scans of steps 3 and 4, one after the other (about 1.5 hours on one laptop core).
+# shared: the two videos against each other, docs/SHARED.md (about 35 minutes with 6 worker processes).
+# long: the searches and scans of steps 3 and 4 and shared, one after the other (about 2 hours on one laptop).
 # all: quick, long, then compare. The GitHub workflow runs the same steps.
 set -euo pipefail
 SELF="$(cd "$(dirname "$0")" && pwd)/$(basename "$0")"
@@ -38,8 +39,10 @@ case "${1:-}" in
         step satellite-holdout "$PY" tools/satellite_test.py holdout --key 29 --sv 2.05 --offset 2074 ;;
     satellite-holdout-eye)
         step satellite-holdout-eye "$PY" tools/satellite_test.py --view eye holdout --key 29 --sv 2.05 --offset 2074 ;;
+    shared)
+        step shared "$PY" tools/shared_noise.py --out out all ;;
     long)
-        for s in drone-search drone-scan satellite-search satellite-holdout satellite-holdout-eye; do bash "$SELF" "$s"; done ;;
+        for s in drone-search drone-scan satellite-search satellite-holdout satellite-holdout-eye shared; do bash "$SELF" "$s"; done ;;
     all)
         bash "$SELF" quick
         bash "$SELF" long

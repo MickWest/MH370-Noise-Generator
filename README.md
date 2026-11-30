@@ -58,8 +58,9 @@ The match is measured with a correlation (NCC): 1 means identical, 0 means no re
   then predicts the keys of four later blocks with nothing fitted, and each beats 200 random keys (**24 of 24**).
 - On **21 other videos** (real hand-held, dashcam and military sensor video, among them a real MQ-9 Reaper video, five
   videos made with After Effects and three other UFO videos), the same drone test finds no offset that stands out: the best scores 0.022-0.040,
-  and the next best is within 0.008 of it. No grain was planted in those videos, so this shows that the test does not
-  make a match from any video, not that it would find the grain in each of them
+  and the next best is within 0.008 of it. With the drone's own generated grain added at the drone's level
+  (`--plant`), offset 36 comes first in all 21, and in 19 of 21 at half the level; so the test does not make a match
+  from any video, and it would find this grain in them, only just in the two noisiest
   ([`docs/RESPONSES.md`](docs/RESPONSES.md)).
 
 Why are the scores below 1? The grain is faint, and YouTube's compression and the picture itself bury most of it, so
@@ -107,9 +108,11 @@ It does not show:
   addresses the scenes.
 - **The rest of each video.** The drone video after frame 1488 is a set of zoomed replays; it was not tested here. In
   the satellite video after picture 203 (of about 410) the fixed model stops working; the earlier pattern analysis saw
-  the grain strips grow and turn there, but no model of that is fitted yet. At drone frames 1195 and 1196 the grain
-  layer is 160 pixels away from its place, for one frame each; why is not known.
-- **The orb motion and the agreement between the two videos.** This repository does not test them.
+  the grain strips grow and turn there, but no model of that is fitted yet. (The direct comparison of the two videos,
+  [`docs/SHARED.md`](docs/SHARED.md), reaches the later pictures with a free place.) At drone frames 1195 and 1196 the
+  grain layer is 160 pixels away from its place, for one frame each; why is not known.
+- **The orb motion, and whether the two videos show one consistent scene.** This repository does not test them. It
+  tests only whether the two videos carry the same noise ([`docs/SHARED.md`](docs/SHARED.md)).
 - **Anything about the fate of MH370.**
 
 ## Questions
@@ -147,13 +150,16 @@ analysis saw this); the model here uses one fixed size and angle. A model of the
 seed, and overlapping frame indices (satellite picture g has the index of drone frame g - 35). The numbers appear at
 different sizes and in different places, but with the satellite noise shrunk, turned and blurred to the drone's scale,
 the two videos can be compared directly, with no generator in the comparison itself (its settings come from the
-generator fits): satellite picture g matches drone frame g - 35 at a median correlation of 0.80 in 192 pairs. In a
-search over all 1,489 drone frames that frame comes first for 186 of the 192 pictures; for the other 6, the same noise
-image 512 frames later comes first, with its strips moved sideways. Three videos show it:
+generator fits). Searched over all 1,489 drone frames, with the same freedom for each frame, satellite picture g finds
+drone frame g - 35 first for 226 of the 318 pictures that could be tested, and a frame with the same noise image for
+48 more (chance would give about 10). Placed in that frame and blurred alike, the two noises match at a median
+correlation of 0.80 in the 192 pairs that a first search found. Where the satellite noise lands also follows the
+airliner, so its grain layer moves with the airliner, here with no generator. Three videos show it:
 [all the pairs](docs/videos/shared_noise_pairs.mp4), [the pairs with the generator's
 prediction](docs/videos/shared_noise_pairs_predicted.mp4), and [a step-by-step
-explanation](docs/videos/shared_noise_explainer.mp4). A shared default seed does not show that both videos came from
-one project. See [`docs/SHARED.md`](docs/SHARED.md).
+explanation](docs/videos/shared_noise_explainer.mp4) (it places each picture with a map that was made with the
+generator), and [`tools/shared_noise.py`](tools/shared_noise.py) repeats the numbers. A shared default seed does not
+show that both videos came from one project. See [`docs/SHARED.md`](docs/SHARED.md).
 
 **Who checked this?** See "Status" below.
 
@@ -188,7 +194,7 @@ command from this folder.
   environment): `python3 -m venv .venv && . .venv/bin/activate && python3 -m pip install -r requirements.txt`. Without
   the packages, Python stops with `ModuleNotFoundError: No module named 'numpy'`.
 
-`bash tools/run.sh all` runs every step one after the other (about 1.5 hours), saves the outputs in `out/` under the
+`bash tools/run.sh all` runs every step one after the other (about 2 hours), saves the outputs in `out/` under the
 names that the comparison of step 5 reads, and ends with that comparison. `bash tools/run.sh` lists the single steps.
 Times below are for one laptop core. Nothing writes outside `out/`.
 
@@ -234,6 +240,17 @@ pictures of one 32-picture block. The hold-out predicts the keys of four later b
 fitted, and scores each against 200 random keys. The tests use the 2D file, the closest copy of the upload that is
 available; `--view eye` repeats them on the left eye of the stereo file. `--layer frame` runs the search with the
 grain layer fixed to the frame instead of moving with the airliner (a control).
+
+**The two videos against each other** ([`docs/SHARED.md`](docs/SHARED.md)):
+
+```bash
+python3 tools/shared_noise.py all     # about 35 min with 6 worker processes; or the steps one by one:
+                                      # search, pairs, free, index, late (each reads the one before from out/)
+```
+
+`search` finds the satellite pictures that can be placed in drone frame g - 35, `pairs` scores each pair with the same
+blur on both sides, `free` searches each picture over all drone frames, `index` matches the satellite noise alone
+against the generator, and `late` measures the drone noise where the pictures that were not found land.
 
 **Step 5. Compare.** Our numbers are in [`docs/EXPECTED.md`](docs/EXPECTED.md); to work blind, read it only after your own run.
 `python3 tools/compare_expected.py out/` checks the outputs that [`tools/run.sh`](tools/run.sh) saved (it knows them by those names).
@@ -315,7 +332,7 @@ in the pasted frame, the archived 2D copy of the satellite video, and tools that
 | [`docs/ALGORITHM.md`](docs/ALGORITHM.md) | The generator, where it is in the plug-in, and why it gives the repeat |
 | [`docs/METHOD.md`](docs/METHOD.md) | Each test: what is measured, what is fitted and where it came from, the controls, the weak points |
 | [`docs/PASTE.md`](docs/PASTE.md) | Frames 1083 and 1132: the pasted airliner and its grain, with the 2023 finders |
-| [`docs/SHARED.md`](docs/SHARED.md) | Whether the drone and the satellite videos use the same noise, and the direct comparison |
+| [`docs/SHARED.md`](docs/SHARED.md), [`tools/shared_noise.py`](tools/shared_noise.py) | Whether the drone and the satellite videos use the same noise, the direct comparison, and the tool that makes its numbers |
 | [`docs/videos/`](docs/videos/) | Three videos of the direct comparison: [all 192 pairs](docs/videos/shared_noise_pairs.mp4), [the same with the generator's prediction](docs/videos/shared_noise_pairs_predicted.mp4), [a step-by-step explanation](docs/videos/shared_noise_explainer.mp4) |
 | [`docs/STEREO.md`](docs/STEREO.md) | How YouTube made the stereo satellite video from the 2D one |
 | [`docs/PROVENANCE.md`](docs/PROVENANCE.md), [`docs/provenance_check_2026-11-28.json`](docs/provenance_check_2026-11-28.json) | Where the videos come from, how that was checked, and the record |
@@ -329,7 +346,7 @@ in the pasted frame, the archived 2D copy of the satellite video, and tools that
 | [`tools/check_provenance.py`](tools/check_provenance.py), [`tools/stereo_check.py`](tools/stereo_check.py) | Step 2 |
 | [`tools/paste_check.py`](tools/paste_check.py), [`tools/drone_test.py`](tools/drone_test.py) | Step 3 |
 | [`tools/satellite_test.py`](tools/satellite_test.py) | Step 4 |
-| [`tools/test_other_video.py`](tools/test_other_video.py), [`data/other_videos.tsv`](data/other_videos.tsv) | The drone test on any other video, and its results on 21 other videos, with the source and the SHA-256 of each video copy |
+| [`tools/test_other_video.py`](tools/test_other_video.py), [`data/other_videos.tsv`](data/other_videos.tsv), [`data/other_videos_power.tsv`](data/other_videos_power.tsv) | The drone test on any other video, its results on 21 other videos with the source and the SHA-256 of each video copy, and the power check (the drone's grain planted in each) |
 | [`docs/RESPONSES.md`](docs/RESPONSES.md) | Public criticisms, quoted and linked, with the answers and the work they led to |
 | [`tools/run.sh`](tools/run.sh), [`tools/compare_expected.py`](tools/compare_expected.py) | Run the steps into `out/`; compare with [`docs/EXPECTED.md`](docs/EXPECTED.md) |
 | [`tools/make_figures.py`](tools/make_figures.py) | The figures of this page |

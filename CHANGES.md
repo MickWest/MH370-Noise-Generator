@@ -3,6 +3,54 @@
 Each entry: the date, what prompted the change, and what changed. Withdrawn or corrected claims stay listed here. See
 [`CONTRIBUTING.md`](CONTRIBUTING.md) for how to raise a challenge.
 
+## 2026-11-30: the tool of the direct comparison, a free search with no head start, the pictures not found, a power check
+
+A review by an AI agent, at Mick West's request, named three weak points of [`docs/SHARED.md`](docs/SHARED.md): its
+tools were not in this repository; in the free search, the size and turn of each satellite picture had been fitted
+against the drone frame under test; and why the late satellite views gave no match was open.
+
+- **Added:** [`tools/shared_noise.py`](tools/shared_noise.py), which makes every number of the section "Compared
+  directly" from the two videos (`search`, `pairs`, `free`, `index`, `late`; `bash tools/run.sh shared`, and a job
+  of the GitHub workflow). Its `search` gives the analysis's result exactly (280 pictures, threshold 0.168, 192
+  found), and [`docs/EXPECTED.md`](docs/EXPECTED.md) lists its results. The programs that drew the three videos are
+  still not included.
+- **Changed method, same result:** in the free search the size and turn of each picture now come from the other found
+  pictures of its view, so the picture's own fit gives its pair frame no head start. Still 186 of 192 first, the same
+  6 exceptions, and 192 of 192 above every frame with another noise image (smallest lead 0.039, was 0.053).
+- **Added:** the pictures that the first search did not find. The free search on 126 of them: frame g - 35 first in
+  40, and another frame with the same noise image first in 42 more (chance about 3 % each). The satellite noise alone
+  against the generator picks index g + 1 among the 41 indices of its noise image in 109 of the 126 (chance about 3),
+  in 102 of them at least 0.05 above every index with another noise image (`shared_noise.py index --pictures
+  notfound`; a first run on 15 pictures chosen by hand gave 14 of 15). So most of them carry the same index rule; at
+  the place where their noise lands, the drone noise is weaker in the drone frames that pair with them, and moving
+  scene is one cause.
+- **Added after two more AI reviews** (a reporter, and AgentAshton, a critic that argues the view of a prominent
+  advocate that the videos are authentic, from that advocate's documented public positions): the README and "In
+  short" now lead with the free search, in which every drone frame has the same freedom (226 of 318 first, 48 more
+  with the same noise image); the table says that the nearby frames get the map fitted in frame g - 35; a paragraph
+  says which score is which; the place of each pair follows the airliner's track (slope -0.85 to -1.04 in six views),
+  so the satellite's grain layer moves with the airliner, found here with no generator (AgentAshton found it; `pairs`
+  now prints it); the alias cases are counted (the lead of g - 35 over g - 35 + 512 is below 0.05 in 13 of 192); and
+  "What it does not show" adds that the same order follows from any two renders with the default setting, and that
+  a shared default links the tool, not the two scenes.
+- **Added: a power check of the test on other videos** ([`docs/RESPONSES.md`](docs/RESPONSES.md)). The entry of 29
+  November said that no power check was made. `tools/test_other_video.py --plant` adds the drone's own generated
+  grain to each other video at the drone's level; offset 36 then comes first in 21 of 21 videos, and in 19 of 21 at
+  half the level ([`data/other_videos_power.tsv`](data/other_videos_power.tsv)). In the two noisiest videos the
+  margin is small.
+- **Changed:** four source texts of [`data/other_videos.tsv`](data/other_videos.tsv) (PR051 now links its DVIDS
+  page; the Gimbal, Senate-hearing and dashcam rows say that the copies come from the author's case files), as in
+  the camera-shake repository.
+- **Withdrawn:** "Why the late views give no match is open" and "The pictures that are not among the 192 were not
+  searched".
+- **Replaced:** the explainer video. Its step 3 is now one step, the same blur on both sides (it was two steps for
+  the satellite noise and one for the drone noise; Mick West asked whether the "spread" was not just a blur, and it
+  was). Its correlation bar runs from -1 to 1, and a fresh AI reader's 13 points on its stills were corrected (among
+  them: the example pair is named by its rank, not "the middle one", and "added from one source" now says "by one
+  noise generator, with one setting"). After an AI reporter's review it also says that the shared default setting
+  does not show one maker, and a claim about the drone's false color, which this repository does not test, was
+  removed from it.
+
 ## 2026-11-29: the shared noise shown directly, and two corrections of `docs/SHARED.md`
 
 Mick West asked whether a pair of frames that share noise is really better than chance (the figure of commit

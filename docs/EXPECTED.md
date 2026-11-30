@@ -94,6 +94,24 @@ test that choice.
 - Our results on 21 other videos are in [`../data/other_videos.tsv`](../data/other_videos.tsv): best 0.022-0.040, at a
   different offset in each video, with the next best within 0.008. The other videos are not in this repository, so
   those rows can be repeated only with copies of the videos from their sources (the table gives each copy's SHA-256).
+- `--plant` (the drone's own generated grain added at the drone's level after the encoding; 30 November 2026):
+  offset 36 first in 21 of 21 other videos, NCC 0.039 to 0.974; at half the level (`--plant 0.5`) first in 19 of 21
+  (lost in the Bradshaw and 50nFit videos, ranks 591 and 197). The drone itself: nothing planted 0.116, a second copy
+  of its grain 0.228. [`../data/other_videos_power.tsv`](../data/other_videos_power.tsv).
+
+## The two videos against each other ([`docs/SHARED.md`](SHARED.md))
+
+[`tools/shared_noise.py`](../tools/shared_noise.py) `all` (`bash tools/run.sh shared`; 30 November 2026, OpenCV 5.1.0,
+6 worker processes, about 35 minutes; each step gave the analysis's own numbers exactly):
+
+| Step | Our result |
+|---|---|
+| `search` | 280 pictures tested; threshold (the largest excess of a frame that cannot match) 0.168; **192 found**: 11, 36, 24, 36, 7, 50, 4, 20 and 4 in the nine still views |
+| `pairs` | 192 pairs, pictures 39-407; drone frame g - 35 against satellite picture g: median **+0.805** (+0.461 to +0.902); the best of the drone frames within 5 frames in **192 of 192**, lead smallest 0.266, median 0.673; against the generator's prediction: drone +0.877, satellite +0.857; against index + 40 (384 values): median +0.002, 95 % between -0.237 and +0.200; the place against the airliner's motion, by view (slope -1: the layer moves with the airliner): -0.85, -1.04, -0.99, -1.02, -1.02, -1.04 in views 0-51 to 213-276, rest 0.5-2.1 Cb px |
+| `free` | the 192 found: g - 35 first in **186**, a frame with its noise image (g - 35 + 512) first in the other 6 (pictures 39, 63, 231, 288, 291, 402), g - 35 in the first 10 in 192; the 126 not found: g - 35 first in 40, its noise image first in 42 more, in the first 10 in 62; all other frames: median 0.259, largest 0.623 |
+| `index` | index g + 1 the best in **14 of 15** pictures (0.544-0.814; the next index of the same noise image 0.387-0.672; other noise images 0.293-0.374); picture 320: best -320 at 0.384, against 0.333 for other noise images |
+| `index --pictures notfound` (optional, about an hour) | the 126 pictures that `search` did not find: index g + 1 the best of the 41 indices of its noise image in **109** (by chance about 3), and in 102 of them at least 0.05 above every index with another noise image; by view: 44 of 44 in the other seven views, 31 of 40 in 284-327, 34 of 42 in 364-409 |
+| `late` | the drone noise where the satellite noise lands, fit to the generator: late views 0.301-0.691, three early pictures 0.768-0.856, pictures 230 and 232 0.545-0.577, the relatives' places 0.792-0.887; brightness change over 17 frames (SD): late views 0.55-1.77, elsewhere 0.36-0.48 |
 
 ## A second, separate implementation
 

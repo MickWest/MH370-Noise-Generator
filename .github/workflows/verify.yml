@@ -1,5 +1,6 @@
 # Repeat the analysis on GitHub's machines. Every push runs steps 1 and 2 and the paste check (a few minutes).
-# "Run workflow" on the Actions page also runs the long drone and satellite tests (parallel jobs, about 30 minutes), then
+# "Run workflow" on the Actions page also runs the long drone and satellite tests and the comparison of the two videos
+# (docs/SHARED.md) as parallel jobs (30-60 minutes), then
 # compares every output with docs/EXPECTED.md. The table appears on the run's summary page; all outputs are attached to
 # the run as artifacts. A fork can run it too: Actions > verify > Run workflow.
 name: verify
@@ -10,7 +11,7 @@ on:
   workflow_dispatch:
     inputs:
       long:
-        description: "Also run steps 3 and 4 (drone and satellite, about 30 minutes)"
+        description: "Also run steps 3 and 4 and the shared-noise comparison (30-60 minutes)"
         type: boolean
         default: true
 
@@ -51,7 +52,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        step: [drone-search, drone-scan, satellite-search, satellite-holdout, satellite-holdout-eye]
+        step: [drone-search, drone-scan, satellite-search, satellite-holdout, satellite-holdout-eye, shared]
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-python@v7
