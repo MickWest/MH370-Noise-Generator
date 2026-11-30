@@ -28,7 +28,9 @@ EXCEPTIONS (not covered by the MIT License)
 
 2. Frames, parts of frames and material measured from frames of those videos that appear in figures
    (docs/figures/paste.png; the "measured" panel of docs/figures/grain.png; and the screenshot
-   docs/figures/sitrec_noise_detection.jpg, which shows a frame of the drone video). The frames are included as fair
+   docs/figures/sitrec_noise_detection.jpg, which shows a frame of the drone video) or in the videos in docs/videos/
+   (all three show noise measured from frames of both videos; docs/videos/shared_noise_explainer.mp4 also shows
+   frames of both). The frames are included as fair
    use on the same terms as the videos; the rest of each figure is covered by the MIT License.
 
 3. Quotations of other people's words (posts, forum messages, manuals, articles, patents), wherever they appear. They

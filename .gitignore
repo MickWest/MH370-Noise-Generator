@@ -6,6 +6,8 @@ __pycache__/
 !videos/drone.mp4
 !videos/satellite.mp4
 !videos/satellite_2d.mp4
+# the three explanation videos of docs/SHARED.md are part of the repository too
+!docs/videos/*.mp4
 *.mov
 *.mkv
 out/

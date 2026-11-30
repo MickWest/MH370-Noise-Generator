@@ -3,6 +3,28 @@
 Each entry: the date, what prompted the change, and what changed. Withdrawn or corrected claims stay listed here. See
 [`CONTRIBUTING.md`](CONTRIBUTING.md) for how to raise a challenge.
 
+## 2026-11-29: the shared noise shown directly, and two corrections of `docs/SHARED.md`
+
+Mick West asked whether a pair of frames that share noise is really better than chance (the figure of commit
+`a255fd6`, one pair at about 0.2, was taken back in `49467bd`). The direct comparison was then worked out, with no
+noise generator in the comparison itself (its settings come from the generator fits): the satellite noise is shrunk,
+turned and placed by one rigid map for each picture, and both noises get the same blur. Added to
+[`docs/SHARED.md`](docs/SHARED.md): 192 pairs at a median correlation of 0.80, each the best of the drone frames within
+5 frames, how those 192 pictures were chosen, and a free search of each of them over all 1,489 drone frames (the pair
+frame first in 186 of 192, and in the other 6 the same noise image with its strips moved by 16). Three videos are in
+[`docs/videos/`](docs/videos/); the LICENSE exception for frames now names them. The tools that made these numbers
+and videos are not in this repository yet. An AI reviewer read the new text before publication; its points are in it.
+
+- **Corrected:** "the grain of one video cannot be laid over the other" and "a direct comparison of the two videos'
+  pixels would not find them" (the shared numbers). With the satellite noise shrunk to the drone's scale and both
+  blurred alike, it does find them.
+- **Removed:** an observation of the earlier analysis that the drone's texture shows faintly in the satellite noise
+  at about 2.5 times the size across and 4.1 times down. The direct comparison measures the scale between the two
+  noises as about 3.7 times across and 3.1 times down in the early views (close to the ratio of the two grain layers,
+  3.73 across), and more in the late views; the earlier figures are not confirmed.
+- **Corrected:** "the 60 strips across the picture" of a drone frame. The 60 strips span the whole frame; about 44 of
+  them lie in the picture area between the black side bars.
+
 ## 2026-11-29: the same test on other videos, after two public criticisms
 
 Two posts on X asked for the same test on other videos, and one said that the result would be the same on an

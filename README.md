@@ -143,10 +143,17 @@ captured in 2019 ([`docs/PROVENANCE.md`](docs/PROVENANCE.md)). A re-encode can b
 **Why does the satellite part stop at picture 203?** There the grain strips change width and angle (the earlier pattern
 analysis saw this); the model here uses one fixed size and angle. A model of the change is open work.
 
-**Do the drone and the satellite videos use the same noise?** They use the same random numbers: the same generator
-with the same default seed, and overlapping frame indices (satellite picture g has the index of drone frame g - 35).
-But the numbers appear at different sizes, in different places and in different strip orders, and a shared default
-does not show that both videos came from one project. See [`docs/SHARED.md`](docs/SHARED.md).
+**Do the drone and the satellite videos use the same noise?** Yes. They use the same generator with the same default
+seed, and overlapping frame indices (satellite picture g has the index of drone frame g - 35). The numbers appear at
+different sizes and in different places, but with the satellite noise shrunk, turned and blurred to the drone's scale,
+the two videos can be compared directly, with no generator in the comparison itself (its settings come from the
+generator fits): satellite picture g matches drone frame g - 35 at a median correlation of 0.80 in 192 pairs. In a
+search over all 1,489 drone frames that frame comes first for 186 of the 192 pictures; for the other 6, the same noise
+image 512 frames later comes first, with its strips moved sideways. Three videos show it:
+[all the pairs](docs/videos/shared_noise_pairs.mp4), [the pairs with the generator's
+prediction](docs/videos/shared_noise_pairs_predicted.mp4), and [a step-by-step
+explanation](docs/videos/shared_noise_explainer.mp4). A shared default seed does not show that both videos came from
+one project. See [`docs/SHARED.md`](docs/SHARED.md).
 
 **Who checked this?** See "Status" below.
 
@@ -308,7 +315,8 @@ in the pasted frame, the archived 2D copy of the satellite video, and tools that
 | [`docs/ALGORITHM.md`](docs/ALGORITHM.md) | The generator, where it is in the plug-in, and why it gives the repeat |
 | [`docs/METHOD.md`](docs/METHOD.md) | Each test: what is measured, what is fitted and where it came from, the controls, the weak points |
 | [`docs/PASTE.md`](docs/PASTE.md) | Frames 1083 and 1132: the pasted airliner and its grain, with the 2023 finders |
-| [`docs/SHARED.md`](docs/SHARED.md) | Whether the drone and the satellite videos use the same noise |
+| [`docs/SHARED.md`](docs/SHARED.md) | Whether the drone and the satellite videos use the same noise, and the direct comparison |
+| [`docs/videos/`](docs/videos/) | Three videos of the direct comparison: [all 192 pairs](docs/videos/shared_noise_pairs.mp4), [the same with the generator's prediction](docs/videos/shared_noise_pairs_predicted.mp4), [a step-by-step explanation](docs/videos/shared_noise_explainer.mp4) |
 | [`docs/STEREO.md`](docs/STEREO.md) | How YouTube made the stereo satellite video from the 2D one |
 | [`docs/PROVENANCE.md`](docs/PROVENANCE.md), [`docs/provenance_check_2026-11-28.json`](docs/provenance_check_2026-11-28.json) | Where the videos come from, how that was checked, and the record |
 | [`docs/SITREC.md`](docs/SITREC.md) | A guide to Sitrec's Noise Pattern Detection view |
