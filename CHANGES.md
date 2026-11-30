@@ -3,6 +3,13 @@
 Each entry: the date, what prompted the change, and what changed. Withdrawn or corrected claims stay listed here. See
 [`CONTRIBUTING.md`](CONTRIBUTING.md) for how to raise a challenge.
 
+## 2026-11-30, later: a wrong commit message
+
+The message of commit `7555543` says that the power check plants the generator's grain "before the encoding". That is
+wrong: `tools/test_other_video.py --plant` adds the grain after the scaling and encoding, as
+[`docs/RESPONSES.md`](docs/RESPONSES.md) says. The files of that commit are right; only its message
+is wrong. A pushed commit is not rewritten, so the correction is here.
+
 ## 2026-11-30: the tool of the direct comparison, a free search with no head start, the pictures not found, a power check
 
 A review by an AI agent, at Mick West's request, named three weak points of [`docs/SHARED.md`](docs/SHARED.md): its
