@@ -24,6 +24,10 @@ and videos are not in this repository yet. An AI reviewer read the new text befo
   3.73 across), and more in the late views; the earlier figures are not confirmed.
 - **Corrected:** "the 60 strips across the picture" of a drone frame. The 60 strips span the whole frame; about 44 of
   them lie in the picture area between the black side bars.
+- **Corrected** (a second reading, the same day): "the stretch down (1.213 times the stretch across)". The satellite's
+  grain layer is stretched 1.213 times more across than down (2.5 and 2.05 video px for each grain px). The
+  comparison used the right value; only the sentence was reversed. The text on the explainer's blur now says that its
+  total blur is the same on both sides (about 11.3 px), in two steps for the satellite and one for the drone.
 
 ## 2026-11-29: the same test on other videos, after two public criticisms
 
@@ -70,7 +74,7 @@ advocate that the videos are authentic (an AI, not the person).
   copied airliner (both fits, 2.13 and 2.62, against 2.36-3.47 for one picture encoded twice). In [`docs/STEREO.md`](docs/STEREO.md): the
   dates of the archived watch pages (May 2014 for the satellite video, August 2014 for the drone video).
 - **Sources.** Links to every quoted social-media post; numbers that come from the earlier analysis and have no tool
-  here are labelled.
+  here are labeled.
 - **Who and how.** The author is named; the AI agents that did most of the work, and what each one did, are named and
   described; a license was added (MIT, with exceptions for the videos, video frames in figures, quotations and
   third-party software and names). The README now opens with a remembrance of the 239 people aboard MH370 and a

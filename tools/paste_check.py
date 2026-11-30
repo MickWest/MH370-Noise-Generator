@@ -10,7 +10,7 @@ where the pasted part is. This tool predicts both and measures, place by place, 
 Measured grain: as in drone_test.py (Cb plane, band-pass, mean of frames 0-1488 subtracted, overlay masked).
 Predictions: one 5 x 5 x 3 filter fitted on frames 994 and 1026 (as drone_test.py scan), applied to the generator's
 raw noise for the frame index; the pasted prediction is warped with the paste transform before the band-pass.
-Paste transform (frame 1132 -> frame 1083, full-resolution luma pixels, pixel centres at integers):
+Paste transform (frame 1132 -> frame 1083, full-resolution luma pixels, pixel centers at integers):
   x_1083 = s (cos r x_1132 - sin r y_1132) + tx,  y_1083 = s (sin r x_1132 + cos r y_1132) + ty
   s = 0.85964, r = -0.012163 deg, tx = 76.396, ty = 16.024 (fitted on the airliner's pixels, not on the grain).
 Zones: distance from the airliner's outline in frame 1083 (luma above 65, the largest bright part), in luma pixels.

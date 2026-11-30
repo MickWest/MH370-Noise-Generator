@@ -65,7 +65,8 @@ pixels that both have.
 
 **What comes from the generator.** No generator is used in the comparison itself. But the generator fits of the earlier
 steps set its settings: the drone's blur (8 px), how each video's noise is read (the drone's Cb plane; the backgrounds),
-the stretch down (1.213 times the stretch across) and the pair rule (frame = picture - 35). The 192 pictures were
+the shape of the satellite's grain layer (stretched 1.213 times more across than down) and the pair rule (frame =
+picture - 35). The 192 pictures were
 chosen by a search that assumed the pair rule (below).
 
 | | Result |
@@ -97,19 +98,20 @@ of its view), which gives frame g - 35 a small head start; a search that also fr
 192 pictures the best frame is g - 35. In the other 6 (pictures 39, 63, 231, 288, 291 and 402) the best frame is
 g - 35 + 512, 16 noise cycles later, and g - 35 is second or third. That frame holds the same noise image with its
 strips moved by 16: the satellite noise matches it 340-344 px of the drone video (16.0 strip widths) to the right of the
-place where it matches frame g - 35. Frame g - 35 matches at the place where the neighbouring pictures of the same view
+place where it matches frame g - 35. Frame g - 35 matches at the place where the neighboring pictures of the same view
 match (within 18 px); the +512 frame does not. No frame with another noise image comes first for any of the 192
 pictures; the smallest lead of g - 35 over them is 0.053. So, for these 192 pictures, the two videos step through the
 same noise in the same order, one index each, with drone frame = picture - 35. The pictures that are not among the 192
 were not searched.
 
 **Not in this repository yet:** the tools that made these numbers and videos. They are in the analysis behind this
-repository, and the numbers are labelled here as its results. The frame and picture numbers in the videos let anyone
+repository, and the numbers are labeled here as its results. The frame and picture numbers in the videos let anyone
 step through both source videos and look.
 
 **Review.** No person has checked these numbers. AI reviewers read stills of the two pair videos and of an earlier
 version of the explainer, and this text; most of their findings were corrected. Not changed: the explainer's step 3
-still blurs the satellite noise more than the drone noise (see below), and its correlation bar shows no values below 0.
+blurs the satellite noise in two steps and the drone noise in one (see below), and its correlation bar shows no values
+below 0.
 
 ## Three videos
 
@@ -122,8 +124,10 @@ still blurs the satellite noise more than the drone noise (see below), and its c
   the noise regions are found, cut out, blurred and compared, and why the two grain sizes differ. It uses the 105
   pairs of pictures 48-204 (median +0.82). It places each satellite picture with the map of the moving grain layer,
   which was made with the generator; the two pair videos above place each picture with the rigid map, found by
-  searching the two videos. In its step 3 the satellite noise gets a stronger blur than the drone noise (11.3 against
-  8 px); the same blur on both sides gives the same score (on 14 pairs: 0.831 against 0.833).
+  searching the two videos. In its step 3 the satellite noise first gets the blur that the drone's grain already has
+  (8 px), and then both get the same blur of 8 px. The total blur is then about 11.3 px on both sides, in two steps
+  for the satellite and one for the drone. The two pair videos use one step: the same blur of 11.3 px on both sides
+  (the drone's total is then about 13.9 px). On 14 pairs the two ways give the same score (0.833 and 0.831).
 
 ## What it does not show
 

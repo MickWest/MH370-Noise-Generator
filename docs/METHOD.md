@@ -130,5 +130,5 @@ of its place (to the right, then to the left), for one frame each; frames 1193, 
    has not been tested with these tools.
 9. **Not reproducible from this repository.** Some numbers in [`docs/PASTE.md`](PASTE.md) and [`docs/STEREO.md`](STEREO.md) come from the
    earlier analysis (the RMS of the copied airliner, the H.264 block test, the unrelated converted video), and the
-   second implementation's pixel tests (pictures 162-203, its joint seed search) are not included. They are labelled
+   second implementation's pixel tests (pictures 162-203, its joint seed search) are not included. They are labeled
    where they appear.
