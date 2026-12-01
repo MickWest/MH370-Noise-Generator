@@ -14,27 +14,39 @@
 
 In 2014 two videos appeared on YouTube that claimed to show the airliner MH370 being taken by three orbs: a stereo
 "satellite" video (posted 19 May 2014) and a thermal "drone" video (posted 12 June 2014). Both videos carry a faint
-grain, like film grain. Real camera noise is new and random in every frame. This grain is not: it comes back every 32
-pictures, with its vertical strips in a new order.
+grain, like film grain. Real camera noise is new and random in every frame. This grain is not: the same grain comes
+back after 32 new images (in the drone video, every 32 frames), with its vertical strips (narrow bands of the grain) in
+a new order. A real camera is like rolling new dice for every frame. This grain is like a deck of 32 cards, dealt in
+the same order again and again; each time the deck comes round, a fixed rule puts the strips of each card in a new
+order.
 
 This repository shows where that grain comes from. It is the output of the random-number generator of **Add Grain**, a
 grain effect sold since 2002 (first as Visual Infinity's Grain Surgery, today built into Adobe After Effects). Add
 Grain exists to make clean or computer-made pictures look as if a camera filmed them. The generator was rebuilt from
-the plug-in's machine code. With its default **Random Seed 0**, the rebuilt generator predicts the grain of each frame
-of both videos, in frames that no fit used, and 2,047 wrong settings do not.
+the plug-in's machine code (a plug-in is an add-on to a video program; its machine code is the program in the form
+that the computer runs). With its default **Random Seed 0** (a setting of the effect that changes which random numbers
+it makes), the rebuilt generator predicts the grain of each frame of both videos, in frames that were not used to fit
+any of its settings, and 2,047 wrong settings do not (all 2,048 possible starting points were tried; see the third
+figure below).
 
-One drone frame also shows how the video was edited: at 00:45 the airliner is a copy of the airliner at 00:47, shrunk
-and pasted in, together with the grain around it. So that frame was edited after the grain was on.
+One drone frame also shows how the video was edited. The airliner seen at 00:45 was copied from the frame at 00:47,
+two seconds later in the video, then shrunk and pasted in, together with the grain around it. So that frame was edited
+after the grain was on.
 
 What this means: the published videos went through visual-effects software, and the grain is a known effect, not
 the noise of a sensor. Together with the stock explosion and the stock cloud photos found by others (see Timeline), the
 videos are composites. This repository does not show who made them, with which program, or how much of the airliner
 footage was real; and it says nothing about what happened to MH370.
 
+Words such as frame, picture, strip, key and seed are explained in the [Glossary](#glossary) near the end.
+
 ![How the grain repeats](docs/figures/strips.png)
 
 *How the grain repeats. Add Grain has 32 noise pictures. After 32 frames the same picture comes back, but its 32-pixel
-strips are in a new order, set by the frame number. Camera noise never does this.*
+strips are in a new order, set by the frame number (by the block number: the frame number divided by 32, rounded
+down). Each box is one strip, and its number says which strip of the top row it holds. Follow strip 0: 32 frames later
+it is in the second place, 64 frames later in the third, and 96 frames later in the fourth. Camera noise never does
+this.*
 
 ![The predicted grain is the grain in the video](docs/figures/grain.png)
 
@@ -44,20 +56,24 @@ shapes; the right one does not.*
 
 ![One setting fits](docs/figures/offsets.png)
 
-*The generator can be started at any frame number. All 2,048 possible starting points were tried on one drone frame.
-One fits: "video frame + 36". The other 2,047 stay at the level of chance.*
+*The generator can be started at any frame number. The effect counts frames with its own counter, which need not
+start at the first frame of the published video (see "Why + 36?" below), so the start had to be found. All 2,048
+possible starting points were tried on one drone frame. One fits: "video frame + 36". The other 2,047 stay at the level
+of chance. It is like finding the page of a book of random numbers at which the video starts to read.*
 
 ## How strong is this?
 
-**Astronomically strong. The match cannot be a coincidence.** The generator's setting was fixed first. Then it was
-tested on parts of the videos that no fit used, each time against wrong settings that had the same chance to win. It
+**Astronomically strong. The match cannot be a coincidence.** The generator's setting was fixed first, on a small
+part of each video. Then it was tested on other parts that no fit or search used (they were "held out"), each time
+against wrong settings that got the same pixels and the same freedom, so that each had the same chance to win. It
 never lost:
 
 - **Drone video: 206 wins in 206 frames.** In each frame the setting competed with five wrong settings, so a win by
   luck happens one time in six. The chance of 206 wins by luck is about **1 in 10<sup>160</sup>**: a 1 followed by
   160 zeros. For comparison, the whole observable universe holds about 10<sup>80</sup> atoms.
-- **Satellite video: 24 wins in 24 tests.** In each test the predicted key competed with 200 random keys. The chance
-  of 24 wins by luck is about **1 in 10<sup>55</sup>**.
+- **Satellite video: 24 wins in 24 tests.** In each test the predicted key (the generator's number for one strip of
+  grain, which sets that strip's random numbers) competed with 200 random keys. The chance of 24 wins by luck is about
+  **1 in 10<sup>55</sup>**.
 
 ![The setting wins every held-out test](docs/figures/strength.png)
 
@@ -68,20 +84,24 @@ dot is above the gray line.*
 
 **Details:**
 
-- **The score** is a correlation (NCC): 1 means identical, 0 means no relation. In the 206 drone frames the setting
-  scores 0.027-0.394 (median 0.167), and the wrong settings stay near 0 (medians -0.012 to 0.017, highest 0.054). In
-  the 24 satellite tests the predicted key scores 0.088-0.460, and the best random key 0.029-0.057.
+- **The score** is a correlation, the normalized cross-correlation (NCC): 1 means identical, 0 means no relation. In
+  the 206 drone frames the setting scores 0.027-0.394 (median 0.167), and the wrong settings stay near 0 (medians
+  -0.012 to 0.017, highest 0.054). In the 24 satellite tests the predicted key scores 0.088-0.460, and the best random
+  key 0.029-0.057.
 - **The search came first, on other frames.** On drone frame 994, offset 36 scores 0.123, and the best of the other
-  2,047 offsets scores 0.031: about 20 standard deviations above their mean (figure above). In the satellite video,
-  key 29 scores 0.480, and the best of the other 2,047 keys scores 0.074. The tests above leave out the frames and
-  pictures that these searches used.
+  2,047 offsets scores 0.031: about 20 standard deviations above their mean (figure above). The wrong offsets show how
+  far chance scatters the score; offset 36 lies far outside that scatter. In the satellite video, key 29 scores 0.480,
+  and the best of the other 2,047 keys scores 0.074. The tests above leave out the frames and pictures that these
+  searches used.
 - **How the odds are counted.** Each frame or test counts as one trial. Drone frames 32 apart use the same noise
-  picture in another strip order. If only the 31 different noise pictures count, the chance is still about 1 in
-  10<sup>24</sup>. These odds are the chance that the match is a coincidence. They are not a probability that the
-  videos are fake (see "What this shows" below).
+  picture in another strip order, so the 206 frames show only 31 different noise pictures. If only those 31 count, the
+  chance is still about 1 in 10<sup>24</sup>. These odds are the chance that the match is a coincidence. They are not a
+  probability that the videos are fake (see "What this shows" below).
 - **Why the scores are below 1.** The grain is faint, and YouTube's compression and the picture bury most of it. On a
-  clean After Effects render the same generator scores 0.95-0.98 (step 1). What decides is how far the score stands
-  above every wrong setting, on the same pixels and with the same freedom.
+  clean After Effects render (Add Grain on a plain gray picture, with no scene and no YouTube compression; step 1 of
+  "Run it on your computer") the same generator scores 0.95-0.98. What decides is how far the score stands above every
+  wrong setting (in the drone frames, a median of 0.167 against medians near 0), on the same pixels and with the same
+  freedom.
 - **Other videos.** On 21 other videos (real hand-held, dashcam and military sensor video, among them a real MQ-9
   Reaper video; five videos made with After Effects; three other UFO videos), the drone test finds no offset that
   stands out: the best scores 0.022-0.040, and the next best is within 0.008 of it. With the drone's own grain added
@@ -91,17 +111,32 @@ dot is above the gray line.*
 
 ## The pasted airliner (00:45 and 00:47)
 
+**One drone frame was edited after the grain was on.** The video has 24 frames per second, so frame 1083 is at 00:45
+and frame 1132 at 00:47. The airliner in frame 1083 is a copy of the airliner in frame 1132, shrunk and pasted in.
+Frames 1083 and 1132 have different predicted grain here, so the grain can test which of the two frames each part of
+the picture matches.
+
 ![The airliner at 00:45 is a copy of the one at 00:47](docs/figures/paste.png)
 
-*Drone frames 1132 (00:47) and 1083 (00:45). Right: the generator's map of frame 1083. Orange: frame 1132's grain,
-shrunk with the airliner. Blue: frame 1083's own grain.*
+*Drone frames 1132 (00:47) and 1083 (00:45). Right: the generator's map of frame 1083, where each place is colored by
+the grain that it holds. Orange: frame 1132's grain, shrunk with the airliner. Blue: frame 1083's own grain. Dark:
+neither (the airliner itself, and its moving edges).*
 
 This was found in November 2023 by @EOTS_Comic on X: the same grain around the plane in two frames, at two scales. The
 generator now shows whose grain is where. Near the airliner, frame 1083 holds frame 1132's grain and none of its own;
 farther out it holds its own. So the copy was cut from frame 1132 after its grain was on and placed over frame 1083.
-Details: [`docs/PASTE.md`](docs/PASTE.md).
+Had the grain been added after the paste, frame 1083 would hold its own grain everywhere, over the pasted part too. It
+is like pages that each have their own printed background pattern: a piece cut from one page and glued onto another
+still shows the first page's pattern. Details: [`docs/PASTE.md`](docs/PASTE.md).
 
 ## What this shows, and what it does not show
+
+**In short:** the grain shows that both published videos went through visual-effects software. It does not show who
+made them or with which program, whether the scenes under the grain were real, or anything about the fate of MH370.
+
+Visual-effects programs build a picture from **layers**, stacked like sheets of glass: for example a background photo,
+an airliner, and a sheet of grain. Each layer can be moved and scaled on its own. The **grain layer** is the layer that
+holds the grain.
 
 It shows:
 
@@ -110,13 +145,15 @@ It shows:
   After Effects, a Visual Infinity plug-in), 2025 and 2026; the builds in between were not available and are assumed
   to be the same.
 - **The drone video, frames 0-1488** (the first 62 seconds at normal speed; 1,489 of 3,282 frames): the grain is this
-  generator's output with Random Seed 0 and frame number = video frame + 36, on a full-frame grain layer shown at 2/3
-  size.
+  generator's output with Random Seed 0 and frame number = video frame + 36, on a full-frame grain layer (a grain layer
+  that covers the whole frame) shown at 2/3 size.
 - **The drone frames 1083 and 1132**: a pasted airliner, edited after the grain was on ([`docs/PASTE.md`](docs/PASTE.md)).
 - **The satellite video, pictures 13-158** (tested here) **and to 203** (a second check): the grain is this
   generator's output with Random Seed 0 and frame number = picture + 1, on a layer that moves with the airliner while
-  the background stands still. With the grain fixed to the frame instead, nothing fits: the best of 2,048 keys at ten
-  positions scores 0.094, at the level of chance, against 0.480 for the moving layer.
+  the background stands still. So the grain belongs to the airliner's own layer; it was not laid over the finished
+  picture (see "Could someone have added the grain to genuine footage later?" below). With the grain fixed to the frame
+  instead, nothing fits: the best of 2,048 keys at ten positions scores 0.094, at the level of chance, against 0.480 for
+  the moving layer.
 - **The stereo of the satellite video** is YouTube's automatic 2D-to-3D conversion, not a second camera
   ([`docs/STEREO.md`](docs/STEREO.md)).
 
@@ -128,10 +165,11 @@ It does not show:
   that the published files went through a compositor; other evidence (the stock explosion and the stock clouds)
   addresses the scenes.
 - **The rest of each video.** The drone video after frame 1488 is a set of zoomed replays; it was not tested here. In
-  the satellite video after picture 203 (of about 410) the fixed model stops working; the earlier pattern analysis saw
-  the grain strips grow and turn there, but no model of that is fitted yet. (The direct comparison of the two videos,
-  [`docs/SHARED.md`](docs/SHARED.md), reaches the later pictures with a free place.) At drone frames 1195 and 1196 the
-  grain layer is 160 pixels away from its place, for one frame each; why is not known.
+  the satellite video after picture 203 (of about 410) the fixed model (one strip size and angle for the whole video)
+  stops working; the earlier pattern analysis saw the grain strips grow and turn there, but no model of that is fitted
+  yet. (The direct comparison of the two videos, [`docs/SHARED.md`](docs/SHARED.md), reaches the later pictures with a
+  free place.) At drone frames 1195 and 1196 the grain layer is 160 pixels away from its place, for one frame each;
+  why is not known.
 - **The orb motion, and whether the two videos show one consistent scene.** This repository does not test them. It
   tests only whether the two videos carry the same noise ([`docs/SHARED.md`](docs/SHARED.md)).
 - **Anything about the fate of MH370.**
@@ -139,12 +177,31 @@ It does not show:
 ## The drone video with its grain taken out
 
 Because the grain is known number for number, it can be subtracted again. [`docs/CLEAN.md`](docs/CLEAN.md) does this
-for frames 0-1488 (the first 62 s) of the drone video, over the whole picture. The video is false color, so the grain
-is subtracted from each color channel by its own measured amount, which depends on each pixel's place on the color
-ramp. On 213 frames that the fit did not use, the fine detail of the flat parts loses 69 % of its variance, and what
-remains no longer correlates with the grain. A compression test proposed on Metabunk passes in the Cb plane. The page shows the videos
-and the method, and links to the shake repository, where the grain-free video is also stabilized. Tool:
-[`tools/clean_drone.py`](tools/clean_drone.py).
+for frames 0-1488 (the first 62 s) of the drone video, over the whole picture. The video is false color: underneath
+it is a gray "heat" picture, colored with a fixed ramp of colors (black and purple for cold, through blue and green to
+yellow for hot). So the grain is subtracted from each color channel by its own measured amount, which depends on each
+pixel's place on the color ramp.
+
+The checks:
+
+- **The fine detail.** On 213 frames that the fit did not use, the fine detail of the flat parts loses 69 % of its
+  variance, and what remains no longer correlates with the grain. So in a typical frame most of the fine detail in
+  the flat parts was the grain. What remains in flat sky is mostly the square block pattern of the video compression.
+- **A compression test.** A compression test proposed on Metabunk (by FatPhil) passes in the Cb plane (the
+  blue-difference color channel, where most of the grain is). The idea: if the subtracted grain is really in the
+  picture, the picture minus the grain should compress to a smaller file, and the wrong grain should make it larger.
+  In Cb, with JPEG compression (quality 95 and 90), the right grain makes each of six test frames smaller, and the
+  grain of another frame makes it larger. With lossless compression (PNG, WebP) every version grows, because the
+  subtraction adds a little rounding noise that a lossless file must store ([`docs/CLEAN.md`](docs/CLEAN.md)).
+
+The page shows the videos and the method, and links to the shake repository, where the grain-free video is also
+stabilized. Tool: [`tools/clean_drone.py`](tools/clean_drone.py).
+
+![Drone frame 620 before and after the grain is taken out](docs/figures/clean_frame_620.png)
+
+*Frame 620, with the airliner and two orbs, shown as gray (each pixel's place on the color ramp). Top: the original,
+the grain that was subtracted from the Cb plane, and the picture with the grain removed. Bottom: the same for a detail
+of plain sky. With the grain gone, a dark arc in the sky is much easier to see.*
 
 ## Questions
 
@@ -154,14 +211,16 @@ videos are composites. This repository alone does not prove that every element i
 
 **Could a real camera, YouTube, or video compression make this pattern?** No. A camera's noise is new in every frame.
 Compression does not invent a random-number sequence; it can only blur the grain ([`docs/METHOD.md`](docs/METHOD.md)). The numbers that
-fit are those of one specific generator, `ran2` of *Numerical Recipes*, seeded in Add Grain's own way.
+fit are those of one specific generator, `ran2` of *Numerical Recipes* (a random-number routine published in that
+book), seeded in Add Grain's own way.
 
 **Could someone have added the grain to genuine footage later?** Grain added over finished footage would sit still on
 the frame. In the satellite video it does not: the grain moves with the airliner while the background photo stands
 still. The search and the hold-out fit only that way, and with the grain fixed to the frame instead (`--layer frame`)
 the best of 2,048 keys at ten positions scores 0.094, at chance, against 0.480. So in the satellite video the grain
 belongs to the airliner's own layer: the airliner and the background were separate layers of a composite. In the drone
-video the grain is fixed to the frame, so the grain alone does not decide this there.
+video the grain is fixed to the frame, as grain laid over finished footage would be, so the grain alone does not
+decide this there; other evidence addresses the scenes (see "What this shows").
 
 **Couldn't you find a "match" by trying enough settings?** Every wrong setting gets the same pixels and the same
 freedom as the right one. The right one is not just the best: it stands far above all of them, and it then predicts
@@ -178,21 +237,24 @@ captured in 2019 ([`docs/PROVENANCE.md`](docs/PROVENANCE.md)). A re-encode can b
 analysis saw this); the model here uses one fixed size and angle. A model of the change is open work.
 
 **Do the drone and the satellite videos use the same noise?** Yes. They use the same generator with the same default
-seed, and overlapping frame indices (satellite picture g has the index of drone frame g - 35). The numbers appear at
-different sizes and in different places, but with the satellite noise shrunk, turned and blurred to the drone's scale,
-the two videos can be compared directly, with no generator in the comparison itself (its settings come from the
-generator fits). Searched over all 1,489 drone frames, with the same freedom for each frame, satellite picture g finds
-drone frame g - 35 first for 226 of the 318 pictures that could be tested, and a frame with the same noise image for
-48 more. If each of the 1,489 frames were equally likely to come first, that would happen for about 0.2 and about 10
-pictures (counting baselines, not measured rates of false matches). Placed in that frame and blurred alike, the two
-noises match at a median
-correlation of 0.80 in the 192 pairs that a first search found. Where the satellite noise lands also follows the
-airliner, so its grain layer moves with the airliner, here with no generator. Three videos show it:
-[all the pairs](docs/videos/shared_noise_pairs.mp4), [the pairs with the generator's
-prediction](docs/videos/shared_noise_pairs_predicted.mp4), and [a step-by-step
-explanation](docs/videos/shared_noise_explainer.mp4) (it places each picture with a map that was made with the
-generator), and [`tools/shared_noise.py`](tools/shared_noise.py) repeats the numbers. A shared default seed does not
-show that both videos came from one project. See [`docs/SHARED.md`](docs/SHARED.md).
+seed, and overlapping frame indices (satellite picture g has the index of drone frame g - 35). So the two videos carry
+the same random numbers, at different sizes and in different places. A shared default seed does not show that both
+videos came from one project. See [`docs/SHARED.md`](docs/SHARED.md).
+
+- **Compared directly.** With the satellite noise shrunk, turned and blurred to the drone's scale, the two videos can
+  be compared directly, with no generator in the comparison itself (its settings come from the generator fits).
+- **Found by a search.** Searched over all 1,489 drone frames, with the same freedom for each frame, satellite picture
+  g finds drone frame g - 35 first for 226 of the 318 pictures that could be tested, and a frame with the same noise
+  image for 48 more. If each of the 1,489 frames were equally likely to come first, that would happen for about 0.2
+  and about 10 pictures (counting baselines, not measured rates of false matches).
+- **How well they match.** Placed in that frame and blurred alike, the two noises match at a median correlation of
+  0.80 (1 would be the same pattern, 0 no relation) in the 192 pairs that a first search found.
+- **The layer.** Where the satellite noise lands also follows the airliner, so its grain layer moves with the
+  airliner, here with no generator.
+- **See it and repeat it.** Three videos show it: [all the pairs](docs/videos/shared_noise_pairs.mp4), [the pairs with
+  the generator's prediction](docs/videos/shared_noise_pairs_predicted.mp4), and [a step-by-step
+  explanation](docs/videos/shared_noise_explainer.mp4) (it places each picture with a map that was made with the
+  generator), and [`tools/shared_noise.py`](tools/shared_noise.py) repeats the numbers.
 
 **Who checked this?** See "Status" below.
 
@@ -206,19 +268,26 @@ does not use the generator. A guide to what each part of the view means: [`docs/
 
 ## Run it on GitHub, with nothing installed
 
-On GitHub, press **Fork** to make your own copy of this repository, then open **Actions > verify > Run workflow**.
-GitHub's machines then run every step below (about 30 minutes, in parallel), compare each result with
-[`docs/EXPECTED.md`](docs/EXPECTED.md), and show a table of PASS and FAIL on the run's summary page; all outputs are attached to the run.
-Each push to the repository runs steps 1 and 2 and the paste check (a few minutes). The workflow is
-[`.github/workflows/verify.yml`](.github/workflows/verify.yml); it runs the same commands as [`tools/run.sh`](tools/run.sh). You can also open the repository in a
-GitHub Codespace (a Linux computer in the browser) and type the steps below.
+You need a GitHub account. On GitHub, press **Fork** to make your own copy of this repository, then open
+**Actions > verify > Run workflow** (in your copy: the Actions tab, the workflow named verify, then the Run workflow
+button). GitHub's machines then run every step below (30 to 60 minutes, in parallel), compare each result with
+[`docs/EXPECTED.md`](docs/EXPECTED.md), and show a table of PASS and FAIL on the run's summary page; all outputs are
+attached to the run. The table has one row for each check: our number, this run's number, and PASS, FAIL or NOT RUN. A
+last line counts them. Each push to the repository runs steps 1 and 2 and the paste check (a few minutes). The workflow
+is [`.github/workflows/verify.yml`](.github/workflows/verify.yml); it runs the same commands as
+[`tools/run.sh`](tools/run.sh). You can also open the repository in a GitHub Codespace (a Linux computer in the
+browser) and type the steps below.
 
 ## Run it on your computer
 
+**What this section gives:** the commands that repeat the tests of this page, in five steps. You type each command in
+a terminal window, in this folder, and it prints its results as text. Step 5 compares the results that
+[`tools/run.sh`](tools/run.sh) saves with ours, and marks each check PASS, FAIL or NOT RUN.
+
 **If you run only two things:** `python3 tools/paste_check.py` (10 seconds) and the drone search of step 3 (5 minutes).
 
-You need Python 3.10 or later, FFmpeg, a C compiler for step 1b, and the packages in [`requirements.txt`](requirements.txt). Run every
-command from this folder.
+**What you need.** Python 3.10 or later, FFmpeg, a C compiler for check 1b of step 1, and the packages in
+[`requirements.txt`](requirements.txt). Run every command from this folder.
 
 - **Mac:** `xcode-select --install` (the C compiler), FFmpeg from https://ffmpeg.org or `brew install ffmpeg`.
 - **Linux:** `sudo apt install ffmpeg gcc python3-venv`.
@@ -227,11 +296,11 @@ command from this folder.
   environment): `python3 -m venv .venv && . .venv/bin/activate && python3 -m pip install -r requirements.txt`. Without
   the packages, Python stops with `ModuleNotFoundError: No module named 'numpy'`.
 
-`bash tools/run.sh all` runs every step one after the other (about 2 hours), saves the outputs in `out/` under the
-names that the comparison of step 5 reads, and ends with that comparison. `bash tools/run.sh` lists the single steps.
-Times below are for one laptop core. Nothing writes outside `out/`.
+**All steps at once.** `bash tools/run.sh all` runs every step one after the other (about 2 hours), saves the outputs
+in `out/` under the names that the comparison of step 5 reads, and ends with that comparison. `bash tools/run.sh`
+lists the single steps. Times below are for one laptop core. Nothing writes outside `out/`.
 
-**Step 1. The generator** (seconds; no network):
+**Step 1. The generator** (seconds; no network). Three checks, 1a, 1b and 1c (the letters in the comments):
 
 ```bash
 python3 tools/addgrain_noise.py --selftest      # (a) the rule's own properties
@@ -239,14 +308,28 @@ python3 tools/crosscheck_c.py                   # (b) the Python and the C imple
 python3 tools/check_render.py                   # (c) the generator against After Effects renders
 ```
 
-Step 1c uses crops of our After Effects 2026 renders ([`data/render_samples/`](data/render_samples/)). To use your own renders, run
-[`aftereffects/make_renders.jsx`](aftereffects/make_renders.jsx) in After Effects (not yet run in exactly this form) and give the files to
-[`check_render.py`](tools/check_render.py) (see `--help`).
+What you will see: 1a prints "selftest passed", with the mean and the standard deviation of the raw noise. 1b prints
+how many tiles (pieces of grain one row high and 32 pixels wide) it compared and the largest difference between the
+two implementations, then PASS or FAIL. 1c prints, for each of the first 16 frames of a Random Seed 7 render, the
+frame of the Random Seed 0 render that matches it best and the frame that the rule predicts; then the generator's
+scores on frames that its filter did not use, against a control; and ends with PASS or FAIL.
 
-**Step 2. The videos** are in [`videos/`](videos/): the drone video and the satellite video in two renditions, stereo and 2D, as
-archived by the Wayback Machine ([`docs/PROVENANCE.md`](docs/PROVENANCE.md)). `python3 tools/check_provenance.py` downloads the archived
-copies (about 42 MB) and checks them against the archive's own digests (1-3 minutes; writes `out/provenance.json`).
-`python3 tools/stereo_check.py` shows that the stereo file is the 2D file made into two views (seconds).
+Step 1c uses crops of our After Effects 2026 renders ([`data/render_samples/`](data/render_samples/)). To use your own
+renders, run [`aftereffects/make_renders.jsx`](aftereffects/make_renders.jsx) in After Effects (not yet run in exactly
+this form) and give the files to [`check_render.py`](tools/check_render.py) (see `--help`).
+
+**Step 2. The videos** are in [`videos/`](videos/): the drone video and the satellite video in two renditions, stereo
+and 2D, as archived by the Wayback Machine ([`docs/PROVENANCE.md`](docs/PROVENANCE.md)). Two checks:
+
+```bash
+python3 tools/check_provenance.py     # 1-3 minutes; needs the network
+python3 tools/stereo_check.py         # seconds
+```
+
+`python3 tools/check_provenance.py` downloads the archived copies (about 42 MB) and checks them against the archive's
+own digests (fingerprints of the files) (1-3 minutes; writes `out/provenance.json`). It ends with "all checks PASSED"
+or "all checks FAILED". `python3 tools/stereo_check.py` shows that the stereo file is the 2D file made into two views
+(seconds); it prints, for four frames, how well the 2D picture matches each eye.
 
 **Step 3. The drone video:**
 
@@ -256,9 +339,12 @@ python3 tools/drone_test.py --out out/drone_search.csv search --frame 994 --offs
 python3 tools/drone_test.py --out out/drone_scan.csv scan --offset 36 --step 7              # 6 min
 ```
 
-The search tries every starting frame of the generator on one frame. The scan fixes one filter on two frames, then
-scores 206 other frames at the found setting and at five wrong ones, and tests the Random Seed, the layer position and
-the two frames where the layer jumps.
+The paste check scores frame 1083 against its own grain and against frame 1132's pasted grain, by distance from the
+airliner, and prints a table of the scores; it also draws a map like the one in the figure above
+(`out/paste_check.png`). The search tries every starting frame of the generator on one frame, and prints the best
+offsets with their scores. The scan fixes one filter on two frames, then scores 206 other frames at the found setting
+and at five wrong ones, and tests the Random Seed, the layer position and the two frames where the layer jumps. It
+prints in how many frames the found setting beats all five wrong ones, then the other tests.
 
 **Step 4. The satellite video:**
 
@@ -268,11 +354,16 @@ python3 tools/satellite_test.py holdout --key 29 --sv 2.05 --offset 2074        
 python3 tools/satellite_test.py --view eye holdout                                             # 25 min, the check
 ```
 
+Two words first. A **key** is the generator's number for one strip of grain; it sets that strip's random numbers. A
+**block** is 32 pictures in a row, one pass through the 32 noise pictures. Within one block each strip keeps its key,
+and the XOR rule gives the keys of the next block.
+
 The search tries all 2,048 strip keys on one strip (`--stripe -3`: the third strip to the left of the airliner) in 9
-pictures of one 32-picture block. The hold-out predicts the keys of four later blocks from the XOR rule, with nothing
-fitted, and scores each against 200 random keys. The tests use the 2D file, the closest copy of the upload that is
-available; `--view eye` repeats them on the left eye of the stereo file. `--layer frame` runs the search with the
-grain layer fixed to the frame instead of moving with the airliner (a control).
+pictures of one 32-picture block, and prints the best keys with their scores. The hold-out predicts the keys of four
+later blocks from the XOR rule, with nothing fitted, and scores each against 200 random keys. It ends with the number
+of tests in which the predicted key beats every random key. The tests use the 2D file, the closest copy of the upload
+that is available; `--view eye` repeats them on the left eye of the stereo file. `--layer frame` runs the search with
+the grain layer fixed to the frame instead of moving with the airliner (a control).
 
 **The two videos against each other** ([`docs/SHARED.md`](docs/SHARED.md)):
 
@@ -283,11 +374,15 @@ python3 tools/shared_noise.py all     # about 35 min with 6 worker processes; or
 
 `search` finds the satellite pictures that can be placed in drone frame g - 35, `pairs` scores each pair with the same
 blur on both sides, `free` searches each picture over all drone frames, `index` matches the satellite noise alone
-against the generator, and `late` measures the drone noise where the pictures that were not found land.
+against the generator, and `late` measures the drone noise where the pictures that were not found land. Each step
+prints a summary of its results.
 
-**Step 5. Compare.** Our numbers are in [`docs/EXPECTED.md`](docs/EXPECTED.md); to work blind, read it only after your own run.
-`python3 tools/compare_expected.py out/` checks the outputs that [`tools/run.sh`](tools/run.sh) saved (it knows them by those names).
-[`docs/VERIFY.md`](docs/VERIFY.md) has tasks and a report form for an independent check, with or without our tools.
+**Step 5. Compare.** Our numbers are in [`docs/EXPECTED.md`](docs/EXPECTED.md); to work blind, read it only after
+your own run. `python3 tools/compare_expected.py out/` checks the outputs that [`tools/run.sh`](tools/run.sh) saved
+(it knows them by those names). It prints a table with one row for each check (our number, your number, and PASS, FAIL
+or NOT RUN) and a last line that counts them. NOT RUN means that the check's output is not in `out/`; it is not a
+failure. [`docs/VERIFY.md`](docs/VERIFY.md) has tasks and a report form for an independent check, with or without our
+tools.
 
 `python3 tools/make_figures.py --search out/drone_search.csv --outdir out/figures` makes the figures of this page
 (needs `python3 -m pip install matplotlib`).
@@ -340,20 +435,27 @@ in the pasted frame, the archived 2D copy of the satellite video, and tools that
 | Frame | One image of a video file (24 per second), counted from 0 |
 | Picture | One new image of the scene. The satellite video shows a new picture every 4 frames (6 per second) |
 | Grain, noise | The fine random speckle over the picture |
+| Layer, grain layer | Visual-effects programs build a picture from a stack of layers, like sheets of glass; each layer can be moved and scaled on its own. The grain layer is the layer that holds the grain |
 | Noise picture | One of Add Grain's 32 grain images; the frame number picks which one |
 | Strip | A 32-pixel-wide vertical band of the grain layer, where the generator restarts. The tools call it a stripe |
-| Key | The number of a strip in the generator; it sets the random numbers of that strip |
-| XOR | "Exclusive or": a bit-by-bit operation on two numbers. Strip c XOR 1 swaps neighbor strips in pairs (0 and 1, 2 and 3, ...) |
+| Key | The number of a strip in the generator; it sets the random numbers of that strip. The same key, in the same noise picture, always gives the same strip of grain |
+| XOR | "Exclusive or": a bit-by-bit rule that combines two whole numbers. Written in binary, it flips the bits of one number where the other has a 1. Here it decides which strip goes where: strip c XOR 1 swaps neighbor strips in pairs (0 and 1, 2 and 3, ...) |
 | Random Seed | A setting of Add Grain; 0 is the default |
 | Frame offset | The generator's frame number minus the video's frame number (36 for the drone video) |
 | NCC | Normalized cross-correlation: 1 = identical, 0 = unrelated. Measured on the grain only, after the scene is removed |
-| Band-pass | A filter that keeps the fine grain and removes larger shapes of the scene |
+| Band-pass | A filter that lets through only details within a band of sizes. Here it keeps the fine grain and removes larger shapes of the scene |
 | Cb | The blue-difference color channel of the video, where the grain is clearest |
 | Control | The same test with a wrong setting; it shows what chance gives |
 | Hold-out | A test on frames or blocks that no fit used |
-| Effective geometry | A layer size and place that give the measured grain; other, equivalent ones exist |
+| Effective geometry | The size and place of the grain layer that the tests use. It gives the measured grain, but other, equivalent sizes and places give it too, so it need not be the one that the maker used |
 
 ## Layout
+
+**Where to start:** for a first read, open these five files. [`docs/ALGORITHM.md`](docs/ALGORITHM.md): how the
+generator works, in plain words first. [`docs/METHOD.md`](docs/METHOD.md): each test, and its weak points.
+[`docs/PASTE.md`](docs/PASTE.md): the pasted airliner. [`docs/SHARED.md`](docs/SHARED.md): the two videos compared
+with each other. [`docs/RESPONSES.md`](docs/RESPONSES.md): public criticisms and the answers. The table lists every
+file.
 
 | Path | Holds |
 |---|---|

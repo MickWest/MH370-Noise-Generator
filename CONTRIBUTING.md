@@ -43,8 +43,10 @@ Tell us what you ran, on what, and what you got.
 
 - Your system (operating system, processor) and the versions of Python, NumPy, OpenCV and FFmpeg.
 - Whether you used our tools, your own code, or both. If your own code: which parts, and did you read
-  [`docs/EXPECTED.md`](docs/EXPECTED.md) before you ran it?
-- The commands, and the table that `python3 tools/compare_expected.py out/` prints (after `bash tools/run.sh ...`).
+  [`docs/EXPECTED.md`](docs/EXPECTED.md) before you ran it? (A check made before you see our numbers is a blind check,
+  which our numbers cannot steer: see [`docs/VERIFY.md`](docs/VERIFY.md#rules-for-a-blind-check).)
+- The commands, and the table that `python3 tools/compare_expected.py out/` prints (after `bash tools/run.sh ...`):
+  it compares your outputs with [`docs/EXPECTED.md`](docs/EXPECTED.md) and gives PASS, FAIL or NOT RUN for each check.
 - Every difference from [`docs/EXPECTED.md`](docs/EXPECTED.md), however small, and what you think causes it.
 
 A report that finds a different result is as welcome as one that confirms. Independent code from a reading of
@@ -57,13 +59,14 @@ Before a large change, open an issue so that we can agree on it first. Then:
 
 - **One change for each pull request.** A new test, a fix, a text change: separately.
 - **Keep every result reproducible.** If your change moves any number, update [`docs/EXPECTED.md`](docs/EXPECTED.md) in the same pull request
-  and say why the number moved. The GitHub check (`verify`) must still pass; run `bash tools/run.sh quick` and
-  `python3 tools/compare_expected.py out/` before you push.
+  and say why the number moved. The GitHub check (`verify`, which runs the steps on GitHub's machines) must still
+  pass; run `bash tools/run.sh quick` and `python3 tools/compare_expected.py out/` before you push.
 - **A new test needs controls.** Score wrong settings on the same pixels with the same freedom as the claim. Do not fit on
   the frames that you then test. Say which values are fitted and where they come from (add them to the table in
-  [`docs/METHOD.md`](docs/METHOD.md)). Write the expected result in the pull request before you report the actual one.
-- **Report numbers the way the documents do:** NCC with three decimals; counts as "n of m"; no probability unless it is
-  computed and its assumptions are stated.
+  [`docs/METHOD.md`](docs/METHOD.md)). Write the expected result in the pull request before you report the actual one,
+  as in point 4 of "A good challenge": then the result is read from a table, not argued.
+- **Report numbers the way the documents do:** NCC (the correlation score: 1 = identical, 0 = unrelated) with three
+  decimals; counts as "n of m"; no probability unless it is computed and its assumptions are stated.
 - **Figures** come from a script in [`tools/`](tools/) (see [`tools/make_figures.py`](tools/make_figures.py)), not from hand-edited images.
 - **Sources** are linked, with an archived copy where possible, and quotes are exact.
 - **Plain words.** Explain each new term where it first appears, or add it to the Glossary in [`README.md`](README.md).

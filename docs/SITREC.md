@@ -17,6 +17,9 @@ generator then explains.
 noise was seen before (earlier frames such as 562, 594, 626 and 658, which are 32 frames apart, and strip numbers).
 Right: the results, the repeat score by lag, where the repeat is, and one frame pair.*
 
+**The short version:** if the first line says "The noise repeats every 32 frames", and the bar "Where the repeat is" is
+green over frames 0-1488, the view has found the repeat.
+
 **What the view shows** (values from the drone video, Sitrec 2.211.4):
 
 | Part of the view | What it says | What it means |
@@ -29,6 +32,14 @@ Right: the results, the repeat score by lag, where the repeat is, and one frame 
 | "Where the repeat is" (bar) | Green where the noise repeats, gray where it was tested and does not, hatched where it was not tested, yellow at the current frame | Click or drag on the bar to go to a frame |
 | "Frame pair" | For example "Pair 658 -> 690 (lag 32): 339 of 501 strips match ... Strip c of the target shows strip c XOR 3 of the source" | One example of the repeat, with the strip order. Use **Blink** to switch between the two frames, and **Show on video** to see the strips drawn over the picture |
 | The boxes on the video | Colored strips with numbers | Each strip is drawn with the number of the strip in the earlier frame that holds the same noise |
+
+Two terms in the table, in plain words:
+
+- **Strength** tells how far the repeat stands above the random scatter of the measurement. The view calls 30.6
+  strong, and says that a strength above 6 is unlikely without a repeat.
+- **XOR** is the bit rule of the [glossary](../README.md#glossary). "Strip c of the target shows strip c XOR 3 of the
+  source" means: in the later frame, strip 0 shows the noise of strip 3 of the earlier frame, strip 1 shows strip 2,
+  strip 2 shows strip 1, and strip 3 shows strip 0 (0 XOR 3 = 3, 1 XOR 3 = 2, 2 XOR 3 = 1, 3 XOR 3 = 0).
 
 **What it does not show.** The view finds that the noise repeats and how its strips are reordered. It does not name the
 software that made the noise; the generator in this repository does that, by predicting the noise itself

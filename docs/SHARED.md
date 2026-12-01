@@ -1,23 +1,33 @@
 # Do the drone and the satellite videos use the same noise?
 
-**In short.** Yes. Both use the same generator with the same setting, Random Seed 0 (Add Grain's default), and their
-frame indices overlap: satellite picture g and drone frame g - 35 have the same index. The same noise can also be seen
-by comparing the two videos with each other, with no generator in the comparison itself. In a search of each
-satellite picture over all 1,489 drone frames, with the same freedom of place for every frame, frame g - 35 comes
-first for 226 of the 318 pictures that could be tested, and a frame with the same noise image (g - 35 + 32 k) for 48
-more. If each of the 1,489 frames were equally likely to come first, the first would happen for about 0.2 pictures
-(1 frame in 1,489) and the second for about 10 (about 46 frames with that noise image, 3 %); these are counting
-baselines, not measured rates of false matches. Placed in drone frame g - 35 and blurred the same way on both
-sides, the noise of satellite picture g matches that frame's noise at a median correlation of 0.80 in 192 pairs
-(section "Compared directly", and three videos). Most of the 126 pictures that the first search did not find carry
-index g + 1 too: their noise alone, matched against the generator, picks it in 109 (about 3 if each of the 41
-indices were equally likely). In the late
-views the drone noise is weaker where their noise lands, and moving scene is one cause. This does not show that both
-videos came from one project (last section).
+**In short. Yes: both videos use the same generator with the same setting, and the same random numbers can be seen in
+both.** The setting is Random Seed 0 (Add Grain's default), and the two videos' frame indices overlap. The shared
+noise can also be seen by comparing the two videos with each other, with no generator in the comparison itself.
 
 Words used here: the **frame index** is the number that the generator uses for one frame of noise. A **noise image**
-is one of the generator's 32 basic grain images; the last 5 bits of the index pick it. A **picture** is one new image
-of the satellite video, which shows each picture for 4 video frames.
+is one of the generator's 32 basic grain images; the last 5 bits of the index (the remainder when the index is divided
+by 32) pick it. A **picture** is one new image of the satellite video, which shows each picture for 4 video frames.
+
+Think of the generator as a book of grain, with one page for each frame index. Both videos use the same book (Random
+Seed 0). The drone video starts at page 36 and turns a page every frame; the satellite video starts at page 1 and turns
+a page every picture. So satellite picture g and drone frame g - 35 have the same index: for example, satellite
+picture 35 and drone frame 0 are both on page 36.
+
+- **Which drone frame matches.** Each satellite picture was searched over all 1,489 drone frames, with the same freedom
+  of place for every frame. Frame g - 35 comes first (scores best) for 226 of the 318 pictures that could be tested.
+  For 48 more, a frame with the same noise image comes first (g - 35 + 32 k, where k is a whole number: frames 32
+  apart share their noise image). If each of the 1,489 frames were equally likely to come first, the first would
+  happen for about 0.2 pictures (1 frame in 1,489) and the second for about 10 (about 46 frames with that noise image,
+  3 %). These are counting baselines, not measured rates of false matches.
+- **How well they match.** Placed in drone frame g - 35 and blurred the same way on both sides, the noise of
+  satellite picture g matches that frame's noise at a median correlation of **0.80** (1 = the same pattern, 0 = no
+  relation) in 192 pairs (section "Compared directly", and three videos).
+- **The pictures that the first search did not find.** The first search of "Compared directly" found 192 pictures.
+  Most of the other 126 of the 318 carry index g + 1 too: their noise alone, matched against the generator, picks it
+  in 109 (about 3 if each of the 41 indices with the same noise image were equally likely). In the late views the drone
+  noise is weaker where their noise lands, and moving scene is one cause.
+
+This does not show that both videos came from one project (last section).
 
 ## The same numbers
 
@@ -31,17 +41,30 @@ layer ([`ALGORITHM.md`](ALGORITHM.md)). Both videos use seed 0, and their frame 
 
 So indices 36-411 occur in both. Satellite picture g and drone frame g - 35 have the same index: for example, satellite
 picture 35 and drone frame 0 are both index 36. At the same index and the same position on the layer, the random
-numbers are identical.
+numbers are identical. Side by side:
 
-There is also a looser sharing. The last 5 bits of the index pick one of only 32 noise images; the higher bits only
-put the strips in another order. A strip's random numbers are set by its noise image, its strip key (which already
-includes the higher bits of the index) and the row. So any drone frame and any satellite picture with the same noise
-image contain identical strips wherever their keys are the same. In a drone frame, the 60 strips across the frame
-(about 44 of them lie in the picture area between the black side bars) carry the keys (8 to 67) XOR (index / 32,
-rounded down). The satellite tests use the keys 24-38: all of them are among the 60 in 977 of the 1,489 tested drone
-frames, and some of them in every one.
+| Frame index | 1 | ... | 35 | 36 | 37 | ... | 411 | ... | 1524 |
+|---|---:|---|---:|---:|---:|---|---:|---|---:|
+| Satellite picture | 0 | ... | 34 | 35 | 36 | ... | 410 | | |
+| Drone frame | | | | 0 | 1 | ... | 375 | ... | 1488 |
+
+There is also a looser sharing: indices 32 apart use the same noise image, with its strips in another order (for
+example, indices 36 and 68 both leave the remainder 4 when divided by 32). The last 5 bits of the index pick one of
+only 32 noise images; the higher bits only put the strips in another order. A strip's random numbers are set by its
+noise image, its strip key (the strip's number in the generator, which already includes the higher bits of the index)
+and the row. So any drone frame and any satellite picture with the same noise image contain identical
+strips wherever their keys are the same. In a drone frame, the 60 strips across the frame (about 44 of them lie in the
+picture area between the black side bars) carry the keys (8 to 67) XOR (index / 32, rounded down): strip c, counted
+from 0 to 59, has the number 8 + c. The satellite tests use keys from the range 24-38 (15 numbers). They test about 7
+strips near the airliner (next table), but the XOR rule gives each strip another key in each of the five blocks 0-4,
+so together the tests use 14 of these 15 numbers (all but 36). In 977 of the 1,489 tested drone frames all 15 are among
+the frame's 60 keys, and in every tested drone frame some of them are.
 
 ## At different sizes and places
+
+**Which grain is bigger? Both answers are true, for two different sizes.** The grain layer (the grid of grain pixels
+that holds the random numbers) is drawn larger in the satellite video, about 3.7 times across. But the grains that you
+see on the screen are larger in the drone video (about 16 px against 7 px), because the drone's grain is blurred.
 
 | | Drone video | Satellite video |
 |---|---|---|
@@ -52,29 +75,52 @@ frames, and some of them in every one.
 | Strips seen | 60 across the frame, about 44 of them in the picture area | the tests use about 7 near the airliner |
 
 So the same random numbers appear at different sizes, in different places and in different strip orders. The
-satellite's grain layer is seen about 3.7 times larger across and 3.1 times larger down in the early views, and up to
-about 4.6 and 3.8 times in the late views. The drone's grains still look larger on the screen (about 16 px against
-7 px), because the drone's grain is blurred. To see the shared numbers in the pixels of both videos, those
-differences must be undone: the satellite noise shrunk to the drone's scale, turned and placed, and both noises
-blurred the same way, so that only the larger pattern that both carry is left. The generator is not needed in that
-comparison (next section), but the settings of the comparison come from the generator fits.
+satellite's grain layer is seen about 3.7 times larger across and 3.1 times larger down in the early views (2.5 ÷ 0.67
+and 2.05 ÷ 0.67 in the table), and up to about 4.6 and 3.8 times in the late views. The drone's grains still look
+larger on the screen (about 16 px against 7 px), because the drone's grain is blurred. To see the shared numbers in the
+pixels of both videos, those differences must be undone: the satellite noise shrunk to the drone's scale, turned and
+placed, and both noises blurred the same way, so that only the larger pattern that both carry is left. The generator
+is not needed in that comparison (next section), but the settings of the comparison come from the generator fits.
 
 ## Compared directly
+
+**What this section shows: the two videos' noise matches when they are compared with each other, with no generator in
+the comparison.** The satellite noise is shrunk, turned and placed on the drone frame with the same index. Both are
+blurred the same way, and the two patterns are compared.
+
+- **The headline: a median correlation of 0.80 in 192 pairs**, where 1 would be the same pattern and 0 no relation.
+  The 192 pairs are the pictures that a first search found (see "How the 192 pictures were chosen", below).
+- **The right frame comes first.** Searched over all 1,489 drone frames, each with the same freedom of place, frame
+  g - 35 comes first for 186 of the 192 pictures, and no frame with another noise image ever does.
+
+It is like laying two transparent sheets of speckle on top of each other. Once one sheet is scaled, turned and moved to
+fit, the speckle lines up with the drone frame that has the same index, and much less with the frames next to it.
 
 **Method.** Noise of a drone frame: its Cb (blue-difference) plane minus the mean of the 8 frames on each side, with the
 screen overlay and the bright pixels left out. Noise of a satellite picture (2D copy): the picture minus the median of
 the 6 pictures on each side in the same still view, with the airliner left out. Satellite picture g is placed in drone
 frame g - 35 by one rigid map: a size, a turn and a shift, found by searching the satellite noise at every place of the
-drone frame. Both sides then get the same Gaussian blur (11.3 px of the drone video) and the same removal of slow
-changes (a high-pass filter), and the correlation (NCC; 1 = the same pattern, 0 = no relation) is computed on the
-pixels that both have.
+drone frame (the program tries them and keeps the one that fits best). Both sides then get the same Gaussian blur
+(11.3 px of the drone video) and the same removal of slow changes (a high-pass filter), and the correlation (NCC;
+1 = the same pattern, 0 = no relation) is computed on the pixels that both have.
 
-**Which score is which.** 0.80 (0.805 in [`EXPECTED.md`](EXPECTED.md)) is this comparison: the rigid map, 11.3 px on
-both sides, 192 pairs. 0.81 is the explainer video's: the map of the grain layer, 105 pairs, the same blur. 0.60 is
-the free search below: 8 px, every place free, so its scale is lower. 0.88 and 0.86 are each video against the
-generator's prediction, with this blur. The README's 0.123 (drone) and 0.480 (satellite) are other tests, of sharp
-noise against the generator through a fitted filter, on another scale. The blur was set before this comparison; on
-14 pairs, the same blur of 8 px on both sides gives 0.80 and 16 px gives 0.84.
+**Which score is which.** Each score below belongs to one measurement with its own settings, so compare a score only
+with scores of the same measurement. For example, 0.60 and 0.80 do not disagree: they are two measurements with
+different settings.
+
+- **0.80** (0.805 in [`EXPECTED.md`](EXPECTED.md)), the headline: this comparison. The rigid map, 11.3 px on both
+  sides, 192 pairs.
+- **0.81**: the explainer video's. The map of the grain layer, 105 pairs, the same blur.
+- **0.60**: the free search below. Its scale is lower, but not because of the blur (8 px on both sides gives 0.80 on
+  14 pairs, below). It differs in two other ways: the size and turn of each picture come from the other pictures of
+  its view, not from its own fit, and the pixels that are left out count as zeros in its score. How much each of
+  these lowers the score was not measured.
+- **0.88 and 0.86**: each video against the generator's prediction, with this blur.
+- **0.123** (drone) **and 0.480** (satellite), in the README: other tests, of sharp noise against the generator through
+  a fitted filter, on another scale.
+
+The blur was set before this comparison; on 14 pairs, the same blur of 8 px on both sides gives 0.80 and 16 px gives
+0.84.
 
 **What comes from the generator.** No generator is used in the comparison itself. But the generator fits of the earlier
 steps set its settings: the drone's blur (8 px), how each video's noise is read (the drone's Cb plane; the backgrounds),
@@ -82,13 +128,16 @@ the shape of the satellite's grain layer (stretched 1.213 times more across than
 picture - 35). The 192 pictures were chosen by a search that assumed the pair rule (below). Two rows of the table use
 the generator, and say so; so does the test of the frame index (below).
 
+In the table, a **lead** is how much higher frame g - 35 scores than the best of the other frames that it is compared
+with.
+
 | | Result |
 |---|---|
 | Pairs | 192: satellite pictures 39-407 with drone frames 4-372 |
 | Drone frame g - 35 against satellite picture g | median **+0.80** (+0.46 to +0.90) |
 | The same picture against the 9-10 drone frames within 5 frames of g - 35, with the map that was fitted in frame g - 35 (so these frames get less freedom; the next row gives every frame the same) | g - 35 is best in **192 of 192**; smallest lead 0.27, median lead 0.67 |
 | A search of each of the 192 pictures over **all 1,489 drone frames**, the place free in each frame | g - 35 comes first in **186 of 192**, and above every frame with another noise image in **192 of 192** |
-| The same search for the 126 pictures of the still views that the first search did not find | g - 35 first in 40; a frame with the noise image of g - 35 first in 42 more (if each of the 1,489 frames were equally likely: about 0.1 and 4 of 126, that is 0.07 % and 3 %; counting baselines) |
+| The same search for the 126 pictures of the still views that the first search did not find (88 that it tested, and 38 that it did not test) | g - 35 first in 40; a frame with the noise image of g - 35 first in 42 more (if each of the 1,489 frames were equally likely: about 0.1 and 4 of 126, that is 0.07 % and 3 %; counting baselines) |
 | The noise of each of the 126 pictures not found, alone against the generator, the place free over 128 strips (uses the generator) | index g + 1 the best of the 41 indices of its noise image in **109 of 126** (about 3 if each index were equally likely); in 102 of them at least 0.05 above every index with another noise image |
 | Drone noise and satellite noise against the generator's prediction for that index | median +0.88 and +0.86 |
 | Either video against the generator's prediction for an index 40 away (384 values) | median 0.00; 95 % between -0.24 and +0.20 |
@@ -102,25 +151,30 @@ so 192 of the satellite video's 410 full pictures (0-409) are in the comparison.
 are in the two late views, pictures 284-327 (36 of 40) and 364-409 (38 of 42); the rest are 10 in pictures 213-276
 and 4 in 329-356. "Not found by this search" does not mean "no shared noise" (see "The pictures that were not found",
 below). The "192 of 192" in the table is partly a result of this choice: a picture is in the comparison only if the
-search found it.
+search found it. The same free search was also run on the 126 pictures that were not found (below).
 
 **The free search.** For each of the 192 pictures, the satellite noise was searched at every place of every drone
-frame 0-1488, with no pair rule and no generator. The blur here is 8 px of the drone video on both sides, as in the
-first search, so the scores are on another scale than the 0.80 above (frame g - 35: median 0.60). The score of a frame
-is its best correlation over all places, so every frame has the same freedom of place. The size and the turn of each
-picture come from the OTHER found pictures of its view (a straight line fitted against the picture number, the
-picture itself left out), so the picture's own fit against frame g - 35 gives that frame no head start; a search that
-frees size and turn completely is not done. (With each picture's own fit the result was the same: 186 of 192.) In 186
-of 192 pictures the best frame is g - 35. In the other 6 (pictures 39, 63, 231, 288, 291 and 402) the best frame is
-g - 35 + 512, 16 noise cycles later, and g - 35 is second or third. That frame holds the same noise image with its
-strips moved by 16: the satellite noise matches it 340-344 px of the drone video (16.0 strip widths) to the right of the
-place where it matches frame g - 35. Frame g - 35 matches at the place where the neighboring pictures of the same view
-match (within 20 px); the +512 frame does not. No frame with another noise image comes first for any of the 192
-pictures; the smallest lead of g - 35 over them is 0.039. So, for these 192 pictures, the two videos step through the
-same noise in the same order, one index each, with drone frame = picture - 35. The noise image is clear-cut: over all
-318 pictures, frames with another noise image score at most 0.50 (median 0.38), against a median of 0.60 at g - 35.
-Which frame of that noise image is less clear-cut: the lead of g - 35 over g - 35 + 512 is below 0.05 in 13 of the
-192 pictures and below 0 in 6; for those the place decides, as above.
+frame 0-1488, with no pair rule and no generator. The score of a frame is its best correlation over all places, so
+every frame has the same freedom of place.
+
+- *Settings.* The blur here is 8 px of the drone video on both sides, as in the first search. The scores are on
+  another scale than the 0.80 above (frame g - 35: median 0.60), for the reasons in "Which score is which". The size
+  and the turn of each picture come from the OTHER found pictures of its view (a straight line fitted against the
+  picture number, the picture itself left out).
+  So the picture's own fit against frame g - 35 gives that frame no head start. A search that frees size and turn
+  completely is not done. (With each picture's own fit the result was the same: 186 of 192.)
+- *Result.* In 186 of 192 pictures the best frame is g - 35. In the other 6 (pictures 39, 63, 231, 288, 291 and 402)
+  the best frame is g - 35 + 512, 16 noise cycles later, and g - 35 is second or third. That frame holds the same
+  noise image with its strips moved by 16: the satellite noise matches it 340-344 px of the drone video (16.0 strip
+  widths) to the right of the place where it matches frame g - 35. Frame g - 35 matches at the place where the
+  neighboring pictures of the same view match (within 20 px); the +512 frame does not.
+- *Other noise images.* No frame with another noise image comes first for any of the 192 pictures; the smallest lead
+  of g - 35 over them is 0.039. So, for these 192 pictures, the two videos step through the same noise in the same
+  order, one index each, with drone frame = picture - 35.
+- *How clear-cut.* The noise image is clear-cut: over all 318 pictures, frames with another noise image score at most
+  0.50 (median 0.38), against a median of 0.60 at g - 35. Which frame of that noise image is less clear-cut: the lead
+  of g - 35 over g - 35 + 512 is below 0.05 in 13 of the 192 pictures and below 0 in 6; for those the place decides,
+  as above.
 
 **The grain layer moves with the airliner, found from the two videos alone.** The place where the satellite noise
 matches its drone frame (from `search` and `pairs`, with no generator) moves from picture to picture within a view. A

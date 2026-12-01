@@ -11,6 +11,12 @@ The record of that run is [`docs/provenance_check_2026-11-28.json`](provenance_c
 
 ## In short
 
+Each video went through the same four steps: the upload, YouTube's own encodes, the archive's capture, and the copy
+here. The diagram gives the dates for each video. A YouTube "format" is YouTube's number for one kind of stream:
+format 22 is 720p with one view, and format 84 is 720p stereo, side by side. The drone file is not YouTube's 2014
+stream but a later encode that YouTube made in August 2016. A re-encode cannot add the generator's noise; it can only
+weaken it (see "What this does and does not establish" below).
+
 ```text
 RegicideAnon uploads to YouTube         satellite video: published 19 May 2014    drone video: published 12 June 2014
         |
@@ -28,6 +34,10 @@ The upload itself is not available: YouTube serves only its own encodes. The two
 the same upload, and the stereo one is YouTube's automatic 2D-to-3D conversion of the 2D picture ([`docs/STEREO.md`](STEREO.md)).
 
 ## The chain in detail
+
+The table is the full record for the three files; the hash rows are the check. A hash (SHA-1, SHA-256, MD5) is a
+fingerprint of a file: a short code computed from all its bytes. A change of any byte changes the hash, so two files
+with the same hash are the same file. "Base 32" is only the way in which the archive writes its SHA-1 values.
 
 | | Satellite video, stereo ([`satellite.mp4`](../videos/satellite.mp4)) | Satellite video, 2D ([`satellite_2d.mp4`](../videos/satellite_2d.mp4)) | Drone video ([`drone.mp4`](../videos/drone.mp4)) |
 |---|---|---|---|
@@ -48,22 +58,29 @@ Full SHA-256 values: [`docs/SOURCES.md`](SOURCES.md).
 
 ## The two checks
 
-1. **The archive's own digest.** When the Wayback Machine captures a file, it records a SHA-1 digest of the captured
-   bytes in its capture index (CDX). The tool reads that digest for the capture and compares it with the SHA-1 of the
-   local file. This check uses a value that the archive wrote in 2014 and 2019, so it does not depend on a download
-   made now.
-2. **A full download.** The tool downloads the raw capture ("id_" form) and compares its SHA-256 with the local file.
+Both checks answer one question: are the files in `videos/` the bytes that the archive captured from YouTube?
 
-How the tool finds the capture: the archive's YouTube lookup
+1. **The archive's own digest.** When the Wayback Machine captures a file, it records a SHA-1 digest of the captured
+   bytes in its capture index (CDX), the archive's list of its captures. The tool reads that digest for the capture
+   and compares it with the SHA-1 of the local file. This check uses a value that the archive wrote in 2014 and 2019,
+   so it does not depend on a download made now.
+2. **A full download.** The tool downloads the raw capture (the captured bytes as they are: the "id_" form of the
+   archive's address) and compares its SHA-256 with the local file.
+
+**For readers who want to repeat it by hand.** How the tool finds the capture: the archive's YouTube lookup
 `https://web.archive.org/web/<time>oe_/http://wayback-fakeurl.archive.org/yt/<video ID>` redirects to the captured
 video stream nearest to `<time>`; `2` gives the default. For the satellite video, a time before 26 May 2014 gives the
 2D stream, any later time the stereo stream. The redirect gives the capture time and the original stream address, which holds the YouTube format number
-(`itag`) and, for the drone, the stream's last-modified time (`lmt`).
+(`itag`) and, for the drone, the stream's last-modified time (`lmt`). (`itag` and `lmt` are the names of these two
+fields in the address.)
 
 The watch pages are checked the same way: the digest of the downloaded page must equal the index digest, then the
 title, channel, date and length are read from the page.
 
 ## What this does and does not establish
+
+Why this matters: every test of the two videos in this repository runs on these files. A reader must know which files
+they are, and what YouTube did to them, before trusting a result found in their grain.
 
 - The files are the YouTube streams of these two video IDs, as YouTube served them to the archive's crawler, on a
   channel named RegicideAnon. YouTube showed the publication dates above.
@@ -72,12 +89,16 @@ title, channel, date and length are read from the page.
   for the stereo (3-D) rendition. YouTube made stereo renditions automatically ([`docs/STEREO.md`](STEREO.md)), so the stereo itself is not evidence
   of how the video was made. The two are separate encodes of one upload: with the 2D picture squeezed 2:1 across,
   frame f of one is frame f of the other (band-passed noise NCC 0.978-0.992), with no shift. The 2D file has twice the
-  samples across for the same bit rate.
+  samples across for the same bit rate: 1280 pixel columns for its one picture, where each eye of the stereo file
+  has 640, and the same amount of data for each second of video.
 - **The drone file** is a later YouTube re-encode. The only archived stream was captured in January 2019, and its
   last-modified time is 21 August 2016: YouTube encoded the stream again in 2016. A re-encode cannot add the
-  generator's noise; it can only weaken it. The 2014 stream of the drone video is not in the archive's
-  lookup (asked for the capture nearest to dates from January 2014 to November 2026: always the 2019 capture).
+  generator's noise; it can only weaken it. (An encoder only approximates the picture that it is given, to save data.
+  It does not contain Add Grain's recipe, so it cannot make that recipe's exact random numbers; it can only lose some
+  of them.) So the 2016 re-encode can make the grain weaker, but it cannot be the source of the grain. The 2014 stream
+  of the drone video is not in the archive's lookup (asked for the capture nearest to dates from January 2014 to
+  November 2026: always the 2019 capture).
 - The upload itself (the file that RegicideAnon sent to YouTube) is not available. YouTube does not serve it.
 - The stereo satellite file in [`videos/`](../videos/) also has the MD5 `bdd90b1099f44373981da5edfa7c1f07`, the hash in the
   names of two attachments on the Metabunk forum (posts of 10 and 14 August 2023 in the main thread), so the same
-  bytes circulated in 2023.
+  bytes circulated in 2023. (MD5 is another kind of hash.)

@@ -2,6 +2,9 @@
 
 ## The videos (in [`videos/`](../videos/))
 
+These are the exact files that the tests use. The SHA-256 in the last column is a fingerprint of a file: if one byte
+of the file changes, the fingerprint changes. So it lets you check that your copy is identical to ours.
+
 | Video | YouTube | Archived copy that we used | Bytes | SHA-256 |
 |---|---|---|---:|---|
 | "Satellite Video: Airliner and UFOs", stereo side by side, 1280 x 720, 24 fps, 2,959 frames (content ends at frame 1641) | `5Ok1A1fSzxY`, posted 19 May 2014 by "RegicideAnon" | https://web.archive.org/web/2oe_/http://wayback-fakeurl.archive.org/yt/5Ok1A1fSzxY (capture of 26 May 2014, YouTube format 84) | 12,453,139 | `e657503400d3207f80d582cf3cd258dbe9da2315e9fd90f74940bbdbbe54dd55` |
@@ -14,7 +17,16 @@ archived copies: see
 August 2014, screen recordings) are other encodes: frame numbers can differ and the noise is weaker. The tools
 print the SHA-256 of their input and say whether it is one of the files above.
 
+YouTube stores each video in several renditions, each with a format number: format 84 is 720p stereo side by side,
+and format 22 is 720p with one view ([`docs/PROVENANCE.md`](PROVENANCE.md)). The only archived copy of the drone video
+is YouTube's own re-encode of 2016, captured in 2019. A re-encode can blur the grain, but it cannot add these random
+numbers ([README](../README.md), "Why is the drone file from 2016?").
+
 ## The plug-in builds that were read (not in this repository)
+
+The code of these plug-in files was read without running it (a static reading). They are not in this repository, and
+no code from them is ([`LICENSE`](../LICENSE), exception 4, on third-party software). The SHA-256 identifies each file
+that was read.
 
 | Build | File | SHA-256 |
 |---|---|---|
@@ -24,19 +36,26 @@ print the SHA-256 of their input and say whether it is one of the files above.
 
 The 2002 demo is the vendor's own download as archived by the Wayback Machine on 23 June 2002:
 https://web.archive.org/web/20020623124157id_/http://www.visinf.com:80/user/GrainSurgeryFDV2Demo.zip?ID=106&ni
-(SHA-256 of the ZIP: `26f282319ebf1a911d8382a5b704e2aaf33bc8918f8bca7814857f39ccad4732`). The installer inside it
-(MindVision Installer VISE) can be unpacked without running it: its archive starts at the marker `ESIV` at offset
-69,632; each file is at its entry position + 69,632, with each byte pair swapped, then raw deflate. This is given for
-scholarly research into a 24-year-old program; the demo is the vendor's own free download as archived in 2002, and it
-is not included here ([`LICENSE`](../LICENSE), exception 4).
+(SHA-256 of the ZIP: `26f282319ebf1a911d8382a5b704e2aaf33bc8918f8bca7814857f39ccad4732`). For experts: the installer
+inside it (MindVision Installer VISE) can be unpacked without running it: its archive starts at the marker `ESIV` at
+offset 69,632; each file is at its entry position + 69,632, with each byte pair swapped, then raw deflate. This is
+given for scholarly research into a 24-year-old program; the demo is the vendor's own free download as archived in
+2002, and it is not included here ([`LICENSE`](../LICENSE), exception 4).
 
 ## Our renders
 
-After Effects 2026 (26.5.0), macOS, a gray solid of 720 x 540 at 24 fps with Add Grain at default settings (Viewing
-Mode = Final Output), Apple ProRes 4444. [`data/render_samples/`](../data/render_samples/) holds crops (layer pixels x 64-255, y 64-191) as 16-bit
-RGB. The full renders are not included; their SHA-256: Random Seed 0, 240 frames
-`16d2db2d81c114671b19fa600a51d9860e659f7fe0947295b886464516269664`; Random Seed 7, 240 frames
-`720f3206dfb7586d662e924f9dc4b63dcc7f5a3c54877c0b2592ca6037a599e5`.
+**What these renders are for: a known-answer test of the generator.** We made Add Grain's grain in After Effects itself,
+with known settings, and the rebuilt generator must reproduce it (step 1c of the [README](../README.md)). On the
+Random Seed 0 render it scores 0.95-0.98 (NCC, where 1 means the same up to brightness and contrast). The render
+with Random Seed 7 also tests claim G3 of [`docs/VERIFY.md`](VERIFY.md): that Random Seed 7 at frame k equals Random Seed 0 at frame
+k XOR 7.
+
+The settings: After Effects 2026 (26.5.0), macOS, a gray solid (a plain gray layer) of 720 x 540 at 24 fps with Add
+Grain at default settings (Viewing Mode = Final Output), Apple ProRes 4444 (a high-quality video format).
+[`data/render_samples/`](../data/render_samples/) holds crops (layer pixels x 64-255, y 64-191: 192 x 128 pixels of
+each frame) as 16-bit RGB. The full renders are not included. Their SHA-256 lets anyone who has the full files check
+that they are the same: Random Seed 0, 240 frames `16d2db2d81c114671b19fa600a51d9860e659f7fe0947295b886464516269664`;
+Random Seed 7, 240 frames `720f3206dfb7586d662e924f9dc4b63dcc7f5a3c54877c0b2592ca6037a599e5`.
 
 ## References
 

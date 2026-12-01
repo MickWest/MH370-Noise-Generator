@@ -3,6 +3,35 @@
 Each entry: the date, what prompted the change, and what changed. Withdrawn or corrected claims stay listed here. See
 [`CONTRIBUTING.md`](CONTRIBUTING.md) for how to raise a challenge.
 
+## 2026-12-01, later: every page rewritten for a reader new to the subject
+
+- **Why.** Mick West asked for pages that a high-school reader can follow: a reader who knows algebra and a first
+  class in statistics, but no programming.
+- **How.** A Claude agent in that role read every section of the README, `CONTRIBUTING.md` and `docs/` (not
+  `docs/EXPECTED.md`, which `tools/compare_expected.py` reads) and said which sections were clear, partly clear or
+  confusing. Claude agents rewrote each confusing section to start with a plain explanation, the key number and,
+  where it helps, an analogy or a worked example, with the details after it; partly clear sections got only the
+  fixes that the reader asked for. Every number, claim and caveat was kept. The same reader then read the new text,
+  and no section was confusing. Other Claude agents, and then Codex, checked the rewrite against the sources and the
+  tools; they found errors that the rewrite had made (dropped qualifiers, a wrong count, causes that the sources do
+  not state, a test result stated as a general rule), and those are corrected.
+- **Added: the figure `docs/figures/clean_frame_620.png` in the README** (a drone frame before and after cleaning).
+  [`LICENSE`](LICENSE), exception 2, now names the figures `docs/figures/clean_*.png`, which show frames of the drone
+  video.
+- **Added by Mick West: [`docs/RESPONSES.md`](docs/RESPONSES.md), entry 2, says what Gorgon Stare is** (a
+  multi-camera drone surveillance system).
+- **Corrected: errors that were in the text before this rewrite.**
+  - [`docs/METHOD.md`](docs/METHOD.md), weak point 1: the filters have 3 to 243 values for each output channel. It
+    said 3 to 147; the satellite test's default filter is 9 x 9 pixels over 3 channels.
+  - [`docs/SHARED.md`](docs/SHARED.md), "Which score is which": it gave the blur as the reason why the free search
+    scores lower (median 0.60). The same blur gives 0.80 on 14 pairs. The free search differs in two other ways (size
+    and turn from the other pictures of the view; left-out pixels count as zeros), and their shares were not measured.
+  - [`docs/SHARED.md`](docs/SHARED.md): of the 126 pictures that the first search did not find, 88 were tested and
+    38 were not tested.
+  - [`docs/PASTE.md`](docs/PASTE.md): frame 1132's own grain near its airliner was given as 0.148, a number that no
+    tool of this repository makes. It is now the measured 0.122 (40-80 px) and 0.206 (80-110 px).
+  - README: the full run on GitHub takes 30 to 60 minutes, as the workflow says, not about 30.
+
 ## 2026-12-01: "How strong is this?" says the strength first
 
 - **Rewritten: the README section "How strong is this?".** Mick West asked for a section that says at the start

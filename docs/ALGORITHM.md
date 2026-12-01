@@ -6,14 +6,35 @@ code from the plug-in. [`tools/addgrain_noise.py`](../tools/addgrain_noise.py) a
 ## In plain words
 
 Add Grain does not make new random noise for each frame. It cuts the picture into strips 32 pixels wide, one row at a
-time, and starts a fixed random-number recipe for each strip from a number (the "seed") that it makes from three things:
-the row, the strip, and the frame number. Like a deck of cards shuffled by a fixed recipe, the same seed always gives
-the same grain. Only part of the frame number goes into the part of the seed that sets the grain itself, so there are
-only 32 different grain pictures; the rest of the frame number goes into the strip part, so each time a grain picture
-comes back, its strips are in a new order. That order is set by XOR: a bit-by-bit operation on two numbers ("exclusive
-or"; for example, 5 XOR 1 = 4 and 4 XOR 1 = 5, so XOR 1 swaps neighbor strips in pairs). The details follow.
+time, and starts a fixed random-number recipe for each strip. The recipe starts from a number, the "seed", and the seed
+decides every random number that follows. Like a deck of cards shuffled by a fixed recipe, the same seed always gives
+the same grain. Add Grain makes the seed from three things: the row, the strip, and the frame number.
+
+The frame number goes into the seed in two parts:
+
+- **The remainder after dividing the frame number by 32** goes into the part of the seed that sets the grain itself.
+  So there are only 32 different grain pictures: frames 3, 35, 67, and so on, all get grain picture 3.
+- **The rest of the frame number** (the count of whole blocks of 32 frames) goes into the strip part of the seed. So
+  each time a grain picture comes back, its strips are in a new order.
+
+That order is set by XOR ("exclusive or"), a bit-by-bit operation on two numbers. For example, 5 XOR 1 = 4 and
+4 XOR 1 = 5. XOR 1 changes only the last binary digit of a number, so it pairs each even number with the next odd one:
+0 and 1, 2 and 3, 4 and 5, and so on. When each strip shows the grain of strip number XOR 1, strips 0 and 1 trade
+places, strips 2 and 3 trade places, and so on: XOR 1 swaps neighbor strips in pairs. The details follow.
+
+![How the grain repeats](figures/strips.png)
+
+*How the grain repeats. Each box is one 32-pixel strip; its number says which strip of the first block it holds. After
+32 frames the same grain picture comes back with neighbor strips swapped (XOR 1); after 64 and 96 frames the order is
+XOR 2 and XOR 3. Camera noise never does this.*
 
 ## The rule
+
+What this section shows: the exact recipe, step by step, for readers who want to check it or write their own copy.
+The plain-words section above is enough to follow the rest of the repository. Steps 4 and 5 name published routines
+from the textbook *Numerical Recipes in C*, with all their constants, so that anyone can compare them with the book;
+step 5 turns the evenly spread random numbers into bell-curve (Gaussian) ones. A key to the notation and a worked
+example with real numbers follow the list.
 
 Add Grain has three controls that set the random numbers: **Random Seed**, **Animation Speed** and **Animate
 Smoothly**. All other controls (Intensity, Size, Softness, color, blend) act on the noise after it is made.
@@ -38,22 +59,53 @@ Smoothly**. All other controls (Intensity, Size, Softness, color, blend) act on 
    later by 2, so the values have unit variance.
 6. **Channels.** For each pixel, three values in a row, one for each channel.
 
+**Notation.** Numbers that start with 0x are in hexadecimal (base 16); 0xFFE0 is 65,504. `a << 16` moves the binary
+digits of a 16 places to the left, which multiplies a by 65,536. `&` keeps the binary digits that are 1 in both numbers:
+`& 0xFFE0` keeps digits 5-15, which for numbers below 65,536 rounds down to a multiple of 32, and `& 31` keeps digits
+0-4, the remainder after dividing by 32. `|` gives a 1 where either number has a 1. `>>` (used below) moves the digits
+the other way: `F >> 5` is F divided by 32, with the remainder dropped.
+
+**Worked example.** Random Seed 0 and frame index 0, so S = 0. In row y = 0, a tile starts at x = 0, because
+(0 + 256) & 31 = 0. The three parts of the seed use different binary digits, so here `|` acts as a sum: the tile seed is
+256 x 65,536 + 256 + 1 = 16,777,473. The next tile starts at x = 32, with the seed 256 x 65,536 + 288 + 1 = 16,777,505.
+At frame index 32, S = 32, and XOR 32 changes exactly the digit that tells these two seeds apart: now the tile at x = 0
+gets 16,777,505 and the tile at x = 32 gets 16,777,473. The two strips have traded their grain.
+
 ## Why this gives the loop seen in the videos
 
+This section links the rule to the pattern that was measured in the videos: 32 noise pictures, strips in a new order,
+the strip width, and the 4-frame hold of the satellite video.
+
 - **32 noise pictures.** The low 5 bits of F change bits 0-4 of every tile seed, so they give 32 different pictures.
+  (The low 5 bits of F are the remainder after dividing F by 32.)
 - **Strips in a new order.** Bits 5-15 of F change the same bits as the column part (x + 256) & 0xFFE0. A change of
   F by 32 m therefore gives the same tiles in other columns: strip c shows the tiles of strip c XOR d, where
   d = (F1 >> 5) XOR (F2 >> 5). This is the XOR rule that was measured in both videos before the code was read.
+  Example: frame indices 3 and 35. Both leave the remainder 3 after dividing by 32, so both show noise picture 3.
+  F >> 5 is 0 for frame 3 and 1 for frame 35, so d = 0 XOR 1 = 1: in frame 35, strip 0 shows the tiles that strip 1
+  has in frame 3, strip 1 those of strip 0, strip 2 those of strip 3, and so on. Frame index 99 also shows noise
+  picture 3, and F >> 5 is 3, so against frame 3 d = 0 XOR 3 = 3: strips 0, 1, 2 and 3 show the tiles of strips 3, 2,
+  1 and 0 (the bottom row of the figure above).
 - **The strip width is 32 pixels of the layer**, at any comp size, Size value or render resolution. A layer shown at
   50 % gives 16-pixel strips in the picture; the drone video's 21.33-pixel strips in its 1280-pixel upload need a
-  total scale of 2/3.
+  total scale of 2/3. That is, 32 layer pixels end up 21.33 pixels wide in the upload (32 x 2/3 = 21.33); "total"
+  means all the scaling steps between the grain layer and the upload together.
 - **Random Seed r at frame k equals Random Seed 0 at frame k XOR r**, because both are XORed into the same seed.
+  For example, Random Seed 7 at frame 1 gives the grain of Random Seed 0 at frame 6 (1 XOR 7 = 6). So a change of the
+  seed can look like a change of the frame offset, and a search must test both.
   A seed and a frame offset can trade against each other on a few frames; frames on both sides of a carry separate
-  them.
+  them. (XOR and adding agree only until a sum carries into the next binary digit. XOR 1 moves even frames one step
+  forward, 4 XOR 1 = 5, and odd frames one step back, 5 XOR 1 = 4; no single frame offset does both.)
 - **Animation Speed 0.25** holds each noise picture for 4 frames, so the loop is 32 pictures = 128 frames. This is
   the cadence of the satellite video.
 
 ## Where it is in the plug-in
+
+What this section shows: where the recipe above sits in four builds of the plug-in, from a 2002 demo to After Effects
+2026. The same recipe was found in all four; the builds in between were not available and are assumed to be the same.
+The table gives the place (address) of key steps in each program's machine code, so that another reader can find the
+same places. (Separately from this reading, After Effects 2026 was run to make renders, and the recipe was tested
+against them: [`METHOD.md`](METHOD.md), step 1.)
 
 Static reading only; nothing was run. The macOS builds keep symbol names, for example
 `ImageLib_Drawing::NoiseNode::render`, `RandomNumberGenerator` and `AE_ADDGRAIN::FillAddGrainParameters`. The three
@@ -80,5 +132,11 @@ Two readings were made separately and agree on every point above. Details that t
 
 The later stages (blur, Size, Softness, color, Intensity and the blend) were not read. [`data/addgrain_default_filter.json`](../data/addgrain_default_filter.json)
 stands in for them at default settings: a linear filter from the three raw channels to R, G and B, fitted on frame 0
-of our render. The tests on the videos fit their own small filters ([`docs/METHOD.md`](METHOD.md)). Only the random numbers come
-from the code reading.
+of our render. (Each output color, red, green or blue, is a weighted sum of the three raw noise values at the pixel and
+its neighbors; the weights were chosen by a least-squares best fit.) The tests on the videos fit their own small
+filters ([`docs/METHOD.md`](METHOD.md)). Only the random numbers come from the code reading.
+
+What this does and does not weaken: a filter only mixes the raw random numbers that it is given (that is its blur and
+its color); it cannot supply other random numbers. It cannot make random numbers match, but it sets how high a match
+can score. The controls use the same filters, or get the same freedom to fit them ([`docs/METHOD.md`](METHOD.md),
+"Weak points", item 1, and step 3, "Search").

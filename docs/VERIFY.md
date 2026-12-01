@@ -6,13 +6,41 @@ the method.
 
 ## Rules for a blind check
 
-- Do not read [`docs/EXPECTED.md`](EXPECTED.md) before you have your own numbers for a task.
-- Write your own code for the part you check. You may read our tools to find inputs.
-- Record your software versions, your random seeds and every control.
-- If you read a plug-in, read it statically and record findings, not code. Respect the license of the software you
-  use. Do not run old installers.
+- Do not read [`docs/EXPECTED.md`](EXPECTED.md) before you have your own numbers for a task, so that our numbers
+  cannot steer yours.
+- Write your own code for the part you check, so that your check tests the method and not only our code. You may read
+  our tools to find inputs.
+- Record your software versions, your random seeds and every control, so that others can repeat your check.
+- If you read a plug-in, read it statically (read the file, do not run it) and record findings, not code: describe
+  what the code does, as [`docs/ALGORITHM.md`](ALGORITHM.md) does. This repository cannot accept code of Adobe's or
+  any other company's software ([`CONTRIBUTING.md`](../CONTRIBUTING.md)). Respect the license of the software you
+  use. Do not run old installers ([`docs/SOURCES.md`](SOURCES.md) says how the 2002 demo can be unpacked without
+  running its installer).
 
 ## The claims
+
+**What this section shows:** the eight claims that a checker can test. First in plain words:
+
+- **G1.** Add Grain makes its random numbers by the recipe in [`docs/ALGORITHM.md`](ALGORITHM.md).
+- **G2.** That recipe, plus one simple filter, reproduces real After Effects renders of Add Grain on frames that were
+  not used to fit the filter.
+- **G3.** The Random Seed setting only changes which frame of the same noise you get: Random Seed 7 at frame k gives
+  the noise of Random Seed 0 at frame k XOR 7.
+- **G4.** The drone video's grain is the recipe's output at the default Random Seed, with the generator's frame number
+  36 ahead of the video's, on a full-frame layer at 2/3 size (or an equivalent geometry).
+- **G5.** The satellite video's grain is the recipe's output at the default Random Seed, on a grain layer that moves
+  with the airliner, through at least picture 203.
+- **G6.** The same recipe is in the 2002 version of the plug-in (Grain Surgery 2.0 for After Effects) and in the
+  After Effects 2025 and 2026 versions.
+- **G7.** No one had described the seed rule in public before this work.
+- **G8.** The recipe explains the repeat that was measured in the videos: 32 noise pictures, the strip width, the strip
+  order, and, with Animation Speed 0.25, 4-frame holds like those of the satellite video.
+
+Terms in the table: `ran2` is a published random-number routine (*Numerical Recipes in C*, section 7.1); the polar
+Gaussian is the method that turns its numbers into bell-curve (Gaussian) values (as `gasdev`, section 7.2); a tile
+seed is the number from which the generator restarts, at the start of each row of each 32-pixel strip.
+
+The claims exactly:
 
 | ID | Claim |
 |---|---|
@@ -27,15 +55,19 @@ the method.
 
 ## Tasks
 
+**Who these tasks are for.** Tasks 2-4 need programming, and task 1 needs the skill of reading machine code.
+Task 6 needs no code: it is a careful search. Parts of task 5 need only a careful reading of these documents.
+
 1. **Read the plug-in** (G1, G6), if the software license and the law where you live allow it (many places allow
    reading code for interoperability and research; check first). Find the tile restart, the seed formula, the generator, the Gaussian and how the
    frame index and the Random Seed enter. Compare with [`docs/ALGORITHM.md`](ALGORITHM.md) and note every difference.
 2. **Write your own generator and test it on renders** (G1-G3, G8). Use [`data/render_samples/`](../data/render_samples/), or make your own
    renders ([`aftereffects/make_renders.jsx`](../aftereffects/make_renders.jsx)). Test G3 without any generator.
-3. **The drone video** (G4). Search the frame offset (at least 0-2047) on one frame, with the Random Seed, the
-   layer position and the scale free. Then score many frames, in all 32 noise phases, with a filter that you fix
-   first. Look at frames 1195 and 1196.
-4. **The satellite video** (G5). Make your own scene removal and band-pass, and your own key search. The inputs from
+3. **The drone video** (G4). Search the frame offset (the generator's frame number minus the video's; at least
+   0-2047) on one frame, with the Random Seed, the layer position and the scale free. Then score many frames, in all 32
+   noise phases (the 32 noise pictures), with a filter that you fix first. Look at frames 1195 and 1196.
+4. **The satellite video** (G5). Make your own scene removal and band-pass (the steps that take away the picture and
+   keep the fine grain), and your own key search (a search over the strip keys). The inputs from
    the earlier pattern analysis ([`docs/METHOD.md`](METHOD.md)) may be tested, not accepted. Then predict blocks that you did not
    fit. Optional: pictures after 203, and the right eye.
 5. **Try to break it.** Can the filters, not the random numbers, make the match? Do training and test frames share

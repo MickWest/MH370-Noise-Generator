@@ -21,11 +21,16 @@ pyevwry on X, 29 November 2026: https://x.com/pyevwry/status/2127144371040506345
 **The claim, for the grain:** the noise result was tested only on the satellite and the drone video, never on
 another video with the same settings. (The first paragraph is about the camera shake: see the link above.)
 
-**Done.** [`tools/test_other_video.py`](../tools/test_other_video.py) runs the drone test of this repository
+**Done.** In 21 other videos no frame offset stands out; in the drone video offset 36 stands far above the rest (table
+below).
+
+[`tools/test_other_video.py`](../tools/test_other_video.py) runs the drone test of this repository
 (`tools/drone_test.py search`: Random Seed 0, all 2,048 frame offsets, one frame, three fitted weights and a shift of
-up to 1 px for each offset) on any video, with nothing changed. It first scales the video to 1280x720, the size of the
-drone video, and encodes it again, so that the crop, the band and the geometry of the test are the same. The check:
-the drone video itself, through the same scaling and encoding, keeps its match at offset 36.
+up to 1 px for each offset) on any video, with nothing changed. The three weights set how much each of the generator's
+three channels counts. Every offset gets the same freedom, so the other 2,047 offsets are the controls. The tool first
+scales the video to 1280x720, the size of the drone video, and encodes it again, so that the crop, the band and the
+geometry of the test are the same. The check: the drone video itself, through the same scaling and encoding, keeps its
+match at offset 36.
 
 **The videos.** 21 other videos. 13 are real: hand-held phone and camcorder videos (by day, at dusk and through night
 vision), a dashcam, a hand-held camera on a walk, and military airborne sensor videos, among them a real MQ-9 Reaper
@@ -45,23 +50,27 @@ the sources can repeat each row.
 | 21 other videos | 0.022 to 0.040, each at a different offset | within 0.008 of the best |
 
 In the drone video one offset stands far above the other 2,047. In the other videos the best offset is a chance
-value, and the next best is nearly as high.
+value, and the next best is nearly as high. Why about 0.03 is chance: the best of 2,048 tries is a little above 0 even
+when no offset matches, as the 21 other videos show (0.022 to 0.040). What marks a match is one offset far above all
+the others.
 
 **The limits.**
 
-- **A power check (added on 30 November 2026).** `tools/test_other_video.py --plant` adds the drone video's own
-  grain, made with the generator, to each other video after the scaling and encoding (in its decoded blue-difference
-  plane, frames 0-1488), at the level of the drone's grain: the part of the drone's noise that the generator explains
-  (SD 0.095 gray levels in the test's band, at frame 994). Then the same test runs. Offset 36 comes first in **21 of
-  21** videos at that level, and in 19 of 21 at half of it; it is lost at half in two noisy videos (Bradshaw and
-  50nFit). In those two the margin is small at the full level too (0.039 against 0.036, and 0.048 against 0.037). So
-  for most videos the test would find the generator's grain at the drone's level, and in the noisiest it would only
-  just find it. Results: [`../data/other_videos_power.tsv`](../data/other_videos_power.tsv); the drone itself, with
-  nothing planted, gives its own 0.116, and with a second copy of its grain 0.228. The grain was not planted before
-  the encoding: the planted part is only about 0.1 gray level, below one step of 8-bit video, and an encoding at CRF
-  12 removes most of it when it is added alone (`--plant-before-encoding` shows it; in the drone video the same part
-  rides on its whole grain, SD about 0.8, and keeps 94 % through the same encoding). So that order would test the
-  encoder, not the method.
+- **A power check (added on 30 November 2026).** Would the test find the grain if it were there?
+  `tools/test_other_video.py --plant` adds the drone video's own grain, made with the generator, to each other video
+  after the scaling and encoding (in its decoded blue-difference plane, frames 0-1488), at the level of the drone's
+  grain: the part of the drone's noise that the generator explains (SD 0.095 gray levels in the test's band, at frame
+  994). Then the same test runs. Offset 36 comes first in **21 of 21** videos at that level, and in 19 of 21 at half
+  of it. It is lost at half in two noisy videos: Bradshaw (an After Effects UFO hoax) and 50nFit (an upload of the
+  2011 Jerusalem video). In those two the margin is small at the full level too (0.039 against 0.036, and 0.048
+  against 0.037). So for most videos the test would find the generator's grain at the drone's level, and in the
+  noisiest it would only just find it. Results: [`../data/other_videos_power.tsv`](../data/other_videos_power.tsv);
+  the drone itself, with nothing planted, gives its own 0.116, and with a second copy of its grain 0.228.
+
+  The grain was not planted before the encoding. The planted part is only about 0.1 gray level, below one step of
+  8-bit video. An encoding at CRF 12 removes most of it when it is added alone (`--plant-before-encoding` shows it).
+  In the drone video the same part rides on its whole grain (SD about 0.8) and keeps 94 % through the same encoding.
+  So that order would test the encoder, not the method.
 - **The settings are the drone video's.** The test looks for Random Seed 0 at the drone video's grain scale. A video
   made with Add Grain and other settings (another seed, another size, another layer scale) need not match it. So a
   chance value in an After Effects video does not show that its maker did not use Add Grain.
@@ -90,8 +99,8 @@ Five more military airborne sensor videos gave chance values too: the two AARO "
 (0.036), and the Navy "Gimbal" video (0.034). In each, the next-best offset is within 0.002 of the best. All rows are
 in [`../data/other_videos.tsv`](../data/other_videos.tsv).
 
-**"Gorgon Stare".** We have no public video that is known to come from a Gorgon Stare system. The tool runs on any
-video, so anyone who has one can test it and report the result.
+**"Gorgon Stare".** We have no public video that is known to come from a Gorgon Stare system (a multi-camera drone
+surveillance system). The tool runs on any video, so anyone who has one can test it and report the result.
 
 **"Hallucinating".** The results are numbers that code computes from the video file. No step depends on an AI's
 judgment of a picture. The generator matches After Effects' own renders (step 1 of the README), and a second
