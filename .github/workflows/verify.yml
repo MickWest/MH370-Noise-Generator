@@ -85,4 +85,6 @@ jobs:
         with:
           path: out/
       - name: Compare
+        # shell: bash adds -o pipefail, so a FAIL of the comparator fails the step through the pipe into tee
+        shell: bash
         run: python tools/compare_expected.py out/ | tee -a "$GITHUB_STEP_SUMMARY"

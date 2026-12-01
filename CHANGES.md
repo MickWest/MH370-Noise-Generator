@@ -3,6 +3,20 @@
 Each entry: the date, what prompted the change, and what changed. Withdrawn or corrected claims stay listed here. See
 [`CONTRIBUTING.md`](CONTRIBUTING.md) for how to raise a challenge.
 
+## 2026-11-30, evening: two points from a reviewer
+
+- **Corrected: the comparison step of the GitHub workflow could pass with a FAIL.** A reviewer ran
+  `tools/compare_expected.py` with an output that must fail: it printed FAIL and exited 1, but the workflow's
+  `... | tee -a "$GITHUB_STEP_SUMMARY"` returned 0, because GitHub's default shell (`bash -e`) does not set
+  `pipefail`. The step now has `shell: bash`, which adds `-o pipefail`. All 16 comparison runs so far reported 0 FAIL,
+  so no run was affected.
+- **Corrected: the chance level of the free search in [`docs/SHARED.md`](docs/SHARED.md).** It said that "frame g - 35
+  first" and "another frame with the same noise image first" each happen by chance in about 3 % of pictures. If each
+  of the 1,489 drone frames were equally likely to come first, the first happens 1 time in 1,489 (0.07 %); only the
+  second, about 46 frames with that noise image, is about 3 %. The counts (226 and 48 of 318; 40 and 42 of 126) do not
+  change. SHARED, the README and EXPECTED now call these numbers counting baselines, not measured rates of false
+  matches. The entry below repeats the old wording.
+
 ## 2026-11-30, later: a wrong commit message
 
 The message of commit `7555543` says that the power check plants the generator's grain "before the encoding". That is

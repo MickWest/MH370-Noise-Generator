@@ -152,7 +152,9 @@ different sizes and in different places, but with the satellite noise shrunk, tu
 the two videos can be compared directly, with no generator in the comparison itself (its settings come from the
 generator fits). Searched over all 1,489 drone frames, with the same freedom for each frame, satellite picture g finds
 drone frame g - 35 first for 226 of the 318 pictures that could be tested, and a frame with the same noise image for
-48 more (chance would give about 10). Placed in that frame and blurred alike, the two noises match at a median
+48 more. If each of the 1,489 frames were equally likely to come first, that would happen for about 0.2 and about 10
+pictures (counting baselines, not measured rates of false matches). Placed in that frame and blurred alike, the two
+noises match at a median
 correlation of 0.80 in the 192 pairs that a first search found. Where the satellite noise lands also follows the
 airliner, so its grain layer moves with the airliner, here with no generator. Three videos show it:
 [all the pairs](docs/videos/shared_noise_pairs.mp4), [the pairs with the generator's

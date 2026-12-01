@@ -5,10 +5,13 @@ frame indices overlap: satellite picture g and drone frame g - 35 have the same 
 by comparing the two videos with each other, with no generator in the comparison itself. In a search of each
 satellite picture over all 1,489 drone frames, with the same freedom of place for every frame, frame g - 35 comes
 first for 226 of the 318 pictures that could be tested, and a frame with the same noise image (g - 35 + 32 k) for 48
-more; by chance the second would happen for about 10. Placed in drone frame g - 35 and blurred the same way on both
+more. If each of the 1,489 frames were equally likely to come first, the first would happen for about 0.2 pictures
+(1 frame in 1,489) and the second for about 10 (about 46 frames with that noise image, 3 %); these are counting
+baselines, not measured rates of false matches. Placed in drone frame g - 35 and blurred the same way on both
 sides, the noise of satellite picture g matches that frame's noise at a median correlation of 0.80 in 192 pairs
 (section "Compared directly", and three videos). Most of the 126 pictures that the first search did not find carry
-index g + 1 too: their noise alone, matched against the generator, picks it in 109 (by chance about 3). In the late
+index g + 1 too: their noise alone, matched against the generator, picks it in 109 (about 3 if each of the 41
+indices were equally likely). In the late
 views the drone noise is weaker where their noise lands, and moving scene is one cause. This does not show that both
 videos came from one project (last section).
 
@@ -85,8 +88,8 @@ the generator, and say so; so does the test of the frame index (below).
 | Drone frame g - 35 against satellite picture g | median **+0.80** (+0.46 to +0.90) |
 | The same picture against the 9-10 drone frames within 5 frames of g - 35, with the map that was fitted in frame g - 35 (so these frames get less freedom; the next row gives every frame the same) | g - 35 is best in **192 of 192**; smallest lead 0.27, median lead 0.67 |
 | A search of each of the 192 pictures over **all 1,489 drone frames**, the place free in each frame | g - 35 comes first in **186 of 192**, and above every frame with another noise image in **192 of 192** |
-| The same search for the 126 pictures of the still views that the first search did not find | g - 35 first in 40; a frame with the noise image of g - 35 first in 42 more (by chance about 3 % each) |
-| The noise of each of the 126 pictures not found, alone against the generator, the place free over 128 strips (uses the generator) | index g + 1 the best of the 41 indices of its noise image in **109 of 126** (by chance about 3); in 102 of them at least 0.05 above every index with another noise image |
+| The same search for the 126 pictures of the still views that the first search did not find | g - 35 first in 40; a frame with the noise image of g - 35 first in 42 more (if each of the 1,489 frames were equally likely: about 0.1 and 4 of 126, that is 0.07 % and 3 %; counting baselines) |
+| The noise of each of the 126 pictures not found, alone against the generator, the place free over 128 strips (uses the generator) | index g + 1 the best of the 41 indices of its noise image in **109 of 126** (about 3 if each index were equally likely); in 102 of them at least 0.05 above every index with another noise image |
 | Drone noise and satellite noise against the generator's prediction for that index | median +0.88 and +0.86 |
 | Either video against the generator's prediction for an index 40 away (384 values) | median 0.00; 95 % between -0.24 and +0.20 |
 
@@ -130,15 +133,18 @@ AI critic found this in review round 2, and `pairs` now prints it.
 
 **The pictures that were not found.** The same free search was run for the 126 other pictures of the still views
 (picture 35 or later, with at least 6 neighbor pictures in the view). Frame g - 35 comes first in 40 of them, and a
-frame with the noise image of g - 35 (g - 35 + 32 k) in 42 more; by chance each happens in about 3 % of pictures. In
+frame with the noise image of g - 35 (g - 35 + 32 k) in 42 more. If each of the 1,489 drone frames were equally
+likely to come first, frame g - 35 would come first in about 0.07 % of pictures (0.1 of 126), and another frame with
+its noise image in about 3 % (4 of 126). These are counting baselines, not measured rates of false matches. In
 the two late views, 48 of 90 pictures have such a frame first, but mostly a relative (g - 35 + 512, - 128 or - 256)
 at another place; all those places point back to one place in frame g - 35. Two tests then separated the two sides:
 
 - *The satellite side alone, against the generator.* The noise of each of the 126 pictures was matched at every place
   of a wide field of the generator's noise (128 strips) for the indices g + 1 + 32 k (k from -20 to 20: the same
   noise image, strips in another order) and for 11 indices with other noise images. Index g + 1 is the best of the 41
-  in 109 of 126; by chance it would be about 3. In 102 of them it is at least 0.05 above every index with another
-  noise image (median score 0.63, median lead over the next index of the same noise image 0.12). By view: 44 of 44 in
+  in 109 of 126; if each of the 41 were equally likely, it would be about 3. In 102 of them it is at least 0.05 above
+  every index with another noise image (median score 0.63, median lead over the next index of the same noise image
+  0.12). By view: 44 of 44 in
   the other seven views, 31 of 40 in view 284-327, 34 of 42 in view 364-409. In the 17
   others the satellite noise matches weakly or not at all (for example picture 320: 0.38, against 0.33 for other
   noise images). A first run on 15 pictures chosen by hand gave 14 of 15. So most of the pictures that were not found
