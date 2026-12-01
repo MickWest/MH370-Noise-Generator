@@ -115,6 +115,16 @@ It does not show:
   tests only whether the two videos carry the same noise ([`docs/SHARED.md`](docs/SHARED.md)).
 - **Anything about the fate of MH370.**
 
+## The drone video with its grain taken out
+
+Because the grain is known number for number, it can be subtracted again. [`docs/CLEAN.md`](docs/CLEAN.md) does this
+for frames 0-1488 (the first 62 s) of the drone video, over the whole picture. The video is false color, so the grain
+is subtracted from each color channel by its own measured amount, which depends on each pixel's place on the color
+ramp. On 213 frames that the fit did not use, the fine detail of the flat parts loses 69 % of its variance, and what
+remains no longer correlates with the grain. A compression test proposed on Metabunk passes in the Cb plane. The page shows the videos
+and the method, and links to the shake repository, where the grain-free video is also stabilized. Tool:
+[`tools/clean_drone.py`](tools/clean_drone.py).
+
 ## Questions
 
 **Does this prove that the videos are fake?** It proves that the grain is a visual-effects grain and that one drone frame
@@ -336,6 +346,7 @@ in the pasted frame, the archived 2D copy of the satellite video, and tools that
 | [`docs/PASTE.md`](docs/PASTE.md) | Frames 1083 and 1132: the pasted airliner and its grain, with the 2023 finders |
 | [`docs/SHARED.md`](docs/SHARED.md), [`tools/shared_noise.py`](tools/shared_noise.py) | Whether the drone and the satellite videos use the same noise, the direct comparison, and the tool that makes its numbers |
 | [`docs/videos/`](docs/videos/) | Three videos of the direct comparison: [all 192 pairs](docs/videos/shared_noise_pairs.mp4), [the same with the generator's prediction](docs/videos/shared_noise_pairs_predicted.mp4), [a step-by-step explanation](docs/videos/shared_noise_explainer.mp4) |
+| [`docs/CLEAN.md`](docs/CLEAN.md), [`tools/clean_drone.py`](tools/clean_drone.py), [`data/drone_palette_curve.csv`](data/drone_palette_curve.csv) | The drone video with its grain subtracted: the method, the videos, the checks, FatPhil's compression test, and the measured color ramp |
 | [`docs/STEREO.md`](docs/STEREO.md) | How YouTube made the stereo satellite video from the 2D one |
 | [`docs/PROVENANCE.md`](docs/PROVENANCE.md), [`docs/provenance_check_2026-11-28.json`](docs/provenance_check_2026-11-28.json) | Where the videos come from, how that was checked, and the record |
 | [`docs/SITREC.md`](docs/SITREC.md) | A guide to Sitrec's Noise Pattern Detection view |

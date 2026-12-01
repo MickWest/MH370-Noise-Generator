@@ -113,6 +113,18 @@ test that choice.
 | `index --pictures notfound` (optional, about an hour) | the 126 pictures that `search` did not find: index g + 1 the best of the 41 indices of its noise image in **109** (about 3 if each index were equally likely), and in 102 of them at least 0.05 above every index with another noise image; by view: 44 of 44 in the other seven views, 31 of 40 in 284-327, 34 of 42 in 364-409 |
 | `late` | the drone noise where the satellite noise lands, fit to the generator: late views 0.301-0.691, three early pictures 0.768-0.856, pictures 230 and 232 0.545-0.577, the relatives' places 0.792-0.887; brightness change over 17 frames (SD): late views 0.55-1.77, elsewhere 0.36-0.48 |
 
+## The grain taken out of the drone video ([`docs/CLEAN.md`](CLEAN.md))
+
+`python3 tools/clean_drone.py all` (not part of `tools/run.sh` or the comparison):
+
+| Step | Result |
+|---|---|
+| `palette` | the curve rebuilt from the video against `data/drone_palette_curve.csv`: 149 luma levels, largest difference 1.0 level of U or V, 0 above 1 (PASS) |
+| `fit` | 213 frames; correlation of the fine detail with the grain, per frame: median -0.84 (-0.94 to -0.40); response at positions 46 / 62 / 83 (8-bit levels per grain unit): luma -9.7 / -8.2 / -6.7, Cb -83.8 / -67.5 / -64.4, Cr +24.4 / +18.0 / +17.0; scale of the grain: frames 0-329 0.79, 330-449 1.01, 450-1488 1.03 |
+| `check` | held-out frames (every 7th from 3, 213): correlation with the grain, median -0.84 before, 0.01 after (after: -0.25 to 0.11); variance of the fine detail, median 10.13 before, 3.14 after (69 % of the variance, 44 % of the RMS removed). Fit frames (every 7th from 0, 213): -0.84 before, 0.00 after (-0.25 to 0.10); 10.00 before, 3.11 after |
+| `compression` | smaller than the frame / smaller than both wrong grains, of 6 frames: Cb JPEG95 6/6, JPEG90 6/6, low DCT bands 6/6; Cb PNG, WebP, mid and high bands 0/6; Cr: 0/6 smaller with every measure, smaller than both wrong grains 6/6 except the high band (1/6); luma 0/6 smaller, smaller than both wrong grains JPEG90 6/6, low bands 6/6, JPEG95 5/6, PNG and WebP 3/6 |
+| `figures` | palette slope against the measured response, positions 45-85: luma 1.47, Cb 0.94, Cr 1.39 |
+
 ## A second, separate implementation
 
 A second agent wrote its own generator (the C file in [`tools/reference_c/`](../tools/reference_c/)) and its own pixel tests from a separate

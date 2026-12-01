@@ -3,6 +3,20 @@
 Each entry: the date, what prompted the change, and what changed. Withdrawn or corrected claims stay listed here. See
 [`CONTRIBUTING.md`](CONTRIBUTING.md) for how to raise a challenge.
 
+## 2026-11-30, night: the drone video with its grain taken out
+
+- **Added: [`docs/CLEAN.md`](docs/CLEAN.md), [`tools/clean_drone.py`](tools/clean_drone.py) and
+  [`data/drone_palette_curve.csv`](data/drone_palette_curve.csv).** Mick West asked for the grain to be subtracted
+  from the drone video. The tool computes each frame's grain with the generator, reads each pixel's place on the
+  false-color ramp, fits each color channel's response to the grain there, and subtracts it from the whole picture.
+- **Corrected the same day, before publication:** a mask that left 23 % of the picture uncleaned (Mick West saw it),
+  a fit on all pixels that edges weakened, an over-subtraction in the wide shot, and a first method that moved each
+  pixel along the color ramp and over-corrected luma and Cr. FatPhil's compression test (Metabunk) led to the last
+  correction; the test is now a step of the tool.
+- **Also before publication, after a review by a second AI agent:** the check used only the frames where the
+  responses were fitted, so its "0.00 after" was largely by construction. It now also reports 213 held-out frames
+  (median 0.01 after, 69 % of the variance removed), and the page leads with those.
+
 ## 2026-11-30, evening: two points from a reviewer
 
 - **Corrected: the comparison step of the GitHub workflow could pass with a FAIL.** A reviewer ran
