@@ -3,6 +3,19 @@
 Each entry: the date, what prompted the change, and what changed. Withdrawn or corrected claims stay listed here. See
 [`CONTRIBUTING.md`](CONTRIBUTING.md) for how to raise a challenge.
 
+## 2026-12-01: "How strong is this?" says the strength first
+
+- **Rewritten: the README section "How strong is this?".** Mick West asked for a section that says at the start
+  how strong the match is, and is shorter after that. It now starts with the two held-out results as odds against a coincidence
+  (206 of 206 drone frames against five wrong settings each: about 1 in 10<sup>160</sup>; 24 of 24 satellite tests
+  against 200 random keys each: about 1 in 10<sup>55</sup>), says how the odds are counted and what they are not,
+  and puts the other numbers in shorter points after them. No number of a test changed.
+- **Added: [`docs/figures/strength.png`](docs/figures/strength.png)**, every held-out frame and test, made by
+  [`tools/make_figures.py`](tools/make_figures.py) with the new options `--scan` and `--holdout` from the outputs that
+  `tools/run.sh` saves.
+- Also corrected: "at normal zoom" for the drone frames 0-1488 now reads "at normal speed"; the camera zooms inside
+  those frames.
+
 ## 2026-11-30, night: the drone video with its grain taken out
 
 - **Added: [`docs/CLEAN.md`](docs/CLEAN.md), [`tools/clean_drone.py`](tools/clean_drone.py) and

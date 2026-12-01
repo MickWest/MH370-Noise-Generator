@@ -49,24 +49,45 @@ One fits: "video frame + 36". The other 2,047 stay at the level of chance.*
 
 ## How strong is this?
 
-The match is measured with a correlation (NCC): 1 means identical, 0 means no relation, and wrong guesses score near 0.
+**Astronomically strong. The match cannot be a coincidence.** The generator's setting was fixed first. Then it was
+tested on parts of the videos that no fit used, each time against wrong settings that had the same chance to win. It
+never lost:
 
-- On one drone frame, the right setting scores **0.123**. The other 2,047 settings score 0.016 on average (standard
-  deviation 0.005), and the best of them 0.031. So the right one stands about 20 standard deviations above chance.
-- On 206 other drone frames, with everything fixed in advance, it beats all five wrong settings in **206 of 206**.
-- In the satellite video, the right strip key scores **0.480**; the best of the other 2,047 keys scores 0.074. The rule
-  then predicts the keys of four later blocks with nothing fitted, and each beats 200 random keys (**24 of 24**).
-- On **21 other videos** (real hand-held, dashcam and military sensor video, among them a real MQ-9 Reaper video, five
-  videos made with After Effects and three other UFO videos), the same drone test finds no offset that stands out: the best scores 0.022-0.040,
-  and the next best is within 0.008 of it. With the drone's own generated grain added at the drone's level
-  (`--plant`), offset 36 comes first in all 21, and in 19 of 21 at half the level; so the test does not make a match
-  from any video, and it would find this grain in them, only just in the two noisiest
+- **Drone video: 206 wins in 206 frames.** In each frame the setting competed with five wrong settings, so a win by
+  luck happens one time in six. The chance of 206 wins by luck is about **1 in 10<sup>160</sup>**: a 1 followed by
+  160 zeros. For comparison, the whole observable universe holds about 10<sup>80</sup> atoms.
+- **Satellite video: 24 wins in 24 tests.** In each test the predicted key competed with 200 random keys. The chance
+  of 24 wins by luck is about **1 in 10<sup>55</sup>**.
+
+![The setting wins every held-out test](docs/figures/strength.png)
+
+*Left: the 206 drone frames that no fit used. Blue: the generator's setting (video frame + 36). Gray: the five wrong
+settings in the same frame, from lowest to highest. Right: the 24 satellite tests, with nothing fitted. Blue: the
+predicted key. Gray: 200 random keys, from their median to the best of them. In every frame and every test, the blue
+dot is above the gray line.*
+
+**Details:**
+
+- **The score** is a correlation (NCC): 1 means identical, 0 means no relation. In the 206 drone frames the setting
+  scores 0.027-0.394 (median 0.167), and the wrong settings stay near 0 (medians -0.012 to 0.017, highest 0.054). In
+  the 24 satellite tests the predicted key scores 0.088-0.460, and the best random key 0.029-0.057.
+- **The search came first, on other frames.** On drone frame 994, offset 36 scores 0.123, and the best of the other
+  2,047 offsets scores 0.031: about 20 standard deviations above their mean (figure above). In the satellite video,
+  key 29 scores 0.480, and the best of the other 2,047 keys scores 0.074. The tests above leave out the frames and
+  pictures that these searches used.
+- **How the odds are counted.** Each frame or test counts as one trial. Drone frames 32 apart use the same noise
+  picture in another strip order. If only the 31 different noise pictures count, the chance is still about 1 in
+  10<sup>24</sup>. These odds are the chance that the match is a coincidence. They are not a probability that the
+  videos are fake (see "What this shows" below).
+- **Why the scores are below 1.** The grain is faint, and YouTube's compression and the picture bury most of it. On a
+  clean After Effects render the same generator scores 0.95-0.98 (step 1). What decides is how far the score stands
+  above every wrong setting, on the same pixels and with the same freedom.
+- **Other videos.** On 21 other videos (real hand-held, dashcam and military sensor video, among them a real MQ-9
+  Reaper video; five videos made with After Effects; three other UFO videos), the drone test finds no offset that
+  stands out: the best scores 0.022-0.040, and the next best is within 0.008 of it. With the drone's own grain added
+  at the drone's level (`--plant`), offset 36 comes first in all 21, and in 19 of 21 at half that level. So the test
+  does not make a match out of any video, and it finds this grain where it is
   ([`docs/RESPONSES.md`](docs/RESPONSES.md)).
-
-Why are the scores below 1? The grain is faint, and YouTube's compression and the picture itself bury most of it, so
-even the right prediction explains only a few percent of what is measured. On a clean After Effects render, the same
-generator scores 0.95-0.98 (step 1). What matters is not the size of the score but how far it stands above every wrong
-setting, scored on the same pixels with the same freedom. Nothing here is a probability that the videos are fake.
 
 ## The pasted airliner (00:45 and 00:47)
 
@@ -88,7 +109,7 @@ It shows:
   repeat, the strips that change order, and their width. Read in the plug-in builds of 2002 (Grain Surgery 2.0 for
   After Effects, a Visual Infinity plug-in), 2025 and 2026; the builds in between were not available and are assumed
   to be the same.
-- **The drone video, frames 0-1488** (the first 62 seconds at normal zoom; 1,489 of 3,282 frames): the grain is this
+- **The drone video, frames 0-1488** (the first 62 seconds at normal speed; 1,489 of 3,282 frames): the grain is this
   generator's output with Random Seed 0 and frame number = video frame + 36, on a full-frame grain layer shown at 2/3
   size.
 - **The drone frames 1083 and 1132**: a pasted airliner, edited after the grain was on ([`docs/PASTE.md`](docs/PASTE.md)).

@@ -1,13 +1,17 @@
 """Make the explanation figures in docs/figures/ (needs matplotlib: python3 -m pip install matplotlib).
 
-  python3 tools/make_figures.py --search out/drone_search.csv --outdir docs/figures      # about a minute
+  python3 tools/make_figures.py --search out/drone_search.csv --scan out/drone_scan.csv \
+      --holdout out/satellite-holdout.txt --outdir docs/figures                            # about a minute
 
   strips.png      how the grain repeats: the strip order of one noise picture in successive blocks of 32 frames
   offsets.png     all 2,048 frame offsets tried on drone frame 994 (needs the CSV of drone_test.py search)
+  strength.png    every held-out test: the 206 drone frames of drone_test.py scan (its CSV) and the 24 satellite
+                  tests of satellite_test.py holdout (its printed output, as tools/run.sh saves it)
   grain.png       measured grain beside the generator's prediction and a control, for held-out drone frame 960
   paste.png       frames 1132 and 1083, and the map of whose grain frame 1083 holds
 """
 import os
+import re
 import sys
 import argparse
 import numpy as np
@@ -84,6 +88,62 @@ def offsets(csv, path):
                  color=INK)
     fig.savefig(path, dpi=150, bbox_inches="tight")
     plt.close(fig)
+
+
+HOLD = re.compile(r"block (\d), stripe ([+-]\d),\s+\d+ pictures: key\s+\d+ NCC ([-\d.]+) \| random median ([-\d.]+), "
+                  r"max ([-\d.]+); above (\d+) of (\d+)")
+
+
+def strength(scan_csv, holdout_txt, path):
+    d = np.genfromtxt(scan_csv, delimiter=",", names=True)
+    names = d.dtype.names
+    f, right = d["frame"], d[names[1]]
+    wrong = np.stack([d[n] for n in names[2:]], 1)
+    won = int((right > wrong.max(1)).sum())
+    with open(holdout_txt) as fh:
+        rows = [m.groups() for m in HOLD.finditer(fh.read())]
+    if not rows:
+        sys.exit("no test lines of satellite_test.py holdout in %s" % holdout_txt)
+    blk = np.array([int(r[0]) for r in rows])
+    pred, med, best = (np.array([float(r[k]) for r in rows]) for k in (2, 3, 4))
+    swon = sum(int(r[5]) == int(r[6]) for r in rows)
+    light = "#b8b8b8"
+
+    fig, (a, b) = plt.subplots(1, 2, figsize=(11, 4.6), sharey=True, gridspec_kw={"width_ratios": [3, 1.15]},
+                               layout="constrained")
+    a.vlines(f, wrong.min(1), wrong.max(1), color=light, lw=1.6)
+    a.plot(f, right, "o", color=BLUE, ms=3.6, mec="none")
+    a.axhline(0, color=INK2, lw=0.6)
+    a.set_xlim(-15, 1503)
+    a.set_xlabel("drone video frame")
+    a.set_ylabel("match with the measured grain (NCC)")
+    a.grid(axis="y", color=GRID, lw=0.6)
+    a.set_title("Drone video: %d frames that no fit used" % len(f), loc="left", fontsize=12, color=INK)
+    a.text(0.01, 0.98, "blue: the generator's setting, video frame + 36\ngray: the five wrong settings, same frame",
+           transform=a.transAxes, va="top", fontsize=10, color=INK2)
+    a.text(0.99, 0.98, "the setting wins in %d of %d frames" % (won, len(f)), transform=a.transAxes, va="top",
+           ha="right", fontsize=11, color=INK, fontweight="bold")
+
+    x = np.arange(len(rows)) + 0.8 * (blk - blk.min())
+    b.vlines(x, med, best, color=light, lw=3)
+    b.plot(x, pred, "o", color=BLUE, ms=5, mec="none")
+    b.axhline(0, color=INK2, lw=0.6)
+    for k in np.unique(blk):
+        b.text(x[blk == k].mean(), -0.055, "block %d" % k, ha="center", va="top", fontsize=9, color=INK2)
+    b.set_xticks([])
+    b.set_xlim(x.min() - 1, x.max() + 1)
+    b.grid(axis="y", color=GRID, lw=0.6)
+    b.set_title("Satellite video: %d tests, nothing fitted" % len(rows), loc="left", fontsize=12, color=INK)
+    b.text(0.02, 0.98, "blue: the predicted key\ngray: %s random keys\n(median to best)" % rows[0][6],
+           transform=b.transAxes, va="top", fontsize=10, color=INK2)
+    b.text(0.98, 0.25, "wins in %d of %d" % (swon, len(rows)), transform=b.transAxes, va="bottom", ha="right",
+           fontsize=11, color=INK, fontweight="bold")
+    a.set_ylim(-0.075, max(right.max(), pred.max()) * 1.22)
+    fig.suptitle("Every test that no fit used: the generator's setting beats every wrong one", x=0.01, ha="left",
+                 fontsize=13, color=INK)
+    fig.savefig(path, dpi=150, bbox_inches="tight")
+    plt.close(fig)
+    print("strength.png: drone %d of %d frames, satellite %d of %d tests" % (won, len(f), swon, len(rows)))
 
 
 def raw_on_grid(F, seed, sigma=0.8, k=3):
@@ -173,12 +233,16 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--video", default=os.path.join(VIDEOS, "drone.mp4"))
     ap.add_argument("--search", default="", help="CSV of drone_test.py search (for offsets.png)")
+    ap.add_argument("--scan", default="", help="CSV of drone_test.py scan (for strength.png, with --holdout)")
+    ap.add_argument("--holdout", default="", help="saved output of satellite_test.py holdout (for strength.png)")
     ap.add_argument("--outdir", default=os.path.join("out", "figures"))
     a = ap.parse_args()
     os.makedirs(a.outdir, exist_ok=True)
     strips(os.path.join(a.outdir, "strips.png"))
     if a.search:
         offsets(a.search, os.path.join(a.outdir, "offsets.png"))
+    if a.scan and a.holdout:
+        strength(a.scan, a.holdout, os.path.join(a.outdir, "strength.png"))
     R = D.residuals(a.video, {960, 994, 1026, 1083, 1132})
     K = P.fit_filter(R)
     grain(a.video, R, K, os.path.join(a.outdir, "grain.png"))
