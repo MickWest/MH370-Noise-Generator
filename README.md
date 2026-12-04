@@ -499,10 +499,25 @@ of others and third-party software and names are excluded too. None of them is u
 
 ## Independent visualizations
 
-Pictures and videos of these results that other people made with their own tools are listed here, each with what it
-shows and what we checked. None is listed yet. To add one, post the link in an issue or in the Metabunk thread
-([`CONTRIBUTING.md`](CONTRIBUTING.md)). The cloud repository lists the first one:
+Pictures and videos of these results that other people made with their own tools. Each one is its maker's work, and
+the link goes to the maker's own post. For each one we say what it shows and what we checked. A listing here is not a
+check of the maker's method, and it does not endorse anything else that the maker says. To add one, post the link in
+an issue or in the Metabunk thread ([`CONTRIBUTING.md`](CONTRIBUTING.md)). The cloud repository has a list of its own:
 https://github.com/MickWest/MH370x-Drone-Clouds#independent-visualizations.
+
+- **The drone grain made again in After Effects, with the settings** (Tony Adams, adams_at_mh370 on X, 30 November
+  2026). A video of 96 slides (https://x.com/adams_at_mh370/status/2127204875708551618). Each slide puts a patch of the
+  grain measured in the drone video (in the Cb plane, the blue-difference color channel) beside the grain that After
+  Effects makes for the frame 36 frames later on its timeline. A card in the reply
+  (https://x.com/adams_at_mh370/status/2127204877189169620) gives the settings: Add Grain at its defaults with Random
+  Seed 0, on a 1920 x 1080 layer at 66.6667 % in a 1280 x 720 comp, with the layer started 36 frames early; then
+  Channel Mixer to gray, and Fast Box Blur (radius 7.5, 3 iterations), which the card says approximates a Gaussian
+  blur of 8 px. These are the settings of this repository's result. The card says that its blur and contrast steps
+  were not calibrated in After Effects, and that they are "not the original effect stack", so it does not settle
+  which control made the blur (we did not read those stages of the plug-in either:
+  [`docs/ALGORITHM.md`](docs/ALGORITHM.md#what-was-not-read)). We checked the slides as posted:
+  the two patches of a slide correlate at 0.77-0.95 (median 0.90), and patches of different slides at 0.20 or less
+  (480 pairs). We did not check how the measured patches were made, or where in the frame they are.
 
 ## Credits and responses
 
