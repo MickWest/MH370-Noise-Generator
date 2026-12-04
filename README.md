@@ -518,6 +518,19 @@ https://github.com/MickWest/MH370x-Drone-Clouds#independent-visualizations.
   [`docs/ALGORITHM.md`](docs/ALGORITHM.md#what-was-not-read)). We checked the slides as posted:
   the two patches of a slide correlate at 0.77-0.95 (median 0.90), and patches of different slides at 0.20 or less
   (480 pairs). We did not check how the measured patches were made, or where in the frame they are.
+- **The drone grain taken out in After Effects, step by step** (Warren, HometownBuffett on X, 3 December 2026,
+  https://x.com/HometownBuffett/status/2128453577396150383). A screen recording of 2 minutes 45 seconds, with a caption
+  for each step. Add Grain goes on a 1920 x 1080 gray layer (Random Seed 0, Intensity 20), then Fast Box Blur (radius
+  11.5, 3 iterations), Channel Mixer (the grain into the blue channel only) and Invert. That layer goes on the drone
+  footage at 66.7 %, in Linear Light mode, with its time 36 frames ahead (`time + framesToTime(36)`). These are the
+  seed, the offset and the scale of this repository's result; by our arithmetic the blur is about 8 px of the video
+  after the scale, as in the result. In the blue channel of a paused frame the mottling becomes weaker. The video's own
+  control, 37 frames in place of 36, brings it back. The video does not say how the strength (Intensity 20) was chosen.
+  We checked the frames as posted. In the paused frame, the pattern that the +36 layer takes away correlates with the
+  frame's fine structure at 0.31-0.50 (three filter sizes; the clouds are in that structure too, so a perfect match
+  also stays below 1), and the pattern of the +37 layer at 0.03-0.05. In the side-by-side playback at the end, the fine
+  structure of the corrected side is 0.64-0.67 of the original's (median). This checks the demonstration, not how its
+  values were found.
 
 ## Credits and responses
 
