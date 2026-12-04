@@ -29,6 +29,40 @@ picture 35 and drone frame 0 are both on page 36.
 
 This does not show that both videos came from one project (last section).
 
+## The explainer video, in five pictures
+
+These are five frames of [`videos/shared_noise_explainer.mp4`](videos/shared_noise_explainer.mp4) (195 s; all three
+videos are listed in "Three videos", below). The first four show one pair: satellite picture 133 with drone frame 98.
+It was not chosen as the best pair: it is number 57 of the 105 pairs by score, from the lowest, near the middle. The
+fifth picture shows all 105 pairs. The explainer uses its own 105 pairs and its own map, so its median (0.81) differs a
+little from the headline 0.80 of 192 pairs ("Which score is which", below).
+
+![Drone frame 98 and satellite picture 133, with the same part of the grain layer outlined in each](figures/shared_explainer_1_videos.png)
+
+*At 0:20. The two videos. The blue outlines mark the same part of the grain layer: the whole satellite frame, but only
+a box of the drone frame.*
+
+![The noise of each video after the picture is taken away: large grains in the drone, small grains in the satellite](figures/shared_explainer_2_noise.png)
+
+*At 0:46. Step 2: each frame minus its neighbors in time. The picture goes and the noise stays. The drone's grains
+look larger because they are blurred ("At different sizes and places", below).*
+
+![The two noises after the same blur, with the outlines of the satellite noise's patches drawn on both; correlation +0.82](figures/shared_explainer_3_compare.png)
+
+*At 1:30. Steps 3 and 4: the same blur on both sides, then the comparison. The yellow and pink lines go around the
+bright and the dark patches of the satellite noise, and they are drawn at the same places on the drone noise.
+Correlation +0.82.*
+
+![The control: the satellite noise against drone frames 93 to 103; only frame 98 scores high](figures/shared_explainer_4_control.png)
+
+*At 2:07. The control: the same satellite noise against the 5 drone frames before frame 98 and the 5 after it. Those
+10 frames score from -0.20 to +0.12; frame 98 scores +0.82.*
+
+![All 105 pairs: the frame that the rule gives against the 5 frames on each side](figures/shared_explainer_5_all_pairs.png)
+
+*At 2:20. All 105 pairs. Each gray line is one pair: the satellite picture against the drone frame that the rule gives
+(0) and the 5 frames on each side. That frame scores highest of the 11 in 105 of 105 pairs.*
+
 ## The same numbers
 
 The generator's output depends only on three things: the Random Seed, the frame index, and the position on the grain
