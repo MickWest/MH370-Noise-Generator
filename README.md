@@ -497,6 +497,13 @@ repository, with exceptions ([`LICENSE`](LICENSE)): the videos belong to their m
 scholarship and research, so that the analysis can be repeated on the exact files; video frames in figures, quotations
 of others and third-party software and names are excluded too. None of them is under the MIT License.
 
+## Independent visualizations
+
+Pictures and videos of these results that other people made with their own tools are listed here, each with what it
+shows and what we checked. None is listed yet. To add one, post the link in an issue or in the Metabunk thread
+([`CONTRIBUTING.md`](CONTRIBUTING.md)). The cloud repository lists the first one:
+https://github.com/MickWest/MH370x-Drone-Clouds#independent-visualizations.
+
 ## Credits and responses
 
 On 17 August 2023 the Metabunk member doctorpangloss named After Effects' Add Grain as the source of the drone grain, by
