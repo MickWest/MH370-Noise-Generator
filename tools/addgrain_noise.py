@@ -97,7 +97,9 @@ def column(frame_index, random_seed, key, y0, h, nchan=3):
 def selftest():
     a = raw_noise(5, 0, 0, 0, 64, 4)
     b = raw_noise(5 + 32, 0, 0, 0, 64, 4)
-    # frame + 32: strip c shows strip c XOR 1 (bit 5 of x + 256)
+    # Frames 5 and 37 are in blocks 0 and 1 (frame >> 5), so their mask is 0 XOR 1 = 1: strip c shows strip c XOR 1
+    # (bit 5 of x + 256). That holds for this pair, not for every pair of frames 32 apart. The mask of two frames is
+    # (F1 >> 5) XOR (F2 >> 5), which is 1, 3, 1, 7, 1, 3, 1, 15, ... for the blocks in turn (docs/ALGORITHM.md).
     assert np.array_equal(b[:, :32], a[:, 32:]) and np.array_equal(b[:, 32:], a[:, :32])
     # Random Seed r at frame k = Random Seed 0 at frame k XOR r
     assert np.array_equal(raw_noise(3, 7, 0, 0, 32, 2), raw_noise(3 ^ 7, 0, 0, 0, 32, 2))

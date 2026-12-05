@@ -3,6 +3,22 @@
 Each entry: the date, what prompted the change, and what changed. Withdrawn or corrected claims stay listed here. See
 [`CONTRIBUTING.md`](CONTRIBUTING.md) for how to raise a challenge.
 
+## 2026-12-05: a comment in the self-test gave the short form of the strip order
+
+- **Why.** In a post on X of 5 December (https://x.com/arwenevenstarr_/status/2129248925198811531) the author of the
+  audit wrote that the audit took its math from `tools/addgrain_noise.py` and its C reference, and that what it ran
+  from this repository was the self-test of that file, not the search over offsets. We read the self-test again. Its
+  comment said "frame + 32: strip c shows strip c XOR 1". That is right for the pair of frames that the self-test
+  checks, 5 and 37, whose mask is 1. It is not right for every pair of frames 32 apart, and the comment did not say
+  so. It was there from the first version.
+- **What it means for entry 3.** The entry said that a figure and its caption gave the short form that the audit
+  tested, XOR 1 for every pair of frames 32 apart. The comment is a third place, and it is in the script that the
+  audit ran (its pages 14 and 21). Entry 3 of [`docs/RESPONSES.md`](docs/RESPONSES.md) and the README now name it.
+- **Changed.** The comment in [`tools/addgrain_noise.py`](tools/addgrain_noise.py) now names its pair of frames and
+  gives the rule for the mask, (F1 >> 5) XOR (F2 >> 5). The checks of the self-test and its output are the same. No
+  number and no finding changed.
+- **Who checked.** A Claude agent found the comment and made the change. No reviewer has read it.
+
 ## 2026-12-05: the audit's repository added a folder of scripts
 
 - **Why.** Entry 3 of [`docs/RESPONSES.md`](docs/RESPONSES.md) said that the audit's code is not public. On 5

@@ -588,20 +588,20 @@ the positions of the noise pixels between frames". No earlier public description
   more military airborne sensor videos: chance values only.
 - **An audit that found no strip swap in the drone video** (Arwen, @arwenevenstarr_ on X, 4 December 2026,
   https://github.com/arwenevenstarmh370x/MW-Repo-Audit-Noise-Grain). Its numbers for the drone video can be repeated
-  closely, and a caption of ours said what the audit tested. Its test differs from the stated claim in five ways: the
-  strip width (32 pixels, where the grain's strips are 21.33), the plane (the brightness in place of the Cb color
-  plane), the way the picture is taken out of the frames, the strip order (one of the six that the rule gives), and
-  the frames (all of them in place of frames 0-1488). The audit says itself that it did not test the width of 21.33
-  pixels on the drone video, or the color planes, and it limits its verdict to its own test. In our copy of its test,
-  each of the five weakens the repeat, and together they nearly hide it. The audit also reports no value for another
-  distance than 32 frames. In the stated form, a new tool that uses no generator finds the repeat (+0.335, against
-  +0.007 and -0.001 at 16 and 48 frames, and -0.006 and -0.003 at 31 and 33). The audit was right that, for the strip
-  order alone, we had published no control on ordinary video; the first ones are in the answer. The audit gives two
-  iPhone videos as controls, with high values, and it puts those values down to the scene. That is right: in every
-  way that we read the two files, the values are nearly the same at 31, 32 and 33 frames (within 0.013), so they are
-  not a repeat after 32 frames, and in the stated form the two videos give values near zero. How the audit got values
-  as high as it reports is not known, because the code of its test is not public; our reading of it is an inference
-  ([`docs/RESPONSES.md`](docs/RESPONSES.md), entry 3).
+  closely, and a caption and a code comment of ours said what the audit tested. Its test differs from the stated
+  claim in five ways: the strip width (32 pixels, where the grain's strips are 21.33), the plane (the brightness in
+  place of the Cb color plane), the way the picture is taken out of the frames, the strip order (one of the six that
+  the rule gives), and the frames (all of them in place of frames 0-1488). The audit says itself that it did not test
+  the width of 21.33 pixels on the drone video, or the color planes, and it limits its verdict to its own test. In
+  our copy of its test, each of the five weakens the repeat, and together they nearly hide it. The audit also reports
+  no value for another distance than 32 frames. In the stated form, a new tool that uses no generator finds the
+  repeat (+0.335, against +0.007 and -0.001 at 16 and 48 frames, and -0.006 and -0.003 at 31 and 33). The audit was
+  right that, for the strip order alone, we had published no control on ordinary video; the first ones are in the
+  answer. The audit gives two iPhone videos as controls, with high values, and it puts those values down to the
+  scene. That is right: in every way that we read the two files, the values are nearly the same at 31, 32 and 33
+  frames (within 0.013), so they are not a repeat after 32 frames, and in the stated form the two videos give values
+  near zero. How the audit got values as high as it reports is not known, because the code of its test is not public;
+  our reading of it is an inference ([`docs/RESPONSES.md`](docs/RESPONSES.md), entry 3).
 
 The camera shake of the drone video, which these posts also name, is answered in
 https://github.com/MickWest/MH370x-Camera-Shake.

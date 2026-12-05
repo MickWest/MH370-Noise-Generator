@@ -149,10 +149,11 @@ The audit looked for the repeat in the drone video and did not find it. It also 
 two iPhone videos, which have no added grain, and it concludes that such a check gives false alarms on ordinary
 video. (A correlation says how alike two patterns are; the words are explained below.)
 
-- **The audit tested what a caption of ours said, not the exact rule.** Its test differs from the stated form in five
-  ways: the strip width, the color plane, the way the picture is taken out of the frames, the strip order, and the
-  frames. The audit says itself that it did not test the width of 21.33 pixels on the drone video, or the color
-  planes. In our copy of its test, each of the five weakens the repeat, and together they nearly hide it.
+- **The audit tested what a caption and a code comment of ours said, not the exact rule.** Its test differs from the
+  stated form in five ways: the strip width, the color plane, the way the picture is taken out of the frames, the
+  strip order, and the frames. The audit says itself that it did not test the width of 21.33 pixels on the drone
+  video, or the color planes. In our copy of its test, each of the five weakens the repeat, and together they nearly
+  hide it.
 - **In the stated form the repeat is there.** A new tool, [`tools/strip_swap.py`](../tools/strip_swap.py), uses no
   copy of Add Grain's random numbers: it compares the frames of the video with each other. For frames 32 apart, the
   strips match in the rule's order with a correlation of **+0.335**. For frames 16 and 48 apart, where no noise
@@ -270,18 +271,22 @@ of the masks for frames 32 apart, we first wrote on 4 December.
   more. The evidence about the videos is in the other tests, and [`ALGORITHM.md`](ALGORITHM.md) lists what was not
   read in the plug-in. The archived drone file is YouTube's own re-encode (a second compression) of August 2016 of
   the 2014 upload, as [`PROVENANCE.md`](PROVENANCE.md) says.
-- **A caption of ours said what the audit tested.** The figure "How the grain repeats" says in its own labels that 32
-  frames later strip c holds strip c XOR 1. Since 1 December its caption in [`ALGORITHM.md`](ALGORITHM.md) also said
-  "neighbor strips swapped (XOR 1)". That is right for the first block of 32 frames, from which the figure counts,
-  and not for every pair of frames 32 apart. The audit gives 30 November as the date of its copy (pages 1 and 5), but
-  the copy very probably held that caption: page 5 cites our change notes of 1 December, and page 20 cites the
-  caption's last sentence, "Camera noise never does this", as a sentence of `docs/ALGORITHM.md`. The rule for the
-  mask, d = (F1 >> 5) XOR (F2 >> 5), was in that page from the first version, and two pages have shown one pair of
-  frames 32 apart that is not XOR 1: [`SITREC.md`](SITREC.md) since the first version (frames 658 and 690, XOR 3),
-  and [`CLEAN.md`](CLEAN.md) since 1 December (frames 0 and 32, where column 0 shows column 3). But no page spelled
-  out what the rule gives for all frames 32 apart, and the figure and its caption said XOR 1. So the audit tested
-  what our figure said. Both pages now have a note under the figure. And the README gave the strip width only as
-  "about 21 pixels".
+- **A caption and a code comment of ours said what the audit tested.** The figure "How the grain repeats" says in its
+  own labels that 32 frames later strip c holds strip c XOR 1. Since 1 December its caption in
+  [`ALGORITHM.md`](ALGORITHM.md) also said "neighbor strips swapped (XOR 1)". That is right for the first block of 32
+  frames, from which the figure counts, and not for every pair of frames 32 apart. A comment in the self-test of the
+  generator, [`tools/addgrain_noise.py`](../tools/addgrain_noise.py), said the same from the first version: "frame +
+  32: strip c shows strip c XOR 1". It is right for the pair of frames that the self-test checks, 5 and 37, and it
+  did not name them. The audit ran that self-test (its pages 14 and 21). The audit gives 30 November as the date of
+  its copy (pages 1 and 5), but the copy very probably held that caption: page 5 cites our change notes of 1
+  December, and page 20 cites the caption's last sentence, "Camera noise never does this", as a sentence of
+  `docs/ALGORITHM.md`. The rule for the mask, d = (F1 >> 5) XOR (F2 >> 5), was in that page from the first version,
+  and two pages have shown one pair of frames 32 apart that is not XOR 1: [`SITREC.md`](SITREC.md) since the first
+  version (frames 658 and 690, XOR 3), and [`CLEAN.md`](CLEAN.md) since 1 December (frames 0 and 32, where column 0
+  shows column 3). But no page spelled out what the rule gives for all frames 32 apart, and the figure and its
+  caption said XOR 1. So the audit tested what our figure and our comment said. Both pages now have a note under the
+  figure, and since 5 December the comment names its pair of frames and gives the rule for the mask. And the README
+  gave the strip width only as "about 21 pixels".
 
 ### The drone video
 
