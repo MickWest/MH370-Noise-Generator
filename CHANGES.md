@@ -3,6 +3,212 @@
 Each entry: the date, what prompted the change, and what changed. Withdrawn or corrected claims stay listed here. See
 [`CONTRIBUTING.md`](CONTRIBUTING.md) for how to raise a challenge.
 
+## 2026-12-04: an audit that found no strip swap, and a strip test with no generator
+
+- **Why.** An audit of this repository by Arwen (@arwenevenstarr_ on X;
+  https://github.com/arwenevenstarmh370x/MW-Repo-Audit-Noise-Grain) ran a strip test of its own on the drone video
+  and found no swap. It also gave two iPhone videos as controls, with high values.
+  [`docs/RESPONSES.md`](docs/RESPONSES.md), entry 3, answers it, and [`docs/STRIP_TEST.md`](docs/STRIP_TEST.md) has
+  the details. In short: the audit's numbers for the drone video can be repeated closely, and a caption of ours said
+  what the audit tested. Its test differs from the stated claim in five ways (the strip width, the plane, the way the
+  picture is taken out of the frames, the strip order, the frames). The audit says itself that it did not test the
+  width of 21.33 pixels on the drone video, or the color planes, and it limits its verdict to its own test. It
+  reports no value for another distance than 32 frames. In the stated form the repeat is there. The audit was right
+  that, for the strip order alone, we had published no control on ordinary video. It puts the high values of its two
+  control videos down to the scene, and a control at another distance shows that: the two videos give nearly the same
+  values at 31, 32 and 33 frames (within 0.013) in every way that we read them. How the audit got values as high as
+  it reports is not known: its code is not public.
+- **Added: [`tools/strip_swap.py`](tools/strip_swap.py)**, a test of the strip order that uses no generator. For two
+  frames 32 apart it correlates each strip with the strip that the rule's mask gives, and it prints the same for four
+  control distances: 31 and 33 frames, and 16 and 48 frames. In the drone video (frames 0-1488) the mean at the
+  rule's mask is +0.335, against -0.006, -0.003, +0.007 and -0.001; the rule's mask is the best of six in 91.9 % of
+  the frame pairs (13.6 % to 15.0 % at the controls), and in 43 of 46 blocks of 32 frames. A scan of all 2,048 frame
+  offsets returns 36 (with the strips numbered from 8); one block of 32 frames decides between 36 and 1060, and the
+  tool prints that comparison pair by pair. For frames 64 apart (`--lag 64`), where the rule gives other masks, the
+  mean is +0.379, against +0.001, -0.003, -0.001 and +0.009 at 63, 65, 48 and 80 frames. On a known Add Grain render,
+  which has no picture to take out, a test of the same kind gives +0.974 (XOR 1). `tools/run.sh quick` and the GitHub
+  workflow now run it, and [`tools/compare_expected.py`](tools/compare_expected.py) has three more checks (23 in
+  all).
+- **Options of the tool for checks.** `--lag` (frames 64, 96 and so on apart), `--strip` (the strip width), `--shift`
+  (the place of the strips), `--first-strip` (the number of the first strip), `--plane`, `--residual`, `--frames`,
+  `--blocks` and `--pairs` (the numbers for each block and each frame pair), `--decoder opencv`, `--as-stored` and
+  `--read-as` (a video with a rotation flag, read on its side or, on purpose, in the wrong shape).
+- **Added: [`data/strip_test.tsv`](data/strip_test.tsv)**, 215 rows: the audit's own numbers (5 rows); the drone
+  video in 24 forms; the drone video with each number of the first strip (62 rows), with the strips in other places
+  (11) and with other strip widths (11); the 21 other videos of [`data/other_videos.tsv`](data/other_videos.tsv) in
+  two planes (42); and the audit's two control videos in 30 forms each (60), read upright, as stored and in the wrong
+  shape. The rows in the wrong shape are marked WRONG ON PURPOSE.
+- **Added: [`data/strip_test_distances.tsv`](data/strip_test_distances.tsv)**, 75 rows: the drone video in the stated
+  form at 8 frame distances from 1 to 12, 27 around 32 and 25 around 64, the controls of the runs at 96 and 128
+  frames (10 rows), and our copy of the audit's test at 16, 31, 32, 33 and 48 frames.
+- **Made exact: the strip order in [`docs/ALGORITHM.md`](docs/ALGORITHM.md).** The page said that strip c shows the
+  tiles of strip c XOR d. The XOR acts on the strip's number in the seed, which is 8 at the layer's left edge, so the
+  strip is ((c + 8) XOR d) - 8. For d = 1, 3 and 7 that is the same strip as c XOR d; from d = 15 on it is another
+  one. No earlier tool used the short form: the generator computes each seed in full, with the x + 256 of the seed
+  formula. The number that the formula gives the first strip, 8, was in the generator's `column()` routine from the
+  first version, and [`docs/SHARED.md`](docs/SHARED.md) has given the strips of a drone frame the keys "(8 to 67) XOR
+  (index / 32, rounded down)" since 28 November, and [`docs/CLEAN.md`](docs/CLEAN.md) the key (8 + c) XOR (F >> 5)
+  since 30 November. So those two pages did not agree with that sentence until now. The number is a setting of the
+  strip test. Entry 3 says so, and gives the run with the short form. The page now also gives the order of the masks
+  for frames 32 apart (1, 3, 1, 7, 1, 3, 1, 15, ...) and for frames 64 apart, and a note under its first figure; the
+  README, where the same figure stands first, has the note too. The audit had tested XOR 1 for every pair of frames
+  32 apart. The figure says that in its own labels, and since 1 December its caption in `docs/ALGORITHM.md` said it
+  in words. It is right for the first block of 32 frames only.
+- **An error of ours, found before publication.** Our first run on the audit's control videos read them in the wrong
+  shape. Both are portrait videos stored on their side; the run took the size from the file and the pixels from
+  FFmpeg, which turns the frames upright. It gave numbers close to the audit's, and we took them for a repeat of the
+  audit's result. The finished tool takes the size from a decoded frame; its values were many times smaller, and that
+  showed the error. `--read-as` repeats it on purpose. (That the audit made the same error is an inference;
+  [`docs/STRIP_TEST.md`](docs/STRIP_TEST.md), part 2, says what fits it and what does not.)
+- **Two more faults of the new tool, found before publication.** It counted frame pairs that have no residual (a gray
+  video has a flat color plane), and in a narrow frame it could count a mask that has no strip pair as the best one.
+  Two rows of the table came out identical, and that showed it. The tool now counts only pairs and masks that have a
+  value, and prints how many. (Two rows of the table are still identical in the color plane, for a reason that
+  [`docs/STRIP_TEST.md`](docs/STRIP_TEST.md), part 2, gives: two gray videos share the one short part that has
+  color.)
+- **The first draft of the answer was rejected in review, and rewritten.** Two Claude agents read it before
+  publication, one as a fact checker and one as a critic, and both said not to publish it. The draft stated as a fact
+  that the audit had read its control videos in the wrong shape; that is an inference, and the entry now says so
+  wherever it stands. The draft said that each of the audit's choices hides the grain; each one weakens it, and a
+  table now shows them one at a time. The draft compared the offsets 36 and 1060 on different frame pairs. The
+  rewrite starts with what needs no inference (the control videos' values at 31, 32 and 33 frames), tests a rival
+  reading that a reviewer proposed (a correct read with a wider filter), adds the runs at 64, 96 and 128 frames, and
+  the runs that change the strip width, the place of the strips and the number of the first strip, and lists the
+  limits of the test.
+- **The rewrite was rejected too, and corrected.** Two more Claude agents read it, again as a fact checker and as a
+  critic on the audit's side. The critic ran the test at other control distances and found that the two controls of
+  the tool, 31 and 33 frames, were poor ones. The way the tool takes the picture out puts a small part of the repeat,
+  upside down, into every distance from 24 to 40 frames (-0.020 to -0.033), and at 31 and 33 frames something else,
+  which we did not test, cancels most of it. With controls of 37 and 39 frames the tool printed FAIL on the drone
+  video. The result at 32 frames did not change: it stands more than 0.32 above every other distance from 15 to 49
+  frames that was run (a later run at 1 frame gives +0.086; see the next point). The tool now also prints 16 and 48
+  frames, and it gives no PASS or FAIL when the control distances are chosen by hand. A table of the distances, with
+  what the arithmetic gives for each, was added (it is now in [`docs/STRIP_TEST.md`](docs/STRIP_TEST.md)). Other
+  corrections: the runs at 64, 96 and 128 frames follow from the orders at 32 frames and are a check on the same
+  frames, not a second result; "the audit ran no control at another distance" became "reports none", because its code
+  is not public; two limits that were rounded to the nearest value are now rounded up; a sentence about the audit's
+  program that was stated as a fact is now about what its strip counts fit; the summaries said that the audit's
+  numbers are right, where the entry shows that for the drone video only; and the entry now says that the strips are
+  resampled, and that a trace of the repeat is left even in the audit's form of the test (+0.033 against +0.017 where
+  the rule gives XOR 1).
+- **The third version was rejected as well, corrected, and split in two.** A third pair of Claude agents read it: a
+  fact checker, and a critic who also read as a reader new to the subject. Neither found a wrong number. They found
+  sentences that said more than the evidence, and an answer that was too long.
+  - The entry said that the audit describes a filter step. The audit's text says that it tested the decoded
+    brightness as it is, and only the title of one chart names a high-pass filter. That the audit's test was filtered
+    is now marked as our reading of its numbers.
+  - The entry said that our short wording stood in a caption. This round changed that: on the date that the audit
+    gives for its copy, the wording stood only in the figure's own labels, and the caption with those words came a
+    day later. The next round found that this change was wrong (below).
+  - The entry gave a cause for the 0.02 that is added at 31 and 33 frames. No test stood behind it. The entry now
+    says that the cause is not known, and a new check shows that it is not in the grain, and not in the step that
+    takes the picture out: `--render` now also takes the picture out in time (4 frames on each side), and there 31
+    and 33 frames give -0.139 and -0.140, where the arithmetic gives -0.135.
+  - The entry did not say that its reviewers were AI agents. It now says so, and it grants the audit's point that
+    such reviewers are not an independent check.
+  - The entry answered the high values of the two control videos as if the audit took them for a repeat. The audit
+    itself puts them down to the scene. The entry now says so, and says what a control at another distance adds.
+  - This page said "every distance that was run" where the table held 15 to 49 frames; the README called the rows of
+    a table frame distances; two pair counts that we had worked out stood among the audit's own numbers in
+    [`data/strip_test.tsv`](data/strip_test.tsv); a range end was rounded inward; and the help text of the tool gave
+    the poor controls as its example. All are corrected.
+  - New runs: the other color plane (Cr: +0.237 at 32 frames, against +0.015, +0.021, +0.013 and +0.002 at 31, 33, 16
+    and 48); the distances from 1 to 12 frames (+0.086 at 1 frame, where each frame is a neighbor frame of the
+    other); the first 300 frames in the audit's form; and the audit's form with no rule and no offset (frames 0-1488:
+    XOR 1 at 32 frames is above the mean of 31 and 33 frames in 42 of 46 blocks; after frame 1488 in 23 of 50).
+  - The details moved to a page of their own, [`docs/STRIP_TEST.md`](docs/STRIP_TEST.md): the control distances, the
+    settings changed one at a time, the full list of limits, and the tables for the two control videos. Entry 3 keeps
+    the answer.
+- **The fourth version was rejected too, corrected, and cut.** A fourth pair of Claude agents read it: a fact
+  checker, and a critic on the audit's side who also read as a reader new to the subject. Neither found a wrong test
+  number. They found three things that had to change, and more sentences that said more than the evidence.
+  - The date of the audit's copy. The third round had used the date that the audit gives for its copy, 30 November,
+    to say that our short wording stood only in the figure's labels then. The audit's own pages show a later copy:
+    page 5 cites our change notes of 1 December, and page 20 cites the caption's last sentence as a sentence of
+    `docs/ALGORITHM.md`, where the figure and its caption stand only since 1 December. So the copy that the audit
+    read very probably held the caption with "neighbor strips swapped (XOR 1)". The entry now says that a caption of
+    ours said what the audit tested.
+  - A setting that the page with the rule did not have. The entry gave every setting of the stated form as fixed in
+    the first public version. `docs/ALGORITHM.md` did not have the number of the first strip, 8, before 4 December,
+    the day of the answer. (Round 4 took the number to be new on that day. Two other pages had it: see the end of
+    this entry.) The entry now says so, and gives the run with the short form that the page had until then: +0.299 at
+    32 frames, but the search over all offsets returns 1828 and not 36. At the offset 36, in the 160 frame pairs
+    where the two forms give different orders, the exact form gives +0.331 and the short form +0.006.
+  - The way the picture is taken out. The entry named a cause for the loss with the audit's filter (the picture left
+    in the frame) that no run had tested, and its result rested on one way of taking the picture out, in time, which
+    was chosen with the video in view. Four runs take the picture out in space, with each frame minus its own blur,
+    so that the test reads only the two frames of a pair (the one with the 3 x 3 blur was in the result table
+    already; the other three are new). They give +0.085 with a 3 x 3 blur, and +0.165, +0.302 and +0.348 with a blur
+    of sigma 1.5, 4 and 8 pixels of the color plane; the search returns 36 in all four. Their controls are higher
+    (+0.031 to +0.105). A wider blur leaves more of the picture in and gives more of the repeat, so the picture left
+    in is not the cause of the loss. The entry now says that the cause was not tested.
+  - The missing control. For the strip order alone, this repository had published no control on ordinary video before
+    the audit. The entry now grants that. The first such controls are in it.
+  - The quote. The entry quoted only the second sentence of the audit's verdict. It now quotes the whole verdict
+    cell, in which the audit limits its verdict to its own test, and its summary says that the audit declares itself
+    that it did not test the width of 21.33 pixels on the drone video, or the color planes.
+  - The audit's point on framing. The audit says that a repository's own framing can make an outside result look like
+    a departure from a standard. The entry now says that this holds for it too: "the stated form" is our standard.
+  - Smaller corrections. "No mean above 0.012" became 0.013, and the audit's range became 0.027 to 0.484, because the
+    sentence covers both strip widths. The check on the render shows that the addition at 31 and 33 frames is not in
+    the grain and not in the step that takes the picture out; "not in the tool" said more than that. A count of 1,456
+    "frame pairs" was a count of frames. A number in a file name of the audit's was given as a bit rate that the
+    audit names. "With the generator" was wrong for the strip width and the strip order, which were first found on
+    this video by a pattern search of the same kind as the new test. A summary gave the audit a sentence about frames
+    1489-3281 that it did not write. A sentence of this page stood twice.
+  - A result that the entry now reports, beside these: the search over all 2,048 offsets on the other videos (the
+    best offset scores +0.019 at most on 23 videos, and +0.010 on the drone frames after 1488). These numbers, and
+    the run with the short form, were in the result table already.
+  - The length. The reviewers said that the entry was still too long, and we aimed at half the length. Entry 3 went
+    from about 6,800 to about 5,900 words, a cut of 13 %: the points granted above, and those of the next round, took
+    back much of what the cuts saved. The digits of our copy of the audit's test, the chart at 21.33 pixels, the full
+    trace of the repeat in that copy, the larger tables for the two control videos and the full list of limits moved
+    to [`docs/STRIP_TEST.md`](docs/STRIP_TEST.md), which grew from about 5,300 to about 8,700 words.
+- **A last, narrow check of the fifth version.** One more Claude agent checked what round 4 had asked for, and
+  whether the rewrite had made new errors. It found no wrong test number, and it found the three points of round 4
+  that had to change resolved. It said not to publish the text as it stood, because of three more points. They are
+  changed:
+  - A sentence in the rewritten passage on the caption said that the exact rule was in `docs/ALGORITHM.md` from the
+    first version. That page had the rule for the mask, and the strip order in the short form. The entry now says so.
+    (We then checked the first version ourselves; what follows is not a finding of that agent. The seed formula with
+    x + 256, from which the number 8 of the first strip follows, was in the first version, in the page and in the
+    generator's code. The heading of round 4's finding had "first written down on 4 December". Its proposed fix named
+    the seed formula of the first version too, and our fifth version had left that half out.)
+  - The details page gave a cause, with no test, for a count that is high at 31 and 33 frames in the runs with a blur
+    in space (29 to 59 %, against 18 to 34 % at 16 and 48 frames). The same runs speak against that cause. The page
+    now gives both ranges and says that the cause was not tested.
+  - The comparison of the exact and the short form of the strip order (+0.331 against +0.006) holds at the offset 36.
+    With its own best offset, 1828, the short form gives +0.326 where the exact form gives +0.339, on the same 1,409
+    frame pairs. Both pages now say so.
+  - Smaller: the help text of the tool named 31 and 33 frames as clean controls; three summary sentences lacked a
+    condition that the body has ("with the strips numbered from 8", "on the drone video"); one point of the audit was
+    cited to three pages where one page makes it; and this page called runs new that were in the result table
+    already, and said that the reviewers had asked for half the length.
+- **The same agent read these changes and said to publish.** It found the points of its report resolved but for one
+  leftover, and every changed number right. It left four small points, and they are changed: the sentence on round 4
+  above, which had put our own omission on that reviewer; one more summary sentence that lacked "on the drone video";
+  the generator's `column()` routine, which had the number 8 in the first version; and two ranges whose low ends had
+  been rounded down.
+- **One more error, which the review rounds had not found.** The entry said that no page gave the number 8 of the
+  first strip before 4 December. The same agent checked that sentence, called it exact and proposed the same words
+  for the README; its search was too narrow. A search of ours over the pages of every commit then found the number in
+  `docs/SHARED.md`, added six hours after the first public version (commit `eb5b81b`, 28 November): the 60 strips of
+  a drone frame carry the keys "(8 to 67) XOR (index / 32, rounded down)". We corrected the texts to "one page". The
+  agent, sent back to check that correction, searched every text file of every commit and found a second page:
+  `docs/CLEAN.md` has the key as a formula, (8 + c) XOR (F >> 5), since 30 November (commit `78d94c6`), and one
+  worked pair of frames 32 apart since 1 December. So the number was in two pages and in two tools before the audit,
+  and the sentence on the strip order in `docs/ALGORITHM.md` did not agree with them until 4 December. Review rounds
+  4 and 5 and the fifth version of the entry had it as first written on 4 December. The entry, the details page and
+  the README now say what the pages said, and that the page with the rule had the form that is not exact. The
+  searches also found two pairs of frames 32 apart that are not XOR 1 in older pages: `docs/SITREC.md` since the
+  first version (frames 658 and 690, XOR 3) and `docs/CLEAN.md` since 1 December (frames 0 and 32). The entry had
+  said only that no page spelled out the masks for frames 32 apart; it now names both. These searches find wordings,
+  not meanings, and they do not read figures.
+- **How the reviews ended.** The agent's last word was not to publish the text as it stood, because of the second
+  page, and that it would say yes with that changed, with no further round. Its wording for the change is in the
+  texts. Only programs have checked the texts since then.
+- **No number of an earlier test changed.**
+
 ## 2026-12-01, later: every page rewritten for a reader new to the subject
 
 - **Why.** Mick West asked for pages that a high-school reader can follow: a reader who knows algebra and a first

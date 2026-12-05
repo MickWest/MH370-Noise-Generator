@@ -28,6 +28,12 @@ places, strips 2 and 3 trade places, and so on: XOR 1 swaps neighbor strips in p
 32 frames the same grain picture comes back with neighbor strips swapped (XOR 1); after 64 and 96 frames the order is
 XOR 2 and XOR 3. Camera noise never does this.*
 
+The figure counts from the first block of 32 frames. From a later block to the block after it, the order is not
+always XOR 1: for two frames 32 apart it is XOR 1 in every second block only, and XOR 3, 7, 15 and so on in the
+others. The full rule is under "Why this gives the loop seen in the videos" below. (Added on 4 December 2026, after
+an audit tested XOR 1 for every pair of frames 32 apart, which the figure and its caption alone seem to say; see
+[`RESPONSES.md`](RESPONSES.md), entry 3.)
+
 ## The rule
 
 What this section shows: the exact recipe, step by step, for readers who want to check it or write their own copy.
@@ -86,6 +92,15 @@ the strip width, and the 4-frame hold of the satellite video.
   has in frame 3, strip 1 those of strip 0, strip 2 those of strip 3, and so on. Frame index 99 also shows noise
   picture 3, and F >> 5 is 3, so against frame 3 d = 0 XOR 3 = 3: strips 0, 1, 2 and 3 show the tiles of strips 3, 2,
   1 and 0 (the bottom row of the figure above).
+  **Counted exactly (added on 4 December 2026):** the XOR acts on the strip's number in the seed, (x + 256) >> 5,
+  and that number is 8 for the strip at the layer's left edge, not 0. So strip c shows the tiles of strip
+  ((c + 8) XOR d) - 8. For d = 1, 3 and 7 that is the same strip as c XOR d, because 8 is a multiple of 8. From
+  d = 15 on it is another strip: for d = 15, strips 8 to 23 show the tiles of strips 23 to 8, and strips 0 to 7 show
+  tiles that no strip of the layer showed before. For two frames 32 apart, d is 1 in every second block of 32
+  frames; in the other blocks it is 3, 7, 15, 31, 63 or 127, in the order of the marks on a ruler (1, 3, 1, 7, 1, 3,
+  1, 15, ...). For two frames 64 apart, d is 2, 6, 14, 30, 62 or 126, each for two blocks in a row (2, 2, 6, 6, 2,
+  2, 14, 14, ...). [`../tools/strip_swap.py`](../tools/strip_swap.py) tests these orders in the drone video with no
+  generator ([`RESPONSES.md`](RESPONSES.md), entry 3).
 - **The strip width is 32 pixels of the layer**, at any comp size, Size value or render resolution. A layer shown at
   50 % gives 16-pixel strips in the picture; the drone video's 21.33-pixel strips in its 1280-pixel upload need a
   total scale of 2/3. That is, 32 layer pixels end up 21.33 pixels wide in the upload (32 x 2/3 = 21.33); "total"
@@ -101,11 +116,11 @@ the strip width, and the 4-frame hold of the satellite video.
 
 ## Where it is in the plug-in
 
-What this section shows: where the recipe above sits in four builds of the plug-in, from a 2002 demo to After Effects
-2026. The same recipe was found in all four; the builds in between were not available and are assumed to be the same.
-The table gives the place (address) of key steps in each program's machine code, so that another reader can find the
-same places. (Separately from this reading, After Effects 2026 was run to make renders, and the recipe was tested
-against them: [`METHOD.md`](METHOD.md), step 1.)
+What this section shows: where the recipe above sits in four builds of the plug-in, from a 2002 demo to After
+Effects 2026. The same recipe was found in all four; the builds in between were not available and are assumed to be
+the same. The table gives the place (address) of key steps in each program's machine code, so that another reader
+can find the same places. (Separately from this reading, After Effects 2026 was run to make renders, and the recipe
+was tested against them: [`METHOD.md`](METHOD.md), step 1.)
 
 Static reading only; nothing was run. The macOS builds keep symbol names, for example
 `ImageLib_Drawing::NoiseNode::render`, `RandomNumberGenerator` and `AE_ADDGRAIN::FillAddGrainParameters`. The three

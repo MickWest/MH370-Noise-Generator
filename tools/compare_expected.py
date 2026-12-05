@@ -117,6 +117,49 @@ def main():
         check("3 drone scan, held-out frames", "206 of 206 above all controls, median 0.167",
               "%d of %d above all controls, median %.3f" % (wins, len(s), med), wins == len(s) == 206 and near(med, 0.167, 0.015))
 
+    p = find(root, "strip_swap_render.json")
+    exp = "32 frames apart: XOR 1 +0.974, same strip +0.002; XOR 1 at 31, 33, 16 frames at most 0.004 in size"
+    if p is None:
+        check("3 strip test, no generator: the Add Grain render", exp, None, None)
+    else:
+        d = json.load(open(p))["lags"]
+        other = max(abs(d[k]["xor1"]) for k in ("31", "33", "16"))
+        check("3 strip test, no generator: the Add Grain render", exp,
+              "32 frames apart: XOR 1 %+.3f, same strip %+.3f; XOR 1 at 31, 33, 16 frames at most %.3f in size" % (
+                  d["32"]["xor1"], d["32"]["same"], other),
+              near(d["32"]["xor1"], 0.974, 0.010) and abs(d["32"]["same"]) <= 0.02 and other <= 0.02)
+    p = find(root, "strip_swap.json")
+    exp = ("mask of the rule +0.335 at 32 frames; -0.006, -0.003, +0.007, -0.001 at 31, 33, 16, 48; best of 2,048 "
+           "offsets: 36; the rule's mask in 43 of 46 blocks")
+    if p is None:
+        check("3 strip test, no generator: the drone video", exp, None, None)
+    else:
+        d = json.load(open(p))["lags"]
+        a = d["32"]
+        ctl = [d[k]["rule"]["mean"] if k in d else float("nan") for k in ("31", "33", "16", "48")]
+        check("3 strip test, no generator: the drone video", exp,
+              "mask of the rule %+.3f at 32 frames; %s at 31, 33, 16, 48; best of 2,048 offsets: %d; "
+              "the rule's mask in %d of %d blocks" % (a["rule"]["mean"], ", ".join("%+.3f" % v for v in ctl),
+                                                      a["offset_best"], a["blocks"][0], a["blocks"][1]),
+              near(a["rule"]["mean"], 0.335, 0.010) and all(abs(v) <= 0.02 for v in ctl)
+              and a["offset_best"] == 36 and a["blocks"][1] == 46 and a["blocks"][0] >= 42)
+
+    p = find(root, "strip_swap_64.json")
+    exp = ("mask of the rule +0.379 at 64 frames; +0.001, -0.003, -0.001, +0.009 at 63, 65, 48, 80; best of 2,048 "
+           "offsets: 36; the rule's mask in 44 of 45 blocks")
+    if p is None:
+        check("3 strip test, no generator: frames 64 apart", exp, None, None)
+    else:
+        d = json.load(open(p))["lags"]
+        a = d["64"]
+        ctl = [d[k]["rule"]["mean"] if k in d else float("nan") for k in ("63", "65", "48", "80")]
+        check("3 strip test, no generator: frames 64 apart", exp,
+              "mask of the rule %+.3f at 64 frames; %s at 63, 65, 48, 80; best of 2,048 offsets: %d; "
+              "the rule's mask in %d of %d blocks" % (a["rule"]["mean"], ", ".join("%+.3f" % v for v in ctl),
+                                                      a["offset_best"], a["blocks"][0], a["blocks"][1]),
+              near(a["rule"]["mean"], 0.379, 0.010) and all(abs(v) <= 0.02 for v in ctl)
+              and a["offset_best"] == 36 and a["blocks"][1] == 45 and a["blocks"][0] >= 43)
+
     s = table(root, "sat_search.csv")
     if s is None:
         check("4 satellite search (2D copy)", "key 29, NCC 0.480; second 0.074", None, None)

@@ -48,6 +48,13 @@ down). Each box is one strip, and its number says which strip of the top row it 
 it is in the second place, 64 frames later in the third, and 96 frames later in the fourth. Camera noise never does
 this.*
 
+The figure counts from the first block of 32 frames (the first pass through the 32 noise pictures). From a later
+block to the block after it, the new order is not always the one in the second row, where neighbor strips trade
+places in pairs (XOR 1 in the [Glossary](#glossary)). For two frames 32 apart, that order holds in every second block
+only; in the others the strips turn around in groups of 4, 8, 16, 32 or 64 (XOR 3, 7, 15, 31, 63).
+[`docs/ALGORITHM.md`](docs/ALGORITHM.md) has the exact rule. (Note added on 4 December 2026, after an audit tested
+the order of the second row for every pair of frames 32 apart; [`docs/RESPONSES.md`](docs/RESPONSES.md), entry 3.)
+
 ![The predicted grain is the grain in the video](docs/figures/grain.png)
 
 *One drone frame that no fit used. Left: the color grain in the video. Middle: the grain that the rebuilt generator
@@ -108,6 +115,23 @@ dot is above the gray line.*
   at the drone's level (`--plant`), offset 36 comes first in all 21, and in 19 of 21 at half that level. So the test
   does not make a match out of any video, and it finds this grain where it is
   ([`docs/RESPONSES.md`](docs/RESPONSES.md)).
+- **A test with no generator** (added on 4 December 2026). [`tools/strip_swap.py`](tools/strip_swap.py) uses no
+  generator: it compares the frames of the video with each other. It takes the picture out of each frame, cuts what
+  is left of the Cb color plane into strips, and compares frames 32 apart with the strips in the order that the XOR
+  rule gives for "video frame + 36". In the drone video (frames 0-1488) the mean correlation is **+0.335**. For
+  frames 16 and 48 apart, where no noise picture comes back, it is +0.007 and -0.001; for frames 31 and 33 apart,
+  -0.006 and -0.003 (these two are poor controls alone; [`docs/STRIP_TEST.md`](docs/STRIP_TEST.md) says why). A
+  search over all 2,048 frame offsets, with none put in, returns **36**, the offset that the generator search found.
+  That holds with the strips numbered from 8, as Add Grain numbers them. [`docs/SHARED.md`](docs/SHARED.md) has had
+  that number since 28 November and [`docs/CLEAN.md`](docs/CLEAN.md) since 30 November; the sentence on the strip
+  order in [`docs/ALGORITHM.md`](docs/ALGORITHM.md) was a short form without it until the day the tool was added. The
+  search does not fix the offset alone: many other offsets share strip orders with it. The same search on 23 other
+  videos finds +0.019 at most. On a known Add Grain render, which has no picture to take out, a test of the same kind
+  gives +0.974. On 21 other videos, and on the two iPhone control videos of an audit of this repository, the test
+  gives -0.009 to +0.007 at 32 frames. The strip width, the color plane, the frames and the offset were found on this
+  video before, so this is a second method on the same video, not new data. Nobody outside this project has run it
+  yet ([`docs/RESPONSES.md`](docs/RESPONSES.md), entry 3; the details are in
+  [`docs/STRIP_TEST.md`](docs/STRIP_TEST.md)).
 
 ## The pasted airliner (00:45 and 00:47)
 
@@ -164,12 +188,13 @@ It does not show:
 - **Whether the scenes under the grain were real or rendered.** A synthetic grain layer and one edited frame show
   that the published files went through a compositor; other evidence (the stock explosion and the stock clouds)
   addresses the scenes.
-- **The rest of each video.** The drone video after frame 1488 is a set of zoomed replays; it was not tested here. In
-  the satellite video after picture 203 (of about 410) the fixed model (one strip size and angle for the whole video)
-  stops working; the earlier pattern analysis saw the grain strips grow and turn there, but no model of that is fitted
-  yet. (The direct comparison of the two videos, [`docs/SHARED.md`](docs/SHARED.md), reaches the later pictures with a
-  free place.) At drone frames 1195 and 1196 the grain layer is 160 pixels away from its place, for one frame each;
-  why is not known.
+- **The rest of each video.** The drone video after frame 1488 is a set of zoomed replays. The tests with the
+  generator were not run on it. The strip test with no generator (added on 4 December 2026) was: in the stated form
+  it finds no repeat there (+0.004 at 32 frames, against +0.006 and +0.002 at 31 and 33). In the satellite video
+  after picture 203 (of about 410) the fixed model (one strip size and angle for the whole video) stops working; the
+  earlier pattern analysis saw the grain strips grow and turn there, but no model of that is fitted yet. (The direct
+  comparison of the two videos, [`docs/SHARED.md`](docs/SHARED.md), reaches the later pictures with a free place.) At
+  drone frames 1195 and 1196 the grain layer is 160 pixels away from its place, for one frame each; why is not known.
 - **The orb motion, and whether the two videos show one consistent scene.** This repository does not test them. It
   tests only whether the two videos carry the same noise ([`docs/SHARED.md`](docs/SHARED.md)).
 - **Anything about the fate of MH370.**
@@ -273,7 +298,8 @@ You need a GitHub account. On GitHub, press **Fork** to make your own copy of th
 button). GitHub's machines then run every step below (30 to 60 minutes, in parallel), compare each result with
 [`docs/EXPECTED.md`](docs/EXPECTED.md), and show a table of PASS and FAIL on the run's summary page; all outputs are
 attached to the run. The table has one row for each check: our number, this run's number, and PASS, FAIL or NOT RUN. A
-last line counts them. Each push to the repository runs steps 1 and 2 and the paste check (a few minutes). The workflow
+last line counts them. Each push to the repository runs steps 1 and 2, the paste check and the strip test (a few
+minutes). The workflow
 is [`.github/workflows/verify.yml`](.github/workflows/verify.yml); it runs the same commands as
 [`tools/run.sh`](tools/run.sh). You can also open the repository in a GitHub Codespace (a Linux computer in the
 browser) and type the steps below.
@@ -335,16 +361,22 @@ or "all checks FAILED". `python3 tools/stereo_check.py` shows that the stereo fi
 
 ```bash
 python3 tools/paste_check.py --out out/paste_check.csv --png out/paste_check.png           # 10 s
+python3 tools/strip_swap.py --out out/strip_swap.json                                        # under 1 min
+python3 tools/strip_swap.py --lag 64 --out out/strip_swap_64.json                            # under 1 min
 python3 tools/drone_test.py --out out/drone_search.csv search --frame 994 --offsets 0:2048   # 5 min
 python3 tools/drone_test.py --out out/drone_scan.csv scan --offset 36 --step 7              # 6 min
 ```
 
 The paste check scores frame 1083 against its own grain and against frame 1132's pasted grain, by distance from the
 airliner, and prints a table of the scores; it also draws a map like the one in the figure above
-(`out/paste_check.png`). The search tries every starting frame of the generator on one frame, and prints the best
-offsets with their scores. The scan fixes one filter on two frames, then scores 206 other frames at the found setting
-and at five wrong ones, and tests the Random Seed, the layer position and the two frames where the layer jumps. It
-prints in how many frames the found setting beats all five wrong ones, then the other tests.
+(`out/paste_check.png`). The strip test uses no generator: it compares frames 32 apart, strip by strip, in the order
+that the XOR rule gives, and prints the mean correlation beside the same for frames 31, 33, 16 and 48 apart (`--lag
+64` does the same for frames 64 apart, where the rule gives other orders; `python3 tools/strip_swap.py --render` runs
+the test on a known Add Grain render, and `python3 tools/strip_swap.py VIDEO` on any other video). The search tries
+every starting frame of the generator on one frame, and prints the best offsets with their scores. The scan fixes one
+filter on two frames, then scores 206 other frames at the found setting and at five wrong ones, and tests the Random
+Seed, the layer position and the two frames where the layer jumps. It prints in how many frames the found setting
+beats all five wrong ones, then the other tests.
 
 **Step 4. The satellite video:**
 
@@ -481,9 +513,11 @@ file.
 | [`tools/check_render.py`](tools/check_render.py) | Step 1c: the generator against After Effects renders |
 | [`tools/check_provenance.py`](tools/check_provenance.py), [`tools/stereo_check.py`](tools/stereo_check.py) | Step 2 |
 | [`tools/paste_check.py`](tools/paste_check.py), [`tools/drone_test.py`](tools/drone_test.py) | Step 3 |
+| [`tools/strip_swap.py`](tools/strip_swap.py), [`data/strip_test.tsv`](data/strip_test.tsv), [`data/strip_test_distances.tsv`](data/strip_test_distances.tsv) | Step 3, with no generator: the strip order of frames 32 apart (or 64, 96 and so on), in the drone video, in a known render and in any other video; its results on the drone video, 21 other videos and the two control videos of an audit; and the drone video at 65 frame distances (75 rows) |
 | [`tools/satellite_test.py`](tools/satellite_test.py) | Step 4 |
 | [`tools/test_other_video.py`](tools/test_other_video.py), [`data/other_videos.tsv`](data/other_videos.tsv), [`data/other_videos_power.tsv`](data/other_videos_power.tsv) | The drone test on any other video, its results on 21 other videos with the source and the SHA-256 of each video copy, and the power check (the drone's grain planted in each) |
 | [`docs/RESPONSES.md`](docs/RESPONSES.md) | Public criticisms, quoted and linked, with the answers and the work they led to |
+| [`docs/STRIP_TEST.md`](docs/STRIP_TEST.md) | The details behind entry 3 of `docs/RESPONSES.md`: what the strip test finds in the drone video, the same with another way to take the picture out, its control distances, its settings changed one at a time, the audit's form of the test on that video, and the limits; and the two control videos of an audit, with our reading of how the audit got its numbers for them (an inference) |
 | [`tools/run.sh`](tools/run.sh), [`tools/compare_expected.py`](tools/compare_expected.py) | Run the steps into `out/`; compare with [`docs/EXPECTED.md`](docs/EXPECTED.md) |
 | [`tools/make_figures.py`](tools/make_figures.py) | The figures of this page |
 | [`tools/common.py`](tools/common.py) | Shared helpers |
@@ -552,6 +586,22 @@ the positions of the noise pixels between frames". No earlier public description
 - **"Run his repo on just a regular reaper video, it will tell you the same"** (marklarforever on X, 29 November 2026,
   https://x.com/marklarforever/status/2127153916056158631). Done on a real MQ-9 turret video (DOW-UAP-PR051) and five
   more military airborne sensor videos: chance values only.
+- **An audit that found no strip swap in the drone video** (Arwen, @arwenevenstarr_ on X, 4 December 2026,
+  https://github.com/arwenevenstarmh370x/MW-Repo-Audit-Noise-Grain). Its numbers for the drone video can be repeated
+  closely, and a caption of ours said what the audit tested. Its test differs from the stated claim in five ways: the
+  strip width (32 pixels, where the grain's strips are 21.33), the plane (the brightness in place of the Cb color
+  plane), the way the picture is taken out of the frames, the strip order (one of the six that the rule gives), and
+  the frames (all of them in place of frames 0-1488). The audit says itself that it did not test the width of 21.33
+  pixels on the drone video, or the color planes, and it limits its verdict to its own test. In our copy of its test,
+  each of the five weakens the repeat, and together they nearly hide it. The audit also reports no value for another
+  distance than 32 frames. In the stated form, a new tool that uses no generator finds the repeat (+0.335, against
+  +0.007 and -0.001 at 16 and 48 frames, and -0.006 and -0.003 at 31 and 33). The audit was right that, for the strip
+  order alone, we had published no control on ordinary video; the first ones are in the answer. The audit gives two
+  iPhone videos as controls, with high values, and it puts those values down to the scene. That is right: in every
+  way that we read the two files, the values are nearly the same at 31, 32 and 33 frames (within 0.013), so they are
+  not a repeat after 32 frames, and in the stated form the two videos give values near zero. How the audit got values
+  as high as it reports is not known, because its code is not public; our reading of it is an inference
+  ([`docs/RESPONSES.md`](docs/RESPONSES.md), entry 3).
 
 The camera shake of the drone video, which these posts also name, is answered in
 https://github.com/MickWest/MH370x-Camera-Shake.

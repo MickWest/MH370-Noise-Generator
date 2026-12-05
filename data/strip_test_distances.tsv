@@ -1,0 +1,76 @@
+test	repeat_expected_at	frames_apart	pairs	pairs_with_a_value	mean_correlation	strip_order	arithmetic_of_the_residual	rule_mask_is_best_pct	note
+the stated form (frames 0-1488, Cb plane, strips 21.33 px, offset 36)	32	1	1472	1472	0.0864	the rule's mask for this distance		24.9	8 frames or less apart: each frame is one of the 16 neighbor frames of the other, and neighbor frames of a video are alike; a poor control, and the arithmetic does not apply
+the stated form (frames 0-1488, Cb plane, strips 21.33 px, offset 36)	32	2	1471	1471	0.0448	the rule's mask for this distance		22.2	8 frames or less apart: each frame is one of the 16 neighbor frames of the other, and neighbor frames of a video are alike; a poor control, and the arithmetic does not apply
+the stated form (frames 0-1488, Cb plane, strips 21.33 px, offset 36)	32	3	1470	1470	0.0051	the rule's mask for this distance		15.9	8 frames or less apart: each frame is one of the 16 neighbor frames of the other, and neighbor frames of a video are alike; a poor control, and the arithmetic does not apply
+the stated form (frames 0-1488, Cb plane, strips 21.33 px, offset 36)	32	4	1469	1469	-0.0080	the rule's mask for this distance		15.0	8 frames or less apart: each frame is one of the 16 neighbor frames of the other, and neighbor frames of a video are alike; a poor control, and the arithmetic does not apply
+the stated form (frames 0-1488, Cb plane, strips 21.33 px, offset 36)	32	5	1468	1468	-0.0346	the rule's mask for this distance		12.2	8 frames or less apart: each frame is one of the 16 neighbor frames of the other, and neighbor frames of a video are alike; a poor control, and the arithmetic does not apply
+the stated form (frames 0-1488, Cb plane, strips 21.33 px, offset 36)	32	6	1467	1467	-0.0382	the rule's mask for this distance		11.9	8 frames or less apart: each frame is one of the 16 neighbor frames of the other, and neighbor frames of a video are alike; a poor control, and the arithmetic does not apply
+the stated form (frames 0-1488, Cb plane, strips 21.33 px, offset 36)	32	8	1465	1465	-0.0337	the rule's mask for this distance		13.5	8 frames or less apart: each frame is one of the 16 neighbor frames of the other, and neighbor frames of a video are alike; a poor control, and the arithmetic does not apply
+the stated form (frames 0-1488, Cb plane, strips 21.33 px, offset 36)	32	12	1461	1461	-0.0005	the rule's mask for this distance	0.0000	12.7	control
+the stated form (frames 0-1488, Cb plane, strips 21.33 px, offset 36)	32	15	1458	1458	-0.0004	the rule's mask for this distance	0.0000	15.2	control
+the stated form (frames 0-1488, Cb plane, strips 21.33 px, offset 36)	32	16	1457	1457	0.0073	the rule's mask for this distance	0.0012	15.0	control
+the stated form (frames 0-1488, Cb plane, strips 21.33 px, offset 36)	32	17	1456	1456	0.0054	the rule's mask for this distance	0.0025	16.1	control
+the stated form (frames 0-1488, Cb plane, strips 21.33 px, offset 36)	32	22	1451	1451	0.0135	the rule's mask for this distance	0.0086	24.6	control
+the stated form (frames 0-1488, Cb plane, strips 21.33 px, offset 36)	32	23	1450	1450	0.0089	the rule's mask for this distance	0.0099	22.6	control
+the stated form (frames 0-1488, Cb plane, strips 21.33 px, offset 36)	32	24	1449	1449	-0.0234	the rule's mask for this distance	-0.0308	4.9	control
+the stated form (frames 0-1488, Cb plane, strips 21.33 px, offset 36)	32	25	1448	1448	-0.0296	the rule's mask for this distance	-0.0296	3.5	control
+the stated form (frames 0-1488, Cb plane, strips 21.33 px, offset 36)	32	26	1447	1447	-0.0243	the rule's mask for this distance	-0.0283	5.0	control
+the stated form (frames 0-1488, Cb plane, strips 21.33 px, offset 36)	32	27	1446	1446	-0.0287	the rule's mask for this distance	-0.0271	4.7	control
+the stated form (frames 0-1488, Cb plane, strips 21.33 px, offset 36)	32	28	1445	1445	-0.0285	the rule's mask for this distance	-0.0259	4.4	control
+the stated form (frames 0-1488, Cb plane, strips 21.33 px, offset 36)	32	29	1444	1444	-0.0278	the rule's mask for this distance	-0.0247	5.2	control
+the stated form (frames 0-1488, Cb plane, strips 21.33 px, offset 36)	32	30	1443	1443	-0.0221	the rule's mask for this distance	-0.0234	5.3	control
+the stated form (frames 0-1488, Cb plane, strips 21.33 px, offset 36)	32	31	1442	1442	-0.0064	the rule's mask for this distance	-0.0222	13.6	control
+the stated form (frames 0-1488, Cb plane, strips 21.33 px, offset 36)	32	32	1441	1441	0.3352	the rule's mask for this distance	0.3352	91.9	the repeat
+the stated form (frames 0-1488, Cb plane, strips 21.33 px, offset 36)	32	33	1440	1440	-0.0029	the rule's mask for this distance	-0.0222	14.8	control
+the stated form (frames 0-1488, Cb plane, strips 21.33 px, offset 36)	32	34	1439	1439	-0.0203	the rule's mask for this distance	-0.0234	4.0	control
+the stated form (frames 0-1488, Cb plane, strips 21.33 px, offset 36)	32	35	1438	1438	-0.0284	the rule's mask for this distance	-0.0247	3.4	control
+the stated form (frames 0-1488, Cb plane, strips 21.33 px, offset 36)	32	36	1437	1437	-0.0275	the rule's mask for this distance	-0.0259	3.5	control
+the stated form (frames 0-1488, Cb plane, strips 21.33 px, offset 36)	32	37	1436	1436	-0.0304	the rule's mask for this distance	-0.0271	3.6	control
+the stated form (frames 0-1488, Cb plane, strips 21.33 px, offset 36)	32	38	1435	1435	-0.0252	the rule's mask for this distance	-0.0283	4.5	control
+the stated form (frames 0-1488, Cb plane, strips 21.33 px, offset 36)	32	39	1434	1434	-0.0330	the rule's mask for this distance	-0.0296	3.6	control
+the stated form (frames 0-1488, Cb plane, strips 21.33 px, offset 36)	32	40	1433	1433	-0.0266	the rule's mask for this distance	-0.0308	4.0	control
+the stated form (frames 0-1488, Cb plane, strips 21.33 px, offset 36)	32	41	1432	1432	0.0050	the rule's mask for this distance	0.0099	21.1	control
+the stated form (frames 0-1488, Cb plane, strips 21.33 px, offset 36)	32	42	1431	1431	0.0130	the rule's mask for this distance	0.0086	22.8	control
+the stated form (frames 0-1488, Cb plane, strips 21.33 px, offset 36)	32	47	1426	1426	0.0015	the rule's mask for this distance	0.0025	16.2	control
+the stated form (frames 0-1488, Cb plane, strips 21.33 px, offset 36)	32	48	1425	1425	-0.0011	the rule's mask for this distance	0.0012	14.7	control
+the stated form (frames 0-1488, Cb plane, strips 21.33 px, offset 36)	32	49	1424	1424	-0.0033	the rule's mask for this distance	0.0000	13.0	control
+the stated form (frames 0-1488, Cb plane, strips 21.33 px, offset 36)	64	47	1426	1426	-0.0022	the rule's mask for this distance	0.0000	19.1	control
+the stated form (frames 0-1488, Cb plane, strips 21.33 px, offset 36)	64	48	1425	1425	-0.0010	the rule's mask for this distance	0.0014	17.9	control
+the stated form (frames 0-1488, Cb plane, strips 21.33 px, offset 36)	64	49	1424	1424	0.0016	the rule's mask for this distance	0.0028	19.9	control
+the stated form (frames 0-1488, Cb plane, strips 21.33 px, offset 36)	64	55	1418	1418	0.0118	the rule's mask for this distance	0.0111	25.7	control
+the stated form (frames 0-1488, Cb plane, strips 21.33 px, offset 36)	64	56	1417	1417	-0.0316	the rule's mask for this distance	-0.0348	5.3	control
+the stated form (frames 0-1488, Cb plane, strips 21.33 px, offset 36)	64	57	1416	1416	-0.0366	the rule's mask for this distance	-0.0334	3.7	control
+the stated form (frames 0-1488, Cb plane, strips 21.33 px, offset 36)	64	58	1415	1415	-0.0363	the rule's mask for this distance	-0.0320	4.9	control
+the stated form (frames 0-1488, Cb plane, strips 21.33 px, offset 36)	64	59	1414	1414	-0.0373	the rule's mask for this distance	-0.0306	5.2	control
+the stated form (frames 0-1488, Cb plane, strips 21.33 px, offset 36)	64	60	1413	1413	-0.0350	the rule's mask for this distance	-0.0292	5.5	control
+the stated form (frames 0-1488, Cb plane, strips 21.33 px, offset 36)	64	61	1412	1412	-0.0315	the rule's mask for this distance	-0.0278	4.5	control
+the stated form (frames 0-1488, Cb plane, strips 21.33 px, offset 36)	64	62	1411	1411	-0.0224	the rule's mask for this distance	-0.0264	7.4	control
+the stated form (frames 0-1488, Cb plane, strips 21.33 px, offset 36)	64	63	1410	1410	0.0011	the rule's mask for this distance	-0.0251	18.2	control
+the stated form (frames 0-1488, Cb plane, strips 21.33 px, offset 36)	64	64	1409	1409	0.3786	the rule's mask for this distance	0.3786	94.1	the repeat
+the stated form (frames 0-1488, Cb plane, strips 21.33 px, offset 36)	64	65	1408	1408	-0.0029	the rule's mask for this distance	-0.0251	18.0	control
+the stated form (frames 0-1488, Cb plane, strips 21.33 px, offset 36)	64	66	1407	1407	-0.0292	the rule's mask for this distance	-0.0264	6.0	control
+the stated form (frames 0-1488, Cb plane, strips 21.33 px, offset 36)	64	67	1406	1406	-0.0360	the rule's mask for this distance	-0.0278	4.5	control
+the stated form (frames 0-1488, Cb plane, strips 21.33 px, offset 36)	64	68	1405	1405	-0.0353	the rule's mask for this distance	-0.0292	4.3	control
+the stated form (frames 0-1488, Cb plane, strips 21.33 px, offset 36)	64	69	1404	1404	-0.0363	the rule's mask for this distance	-0.0306	4.5	control
+the stated form (frames 0-1488, Cb plane, strips 21.33 px, offset 36)	64	70	1403	1403	-0.0338	the rule's mask for this distance	-0.0320	4.8	control
+the stated form (frames 0-1488, Cb plane, strips 21.33 px, offset 36)	64	71	1402	1402	-0.0370	the rule's mask for this distance	-0.0334	4.1	control
+the stated form (frames 0-1488, Cb plane, strips 21.33 px, offset 36)	64	72	1401	1401	-0.0332	the rule's mask for this distance	-0.0348	4.6	control
+the stated form (frames 0-1488, Cb plane, strips 21.33 px, offset 36)	64	73	1400	1400	0.0053	the rule's mask for this distance	0.0111	26.0	control
+the stated form (frames 0-1488, Cb plane, strips 21.33 px, offset 36)	64	79	1394	1394	0.0119	the rule's mask for this distance	0.0028	24.5	control
+the stated form (frames 0-1488, Cb plane, strips 21.33 px, offset 36)	64	80	1393	1393	0.0085	the rule's mask for this distance	0.0014	20.5	control
+the stated form (frames 0-1488, Cb plane, strips 21.33 px, offset 36)	64	81	1392	1392	0.0037	the rule's mask for this distance	0.0000	18.2	control
+the stated form (frames 0-1488, Cb plane, strips 21.33 px, offset 36)	96	80	1393	1393	0.0069	the rule's mask for this distance	0.0012	13.0	control
+the stated form (frames 0-1488, Cb plane, strips 21.33 px, offset 36)	96	95	1378	1378	-0.0012	the rule's mask for this distance	-0.0207	10.7	control
+the stated form (frames 0-1488, Cb plane, strips 21.33 px, offset 36)	96	96	1377	1377	0.3128	the rule's mask for this distance	0.3128	94.1	the repeat
+the stated form (frames 0-1488, Cb plane, strips 21.33 px, offset 36)	96	97	1376	1376	0.0005	the rule's mask for this distance	-0.0207	12.1	control
+the stated form (frames 0-1488, Cb plane, strips 21.33 px, offset 36)	96	112	1361	1361	0.0025	the rule's mask for this distance	0.0012	10.9	control
+the stated form (frames 0-1488, Cb plane, strips 21.33 px, offset 36)	128	112	1361	1361	0.0022	the rule's mask for this distance	0.0013	26.1	control
+the stated form (frames 0-1488, Cb plane, strips 21.33 px, offset 36)	128	127	1346	1346	0.0003	the rule's mask for this distance	-0.0234	24.9	control
+the stated form (frames 0-1488, Cb plane, strips 21.33 px, offset 36)	128	128	1345	1345	0.3534	the rule's mask for this distance	0.3534	97.7	the repeat
+the stated form (frames 0-1488, Cb plane, strips 21.33 px, offset 36)	128	129	1344	1344	0.0005	the rule's mask for this distance	-0.0234	23.6	control
+the stated form (frames 0-1488, Cb plane, strips 21.33 px, offset 36)	128	144	1329	1329	-0.0002	the rule's mask for this distance	0.0013	25.7	control
+our copy of the audit's test (all frames, brightness, each frame minus its 3 x 3 blur, strips 32 px, XOR 1 for every frame pair)	32	16	3266	3039	0.0136	XOR 1			the residual is not taken in time, so no arithmetic applies
+our copy of the audit's test (all frames, brightness, each frame minus its 3 x 3 blur, strips 32 px, XOR 1 for every frame pair)	32	31	3251	3011	0.0126	XOR 1			the residual is not taken in time, so no arithmetic applies
+our copy of the audit's test (all frames, brightness, each frame minus its 3 x 3 blur, strips 32 px, XOR 1 for every frame pair)	32	32	3250	3010	0.0175	XOR 1			the residual is not taken in time, so no arithmetic applies
+our copy of the audit's test (all frames, brightness, each frame minus its 3 x 3 blur, strips 32 px, XOR 1 for every frame pair)	32	33	3249	3009	0.0127	XOR 1			the residual is not taken in time, so no arithmetic applies
+our copy of the audit's test (all frames, brightness, each frame minus its 3 x 3 blur, strips 32 px, XOR 1 for every frame pair)	32	48	3234	2994	0.0108	XOR 1			the residual is not taken in time, so no arithmetic applies

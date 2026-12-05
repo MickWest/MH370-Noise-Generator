@@ -108,3 +108,370 @@ implementation in C gives the same numbers. GitHub's machines repeat the steps f
 hallucinated a match would also find one in the Reaper video. It does not.
 
 The work: the tool and the table above.
+
+## 3. "No consistent strip-swap signal"
+
+> Not supported under this test. No consistent strip-swap signal appeared across the full video.
+
+The source is an audit of this repository by Arwen (@arwenevenstarr_ on X), of 4 December 2026:
+https://github.com/arwenevenstarmh370x/MW-Repo-Audit-Noise-Grain. It is a PDF of 40 pages, `MW GitHub Audit - Noise
+Grain.pdf`. We read it at commit `70fc4ea` (a commit is one saved state of a repository). The SHA-256 of the PDF, a
+fingerprint that changes if one byte of the file changes, is
+`ac648ba45bdbc77bcad9610c57850ccdfbd017081bb598ddcd754103e411badf`. The two sentences above are the whole verdict
+cell of the table on page 23: the audit itself limits its verdict to its own test. The rest of the audit is given
+here in our own words, with its page numbers and its numbers.
+
+This entry answers the audit's test and its two control videos (pages 13 to 37). Pages 2 to 12 are about how the
+README and the other pages of this repository word and order their claims. A reader can judge that from those pages,
+and this entry does not answer it. Three points of those pages are taken up at the end. The details, with every run,
+are on a page of their own: [`STRIP_TEST.md`](STRIP_TEST.md).
+
+### In short
+
+This repository claims that the grain (the fine noise) of a video that was put on YouTube in 2014, here called the
+drone video, was made by Add Grain, an effect of the program Adobe After Effects. Add Grain does not make new noise
+for each frame. It has 32 noise pictures and shows them in turn. Each picture is built from vertical strips. When a
+picture comes back 32 frames later, its strips are in another order, and a rule gives that order for each pair of
+frames ([`ALGORITHM.md`](ALGORITHM.md)). The claim is for frames 0-1488 of the drone video, in one of its two color
+planes (called Cb), with strips 21.33 pixels wide, and with the frames counted as frame index = video frame + 36 (the
+frame index is the grain's own count of frames). Below, that is **the stated form**.
+
+The audit looked for the repeat in the drone video and did not find it. It also reports high strip correlations for
+two iPhone videos, which have no added grain, and it concludes that such a check gives false alarms on ordinary
+video. (A correlation says how alike two patterns are; the words are explained below.)
+
+- **The audit tested what a caption of ours said, not the exact rule.** Its test differs from the stated form in five
+  ways: the strip width, the color plane, the way the picture is taken out of the frames, the strip order, and the
+  frames. The audit says itself that it did not test the width of 21.33 pixels on the drone video, or the color
+  planes. In our copy of its test, each of the five weakens the repeat, and together they nearly hide it.
+- **In the stated form the repeat is there.** A new tool, [`tools/strip_swap.py`](../tools/strip_swap.py), uses no
+  copy of Add Grain's random numbers: it compares the frames of the video with each other. For frames 32 apart, the
+  strips match in the rule's order with a correlation of **+0.335**. For frames 16 and 48 apart, where no noise
+  picture comes back, it gives +0.007 and -0.001.
+- **The audit's two iPhone videos give nothing in the same test** (-0.009 to +0.005). Their high values in the
+  audit's test are not a repeat, and the audit does not say that they are: it puts them down to the scene (pages 25
+  and 34). A control at another distance shows that directly. In every way that we read the two files, the value at
+  32 frames is nearly the value at 31 and at 33 frames (within 0.013). The audit reports no value for another
+  distance than 32 frames.
+- **How the audit got values as high as it reports is not known.** Its code is not public. Of the ways of reading the
+  two files that we tried, one comes near its numbers: the frames read in the wrong shape, which scrambles the
+  picture. This is an inference and not a fact.
+- **What the audit has right.** Its sentence holds for the second part of the video, frames 1489-3281, where our test
+  finds no repeat either. Our copy of its test repeats its numbers for the drone video closely. A strip correlation
+  with no control proves little. And for the strip order alone, we had published no control on ordinary video before
+  this entry.
+- **How sure this is.** The strip test is a second method on the same video, not new data. Its settings were found on
+  this video before, and one of them, the number of the first strip, stood in two forms in our pages until this
+  answer, and the page that gives the rule had the one that is not exact. It does not name the generator. Nobody
+  outside this project has run it yet, and the reviewers of this entry were AI agents of this project.
+
+**The words used here.** A *correlation* is a number from -1 to +1 that says how alike two patterns are: +1 for the
+same pattern, and about 0 for noise that is new in each frame. A *control* is the same measurement in a place where
+the effect cannot be: here at another distance than 32 frames, or on another video. What counts is how far a result
+stands from its controls. The *residual* of a frame is what is left when the picture is taken out of it, so that
+mostly noise remains. A *filter* is one way to do that: a frame minus a *blur* (a smoothed copy) of itself keeps only
+the fine detail. A *mask* is a number that names a strip order. XOR 1 trades each strip with its neighbor, in the
+pairs 0-1, 2-3, 4-5. XOR 3 turns each group of four strips around (0 1 2 3 becomes 3 2 1 0), XOR 7 each group of
+eight, and so on up to XOR 63 ([`ALGORITHM.md`](ALGORITHM.md) explains XOR). A *block* is 32 frames in a row that
+have the same strip order. The *offset* (here 36) says where the video starts in the grain's count of frames. A
+*noise generator* is the program that makes the random numbers of the grain. A correlation "in size" is taken without
+its sign.
+
+### What the audit tested
+
+The audit read the files of this repository, and it ran a test of its own on the drone video and on two iPhone
+videos. The test, as the audit describes it (pages 21 to 23, 33 and 36): take the decoded brightness of each frame,
+cut it into vertical strips 32 pixels wide, and correlate each strip with a strip of the frame 32 later. That strip
+is the same strip, or its neighbor in the pairs 0-1, 2-3, 4-5 (XOR 1). It uses no generator.
+
+One step is our reading, not the audit's words. The audit's text says that the test ran on the decoded brightness as
+it is. A title inside a chart on page 31 says high-pass brightness, which is a frame with the picture filtered out.
+Our copy of the test gives the audit's numbers only with such a filter. With each frame minus its 3 x 3 blur (a blur
+over the nearest pixels), it gives 0.178 for the same strip and 0.018 for XOR 1, where the audit has 0.180 and 0.015.
+With no filter it gives 0.39 and 0.30. So we read the audit's test as filtered, and the 3 x 3 blur is our guess at
+its filter. (The audit does compute a high-pass residual, but it reports it as a measure of fine detail of its own,
+on pages 14 and 21, and not as a step of the strip test.)
+
+The audit reports:
+
+1. **No swap in the drone video.** Over all 3,250 frame pairs, the mean correlation with the XOR 1 neighbor is 0.015.
+   With the same strip it is 0.180 (pages 21 and 23).
+2. **Ordinary video gives high values.** Two iPhone videos with no added grain give 0.043 and 0.479 for the same
+   strip, and 0.028 and 0.437 for XOR 1 (page 25). The audit puts these values down to the scene: strips that lie
+   side by side share content, motion and compression (pages 25 and 34). It also counts the single strips with a
+   correlation of 0.30 or more in size, and calls their share a false-positive rate (13 % and 53 % with strips 21.33
+   pixels wide, page 27). It concludes that a check of this kind gives false alarms on ordinary video (page 18).
+3. **Faults in this repository** (pages 33 and 34): no proper negative controls; a scene that stays may be taken for
+   a strip swap; the self-test of the generator shows only that the code agrees with itself; and the later stages of
+   the plug-in were not read.
+4. **The dates.** The archived drone file has a tag of 2016, and the capture of the page is of 2014 (pages 15 and
+   37).
+
+The audit also says what it did not test: strips of a scaled width such as 21.33 pixels on the drone video, the color
+planes, and fitted filters (pages 15, 21, 24, 29 and 36). (Its charts on pages 17 and 19 show a run at 21.33 pixels
+on the drone video all the same.)
+
+On page 30 the audit sets out rules for a test at 21.33 pixels: fix the settings first, run the same test on the
+control videos, and count a result only if it stands above the same strip and above the controls. The strip test
+below was built with those rules in view. Four of its settings were stated before the audit, in the first public
+version of this repository (commit `8e6ff83` of 28 November 2026): the 21.33 pixels in `docs/ALGORITHM.md`, the Cb
+plane in `docs/METHOD.md`, and frames 0-1488 and "video frame + 36" in the README.
+
+**One setting stood in two forms in our pages before the audit: the number of the first strip.** Add Grain numbers
+the strip at the left edge 8, not 0. That follows from the seed formula, which has x + 256, and 256 / 32 = 8. The
+formula was in the first public version, in [`ALGORITHM.md`](ALGORITHM.md) and in the generator's code, and the
+code's `column()` routine has the 8 too. [`SHARED.md`](SHARED.md), added six hours after the first version (commit
+`eb5b81b`), gives the 60 strips of a drone frame the keys "(8 to 67) XOR (index / 32, rounded down)": that is the
+exact form. [`CLEAN.md`](CLEAN.md) has given the key as a formula, (8 + c) XOR (F >> 5), since 30 November (commit
+`78d94c6`), and the cleaning tool of that commit builds the grain of each drone frame with it. Since 1 December
+(commit `fea95ac`) that page also works one pair out: column 0 of drone frame 32 is column 3 of frame 0. But the
+sentence on the strip order in `ALGORITHM.md`, the page that gives the rule, was shorter: strip c shows the tiles of
+strip c XOR d. It does not say that c counts from 8, and the page's examples (since 1 December) count the strips from
+0; read that way (the short form), it is not exact from d = 15 on. These pages did not agree with that sentence until
+4 December, the day of this answer ("Counted exactly"), and a reader who followed it would most likely have built the
+short form. With the short form the repeat is still there (+0.299 at 32 frames, against -0.006 and -0.002 at 31 and
+33), but the search over all offsets (below) returns 1828 and not 36. At the offset 36, in the 160 frame pairs where
+the two forms give different orders, the exact form gives +0.331 and the short form +0.006. With its own best offset,
+1828, the short form does much better: +0.326 over the 1,409 frame pairs where it has a value, where the exact form
+at the offset 36 gives +0.339. So the video fits the exact form better, but by a margin that is small when the short
+form may choose its offset ([`STRIP_TEST.md`](STRIP_TEST.md) has the pairs where they differ). The order for any pair
+of frames follows from those keys (strip c shows the tiles of strip ((c + 8) XOR d) - 8). That formula, and the list
+of the masks for frames 32 apart, we first wrote on 4 December.
+
+### What is right in it
+
+- **No hidden text.** The audit searched every Markdown file for text that a reader does not see, such as
+  instructions to an AI, and found none (pages 13 and 36). There is none.
+- **Its numbers for the drone video can be repeated closely.** Our copy of its test gives its two means for the drone
+  video to within 0.003 ([`STRIP_TEST.md`](STRIP_TEST.md) has the digits, and what does not fit). Its result is right
+  for the test that it ran, and the audit itself limits the result to that test. We do not dispute it.
+- **Its sentence holds for the second part of the video.** Frames 1489-3281 are zoomed replays, 55 % of all frames.
+  The strip test finds no repeat there (+0.004, +0.006, +0.002 at 32, 31 and 33 frames). The claim of this repository
+  is for frames 0-1488.
+- **A strip correlation with no control proves little, because a scene gives one too.** The audit says that the
+  strips of ordinary video correlate over 32 frames because they share the scene (pages 25 and 34), and that the high
+  value for the same strip in the drone video comes from stretches where the picture stands still (pages 21 and 22).
+  Both are right. A picture that stays comes back 32 frames later too. That is why the strip test prints the same
+  numbers for other distances than 32 frames.
+- **For the strip order alone, we had published no control on ordinary video.** The controls that this repository had
+  before the audit are controls of the tests with the generator (entry 1). For the claim that a noise picture comes
+  back with its strips in another order, no page gave a number for an ordinary camera video. On that point the audit
+  was right (its page 33). The first such controls are in this entry.
+- **The self-test and the 2016 tag.** `addgrain_noise.py --selftest` shows that the code does what it says, and no
+  more. The evidence about the videos is in the other tests, and [`ALGORITHM.md`](ALGORITHM.md) lists what was not
+  read in the plug-in. The archived drone file is YouTube's own re-encode (a second compression) of August 2016 of
+  the 2014 upload, as [`PROVENANCE.md`](PROVENANCE.md) says.
+- **A caption of ours said what the audit tested.** The figure "How the grain repeats" says in its own labels that 32
+  frames later strip c holds strip c XOR 1. Since 1 December its caption in [`ALGORITHM.md`](ALGORITHM.md) also said
+  "neighbor strips swapped (XOR 1)". That is right for the first block of 32 frames, from which the figure counts,
+  and not for every pair of frames 32 apart. The audit gives 30 November as the date of its copy (pages 1 and 5), but
+  the copy very probably held that caption: page 5 cites our change notes of 1 December, and page 20 cites the
+  caption's last sentence, "Camera noise never does this", as a sentence of `docs/ALGORITHM.md`. The rule for the
+  mask, d = (F1 >> 5) XOR (F2 >> 5), was in that page from the first version, and two pages have shown one pair of
+  frames 32 apart that is not XOR 1: [`SITREC.md`](SITREC.md) since the first version (frames 658 and 690, XOR 3),
+  and [`CLEAN.md`](CLEAN.md) since 1 December (frames 0 and 32, where column 0 shows column 3). But no page spelled
+  out what the rule gives for all frames 32 apart, and the figure and its caption said XOR 1. So the audit tested
+  what our figure said. Both pages now have a note under the figure. And the README gave the strip width only as
+  "about 21 pixels".
+
+### The drone video
+
+**The audit's test differs from the stated form in five ways.**
+
+1. **The strip width.** The grain layer is shown at 2/3 size, so its 32-pixel strips are 21.33 pixels wide in the
+   video ([`ALGORITHM.md`](ALGORITHM.md); claim G4 of [`VERIFY.md`](VERIFY.md)). The audit used 32 pixels, and says
+   so (pages 21, 23 and 36). A strip of the wrong width holds parts of two or more strips of the grain.
+2. **The plane.** The drone video is in false color (a thermal picture shown in a color palette), and its grain is
+   clearest in the Cb plane ([`METHOD.md`](METHOD.md)). The audit used the brightness, and says so.
+3. **The way the picture is taken out.** The strip test takes the picture out in time: each frame minus the mean of
+   the 8 frames before it and the 8 after it. Our reading of the audit's filter is each frame minus its own 3 x 3
+   blur. Why that filter costs so much of the repeat was not tested. The cause is not the picture that it leaves in
+   the frame: a wider blur leaves more of the picture in, and it gives more of the repeat (below).
+4. **One strip order of six.** For two frames 32 apart the rule gives XOR 1 only in every second block of 32 frames.
+   In the other blocks of frames 0-1488 it gives XOR 3, 7, 15, 31 or 63. A test of XOR 1 alone looks at half of the
+   frames.
+5. **The frames.** The audit took the mean over all 3,282 frames. The claim is for frames 0-1488.
+
+And the audit reports no value for another distance than 32 frames. Without one, a repeat cannot be told from a
+picture that stays.
+
+From the stated form to the audit's test, one change at a time. Each number is the mean correlation over the strips
+of a frame pair, and then over the frame pairs.
+
+| The stated form with one thing changed | Frames 32 apart | 31 apart (control) | 33 apart (control) |
+|---|---:|---:|---:|
+| Nothing changed | +0.335 | -0.006 | -0.003 |
+| Strips of 32 pixels | +0.074 | -0.005 | -0.001 |
+| The brightness (FFmpeg's gray picture) in place of the Cb plane | +0.171 | +0.002 | +0.009 |
+| Each frame minus its own 3 x 3 blur, in place of the mean of its neighbor frames | +0.085 | +0.033 | +0.033 |
+| XOR 1 for every frame pair | +0.183 | -0.006 | -0.002 |
+| All 3,282 frames | +0.161 | 0.000 | 0.000 |
+| Only the frames after 1488 (the zoomed replays) | +0.004 | +0.006 | +0.002 |
+| All five changes together: our copy of the audit's test | +0.017 | +0.013 | +0.013 |
+| The audit's own number (page 23; a mean over all single strips) | 0.015 | not reported | not reported |
+
+Each of the five changes alone leaves a value above its controls. (The row for the frames after 1488 is not one of
+the five: those frames have no repeat to find.) All five together leave +0.017 against +0.013 and +0.013. A small
+trace of the repeat is left even so: in our copy of the audit's test, XOR 1 at 32 frames stands above the mean of 31
+and 33 frames in 42 of 46 blocks of frames 0-1488, and in 23 of 50 blocks after them. So, as far as our copy shows,
+the five changes nearly hide the repeat, and they do not remove it.
+
+**What the stated form finds.** The tool uses no generator and no fitted filter; the rule and the settings above are
+put in. The runs behind each point are in [`STRIP_TEST.md`](STRIP_TEST.md).
+
+- **The repeat is there.** In frames 0-1488 the mean at the rule's mask is **+0.335** over 1,441 frame pairs. For
+  frames 16 and 48 apart it is +0.007 and -0.001; for frames 31 and 33 apart, -0.006 and -0.003. The same strip, with
+  no change of order, gives +0.050 at 32 frames. (The audit's page 30 asks for the same strip beside each result.)
+- **The order is the rule's order.** In 91.9 % of the frame pairs, the rule's mask gives the highest value of the six
+  masks. At 31, 33, 16 and 48 frames the same count is 13.6 %, 14.8 %, 15.0 % and 14.7 %.
+- **The repeat does not need the frames around a pair.** With each frame minus its own blur (sigma 4 pixels of the
+  color plane) in place of the mean of its neighbor frames, the test reads only the two frames of a pair. It gives
+  +0.302 at 32 frames, against +0.066, +0.066, +0.049 and +0.042 at 31, 33, 16 and 48. The controls are higher there.
+  Our reading: such a filter leaves a part of the picture in, and a picture gives about the same at every distance.
+  (With this filter 31 and 33 frames stand 0.017 to 0.025 above 16 and 48. We did not test why.)
+- **A search over all 2,048 offsets returns 36**, the offset that the generator search found on frame 994 by another
+  method. This holds with the strips numbered from 8. On the 23 other videos of this entry the same search finds
+  +0.019 at most. The search does not fix the offset alone: many offsets share strip orders with 36.
+- **The controls at 31 and 33 frames are poor controls alone.** Taking the picture out in time puts a small part of
+  the repeat, with a minus sign, into every distance from 24 to 40 frames. At 31 and 33 frames something that we did
+  not identify adds about 0.02, so those two read near zero because two small effects nearly cancel. The controls at
+  16 and 48 frames are outside that range. An AI reviewer of this entry (a Claude agent) found this. The value at 32
+  frames stands more than 0.24 above every other distance from 1 to 49 frames that we ran.
+- **More checks.** The repeat is there again at 64, 96 and 128 frames (+0.379, +0.313 and +0.353), in the orders that
+  the rule gives for those distances. These orders follow from the orders at 32 frames, so this is a check and not a
+  second result. The other color plane, Cr, shows the repeat too (+0.237). A known Add Grain render, which has no
+  picture and was never compressed, gives +0.974 at 32 frames, and -0.003, -0.002 and -0.004 at 31, 33 and 16. The
+  drone video gives less. Our reading, which we did not test with this tool: the video compression removed a part of
+  its grain.
+
+### The two control videos
+
+The audit's README links a Google Drive folder with its two iPhone videos, and says that the location data was
+removed from them. We downloaded the copies there (`iphone_control_720p30_nometadata.mov` and
+`iphone_control_4k24_nometadata.mov`; their SHA-256 are in [`../data/strip_test.tsv`](../data/strip_test.tsv)). Both
+are hand-held pans across a blue sky, with trees at the edge of the picture; the second also passes the sun.
+
+Both are upright (portrait) videos that are stored on their side. The file holds frames of 1280 x 720 and 3840 x 2160
+pixels and a flag that tells a player to turn them by 90 degrees. A player then shows 720 x 1280 and 2160 x 3840. So
+a program can read these files in three ways. "Upright" means the frames as a player shows them. "As stored" means
+the frames as the file holds them; vertical strips of the stored frame are horizontal bands of the upright one. The
+"wrong shape" is an error: the pixels of the upright frame, which is 720 pixels wide, are put into rows of the stored
+width, 1280 pixels. The picture is then scrambled (more on this below).
+
+**What does not depend on how the audit read them.** The table gives the audit's kind of test on both videos:
+brightness, strips of 32 pixels, means over single strips. Each cell holds three numbers: for frames 32, 31 and 33
+apart.
+
+| How the frames are read, and the filter | Video 1: the same strip | Video 1: XOR 1 | Video 2: the same strip | Video 2: XOR 1 |
+|---|---:|---:|---:|---:|
+| Upright, no filter | 0.613 / 0.618 / 0.607 | 0.612 / 0.618 / 0.607 | 0.686 / 0.689 / 0.684 | 0.686 / 0.689 / 0.684 |
+| Upright, each frame minus its 3 x 3 blur | 0.001 / 0.001 / 0.001 | 0.001 / 0.001 / 0.001 | 0.010 / 0.010 / 0.009 | 0.009 / 0.009 / 0.009 |
+| Wrong shape, 3 x 3 blur | 0.042 / 0.049 / 0.033 | 0.022 / 0.029 / 0.017 | 0.488 / 0.490 / 0.486 | 0.449 / 0.451 / 0.447 |
+
+In every cell the three numbers are nearly the same. So whatever a row measures, it is not something that comes back
+after 32 frames. It is the picture: a strip of sky looks like the same strip a second later, and like the strip
+beside it. That is the audit's own account of such values (pages 25 and 34), and it is right. We made 60 runs on the
+two videos in all, 30 forms of the test on each ([`STRIP_TEST.md`](STRIP_TEST.md), part 2). In every one, the value
+at 32 frames is within 0.013 of the values at 31 and 33 frames, and it is never above both by more than 0.002.
+
+**The stated form on the two videos.** The mean at the rule's mask in the Cb plane, for frames 32, 31 and 33 apart:
+
+| The strip test in the stated form | Video 1 (720p30): 32 / 31 / 33 | Video 2 (4K24): 32 / 31 / 33 |
+|---|---:|---:|
+| Upright | -0.005 / -0.003 / -0.003 | -0.004 / -0.005 / -0.003 |
+| As stored (on its side) | +0.005 / +0.005 / +0.005 | +0.002 / +0.001 / +0.004 |
+| Scaled to the drone video's frame size, 1280 x 720 (this squeezes an upright frame) | -0.008 / -0.006 / -0.008 | -0.006 / -0.008 / -0.003 |
+| Scaled and encoded again, aimed at the drone file's bit rate | -0.009 / -0.008 / -0.008 | -0.008 / -0.009 / -0.007 |
+
+In every cell 32 frames gives what the controls give. The drone video gives +0.335 against -0.006 and -0.003. In the
+brightness plane the last two rows give -0.029 to +0.002. The last row follows a rule of the audit's page 30: a
+control that was encoded again like the video under test ([`STRIP_TEST.md`](STRIP_TEST.md), part 2, says how we made
+it). The test with the generator (`tools/test_other_video.py`) finds nothing in the two videos either: its best of
+2,048 offsets scores 0.035 and 0.038, inside the range of the 21 other videos of entry 1 (0.022 to 0.040), where the
+drone video gives 0.123. And on those 21 videos the strip test gives -0.003 to +0.007 at 32 frames, -0.010 to +0.007
+at 31 and -0.004 to +0.004 at 33 in the Cb plane.
+
+**How the audit got values as high as it reports is not known. What follows is an inference.** The audit does not
+publish its code, and it does not say what program decoded the frames. Nobody but its author can confirm what
+follows. A correct read of the two files, upright or as stored, with the filter that fits the audit's drone numbers,
+gives no mean above 0.013, where the audit has 0.027 to 0.484. Of 8 combinations of a way of reading and a filter
+that we tried, one comes near the audit's numbers for both videos: the wrong shape. With FFmpeg's frames it gives the
+audit's 12 means, medians and largest values of page 25 to within 0.017. The audit's own strip counts fit frames of
+the stored width, and not vertical strips cut from upright frames. The fit is near and not exact, and some things do
+not fit. Our numbers are above the audit's in 30 of 36. And OpenCV's frames, which fit the audit's frame-change
+numbers better than FFmpeg's, fit its strip numbers worse in the wrong shape. Part 2 of
+[`STRIP_TEST.md`](STRIP_TEST.md) has the tables, what does not fit, and two FFmpeg commands that show the scrambled
+picture.
+
+We know this error because our own first run made it. That run read FFmpeg's frames, which are upright (720 x 1280),
+in the size that the file reports (1280 x 720). It gave numbers close to the audit's, and we took them for a repeat
+of the audit's result. The finished tool takes the size from a decoded frame. Its values were many times smaller, and
+that is how the error was found. The tool can repeat the error on purpose (`--read-as`).
+
+If the inference is right, the audit's numbers for the iPhone videos measure a scrambled picture and not ordinary
+video. If it is wrong, the first part of this section still stands. The drone video has no rotation flag, so none of
+this touches the audit's numbers for the drone video. We ask the author to publish the code. Short of that, three
+things would settle it: which program and version read the frames, which filter was used, and one decoded frame of
+each control video as that program delivers it. If the frames were read correctly, we will correct this entry.
+
+### The audit's other points
+
+- **Negative controls** (page 33). For the strip order alone the audit was right, as said above. The tests with the
+  generator had controls of two kinds before the audit: wrong settings on the same pixels (the 2,047 other offsets of
+  the search, and 200 random settings of the generator in each of 24 satellite tests), and the 21 other videos of
+  entry 1, 13 of them real camera and sensor videos.
+- **Shares above a threshold** (pages 27 and 33). The audit gives the share of single strips whose correlation is
+  above a threshold in size, and calls it a false-positive rate. No test of this repository uses a threshold on a
+  single strip. Each test asks whether the predicted setting scores above wrong settings on the same pixels.
+- **"Camera noise never does this"** (the caption of the figure "How the grain repeats"; the audit, pages 20 and 29).
+  "This" is a noise picture that comes back 32 frames later with its strips in another order. When the audit read
+  that sentence, no measurement on a camera video stood beside it. One does now: in the stated form, the audit's two
+  iPhone videos and the 21 other videos of entry 1 give -0.009 to +0.007 at 32 frames, and -0.010 to +0.007 at 31 and
+  33 frames. That is 23 videos, not every camera. The audit's counter-example is its 4K24 control (0.479 and 0.437).
+  The audit itself puts those values down to the scene (page 25), and they are nearly the same at 31 and 33 frames in
+  every reading. So they are not a noise picture that comes back after 32 frames.
+
+### The limits
+
+The main ones, in short. The full list, with the numbers, is in [`STRIP_TEST.md`](STRIP_TEST.md).
+
+- **A second method on the same video, not new data.** The repeat, its strip width and its strip order were first
+  found on this video by a pattern search of the same kind (Sitrec's Noise Pattern Detection; see the README). The
+  tool adds fixed settings, a command line and controls.
+- **Not everything was fixed in advance:** the number of the first strip stood in two forms in our pages, and the
+  page that gives the rule had the one that is not exact (above); and the way the picture is taken out was chosen for
+  the tool with the video in view. The runs that change one setting at a time were made after the result was known.
+- **No error bar.** The frame pairs are not independent, and the blocks of 32 frames are not equal measurements:
+  their means run from -0.037 to +0.646, and they are lower where the residual is larger (a correlation of -0.73).
+- **The test does not name the generator.** Any generator that put its strips in this order would pass. That the
+  random numbers are Add Grain's is the result of the tests with the generator (README, steps 3 and 4).
+- **One file.** The only drone file here is YouTube's re-encode of 2016 of the 2014 upload.
+- **What we say about the audit's own runs is a reading.** Its code is not public. That its test used a filter, and
+  that its control videos were read in the wrong shape, are inferences from its numbers. Our copy of its test is
+  close to its numbers, not equal.
+- **Nobody outside this project has run the test.**
+
+### What this shows and does not show
+
+Our copy of the audit's test gives the audit's negative result for the drone video. The stated form, on the same
+file, finds the repeat at 32 frames and not at 16, 31, 33 or 48. So, as far as our copy shows, the audit's negative
+result comes from the form of its test, and the audit itself limits its verdict to that form. The audit's two control
+videos give no repeat at 32 frames, in the audit's kind of test or in ours. This entry does not show how the audit
+got its numbers for those videos: the wrong shape is an inference. It does not show who made the videos or when; the
+README says what the grain result shows and what it does not.
+
+Three points of the audit's first pages hold for this entry too. The audit says that this repository checks itself
+with its own files, tools and expected numbers (page 3). It says that the reviewers of this repository are AI agents
+in roles, which cannot stand in for an independent person (pages 3 and 9). And it says that a repository's own
+framing can make an outside result look like a departure from a standard (page 3; page 12 makes a kindred point,
+about who decides and records the answers, and page 40 puts it to readers as a question). This entry is a case of all
+three. The strip test is ours. "The stated form" is our standard, and the entry measures the audit's test against it.
+The answer is written, decided and recorded by us, in our own file. The reviewers of this entry were AI agents of
+this project (Claude agents; [`../CHANGES.md`](../CHANGES.md) says what each round found). Nobody outside the project
+has checked the work yet. A check with other code is welcome ([`VERIFY.md`](VERIFY.md),
+[`../CONTRIBUTING.md`](../CONTRIBUTING.md)).
+
+The work: [`../tools/strip_swap.py`](../tools/strip_swap.py), [`STRIP_TEST.md`](STRIP_TEST.md),
+[`../data/strip_test.tsv`](../data/strip_test.tsv),
+[`../data/strip_test_distances.tsv`](../data/strip_test_distances.tsv), the exact strip order in
+[`ALGORITHM.md`](ALGORITHM.md), and the entry of 4 December 2026 in [`../CHANGES.md`](../CHANGES.md).

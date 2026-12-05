@@ -66,6 +66,9 @@ Task 6 needs no code: it is a careful search. Parts of task 5 need only a carefu
 3. **The drone video** (G4). Search the frame offset (the generator's frame number minus the video's; at least
    0-2047) on one frame, with the Random Seed, the layer position and the scale free. Then score many frames, in all 32
    noise phases (the 32 noise pictures), with a filter that you fix first. Look at frames 1195 and 1196.
+   The strip order can also be tested with no generator: for two frames 32 apart (or 64 or 96), correlate each strip
+   with the strip that the rule's mask gives, and compare with other distances (one frame less and more, and 16
+   frames less and more). Ours is [`tools/strip_swap.py`](../tools/strip_swap.py); a blind checker writes their own.
 4. **The satellite video** (G5). Make your own scene removal and band-pass (the steps that take away the picture and
    keep the fine grain), and your own key search (a search over the strip keys). The inputs from
    the earlier pattern analysis ([`docs/METHOD.md`](METHOD.md)) may be tested, not accepted. Then predict blocks that you did not

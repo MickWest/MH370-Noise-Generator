@@ -2,7 +2,8 @@
 # Run the steps of README.md and save their output in out/, under the names that tools/compare_expected.py reads.
 #   bash tools/run.sh quick | drone-search | drone-scan | satellite-search | satellite-holdout | satellite-holdout-eye
 #   bash tools/run.sh shared | long | all | compare
-# quick: steps 1 and 2 and the paste check of step 3 (a few minutes; step 2 needs network access to web.archive.org).
+# quick: steps 1 and 2, and the paste check and the strip test of step 3 (a few minutes; step 2 needs network access
+#        to web.archive.org).
 # shared: the two videos against each other, docs/SHARED.md (about 35 minutes with 6 worker processes).
 # long: the searches and scans of steps 3 and 4 and shared, one after the other (about 2 hours on one laptop).
 # all: quick, long, then compare. The GitHub workflow runs the same steps.
@@ -28,6 +29,9 @@ case "${1:-}" in
         step step2_provenance "$PY" tools/check_provenance.py --out out/provenance.json
         step step2_stereo "$PY" tools/stereo_check.py --out out/stereo.csv
         step step3_paste "$PY" tools/paste_check.py --out out/paste_check.csv --png out/paste_check.png
+        step step3_strips_render "$PY" tools/strip_swap.py --render --out out/strip_swap_render.json
+        step step3_strips "$PY" tools/strip_swap.py --out out/strip_swap.json
+        step step3_strips_64 "$PY" tools/strip_swap.py --lag 64 --out out/strip_swap_64.json
         ;;
     drone-search)
         step drone-search "$PY" tools/drone_test.py --out out/drone_search.csv search --frame 994 --offsets 0:2048 ;;
@@ -51,7 +55,7 @@ case "${1:-}" in
     compare)
         "$PY" tools/compare_expected.py out ;;
     *)
-        sed -n '2,6p' "$SELF"
+        sed -n '2,7p' "$SELF"
         exit 2
         ;;
 esac

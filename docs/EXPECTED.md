@@ -56,6 +56,39 @@ in **206 of 206** frames; median NCC 0.167 (0.027-0.394).
 | 150-250 | 0.321 | 0.035 | -0.011 to 0.000 | 0.368 | 0.366 |
 | beyond 250 | 0.322 | -0.023 | -0.028 to -0.005 | 0.245 | 0.319 |
 
+**The strip test, with no generator** ([`strip_swap.py`](../tools/strip_swap.py); [`RESPONSES.md`](RESPONSES.md),
+entry 3, and [`STRIP_TEST.md`](STRIP_TEST.md); added on 4 December 2026, from runs of that day with FFmpeg 7.1,
+NumPy 2 and OpenCV 5.1):
+
+- The known Add Grain render (`--render`; 16 frame pairs 32 apart, six strips, three channels): XOR 1 gives **+0.974**
+  (+0.962 to +0.983), the same strip +0.002. XOR 1 at 31, 33 and 16 frames apart: -0.003, -0.002 and -0.004.
+  With the picture taken out in time as for a video (4 frames on each side, which leaves 8 frame pairs): +0.974 at 32
+  frames; -0.139 and -0.140 at 31 and 33 frames, where the arithmetic of the residual gives -0.135; -0.145 and -0.146
+  at 30 and 34 (-0.149); -0.174 and -0.176 at 28 and 36 (-0.176); -0.003 at 16 (0.000).
+- The drone video (no argument; frames 0-1488, the Cb plane, strips of 21.33 video pixels; 1,441 frame pairs 32
+  apart). The mean correlation over the strips, then over the frame pairs:
+
+  | Strip of the later frame | 32 frames apart | 31 apart | 33 apart | 16 apart | 48 apart |
+  |---|---:|---:|---:|---:|---:|
+  | The same strip | +0.050 | -0.009 | -0.006 | +0.016 | -0.001 |
+  | XOR 1 | +0.183 | -0.006 | -0.002 | +0.012 | -0.002 |
+  | The mask of the rule (frame index = frame + 36) | **+0.335** | -0.006 | -0.003 | +0.007 | -0.001 |
+
+  The rule's mask is the best of the six masks 1 to 63 in 91.9 % of the frame pairs (13.6 % and 14.8 % at 31 and
+  33 frames, 15.0 % and 14.7 % at 16 and 48). In 43 of 46 blocks of 32 frames, the mask that is most often the best is the rule's. Of all 2,048
+  offsets the best is **36** (+0.335); then 1060 (+0.328), 37 (+0.327) and 35 (+0.326); the median is +0.122.
+  Offset 1060 gives another mask than 36 in one block only (frames 956-987). There it has no value, and the mask
+  of 36 gives +0.646. Offsets 37 and 35 give another mask than 36 in 45 frame pairs each; in those pairs the mask
+  of 36 is the higher one in 41 and 43.
+- The drone video, frames 64 apart (`--lag 64`; 1,409 frame pairs). The rule's masks are then 2, 6, 14, 30 and 62.
+  The mean at the rule's mask is **+0.379**; at 63 and 65 frames it is +0.001 and -0.003, and at 48 and 80 frames
+  -0.001 and +0.009. The rule's mask is the
+  best of the five in 94.1 % of the frame pairs (18.2 % and 18.0 % at 63 and 65 frames), and in 44 of 45 blocks. Of
+  all 2,048 offsets the best is 36 (+0.379); then 37 (+0.374) and 35 (+0.373).
+- Other forms of the test on the drone video, 21 other videos and the two control videos of an audit:
+  [`../data/strip_test.tsv`](../data/strip_test.tsv). The other videos are not in this repository. The drone video
+  at other frame distances: [`../data/strip_test_distances.tsv`](../data/strip_test_distances.tsv).
+
 ## Step 4: the satellite video
 
 **Search** (strip -3, pictures 13-29, all 2,048 keys):

@@ -1,4 +1,5 @@
-# Repeat the analysis on GitHub's machines. Every push runs steps 1 and 2 and the paste check (a few minutes).
+# Repeat the analysis on GitHub's machines. Every push runs steps 1 and 2, the paste check and the strip test (a few
+# minutes).
 # "Run workflow" on the Actions page also runs the long drone and satellite tests and the comparison of the two videos
 # (docs/SHARED.md) as parallel jobs (30-60 minutes), then
 # compares every output with docs/EXPECTED.md. The table appears on the run's summary page; all outputs are attached to
@@ -23,7 +24,7 @@ env:
 
 jobs:
   quick:
-    name: steps 1 and 2, paste check (generator, provenance, stereo, frames 1083 and 1132)
+    name: steps 1 and 2, paste check, strip test (generator, provenance, stereo, frames 1083 and 1132, strips)
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
