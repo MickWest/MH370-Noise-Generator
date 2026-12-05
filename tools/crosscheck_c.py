@@ -19,10 +19,13 @@ SRC = os.path.join(os.path.dirname(os.path.abspath(__file__)), "reference_c", "a
 
 
 def main():
-    tmp = tempfile.mkdtemp()
-    lib = os.path.join(tmp, "addgrain_tiles.so")
-    subprocess.run(["cc", "-O2", "-std=c11", "-shared", "-fPIC", SRC, "-o", lib, "-lm"], check=True)
-    c = ctypes.CDLL(lib)
+    with tempfile.TemporaryDirectory() as tmp:  # the compiled library is removed again at the end
+        lib = os.path.join(tmp, "addgrain_tiles.so")
+        subprocess.run(["cc", "-O2", "-std=c11", "-shared", "-fPIC", SRC, "-o", lib, "-lm"], check=True)
+        check(ctypes.CDLL(lib))
+
+
+def check(c):
     c.generate.argtypes = [np.ctypeslib.ndpointer(np.int32, flags="C_CONTIGUOUS"), ctypes.c_size_t,
                            np.ctypeslib.ndpointer(np.float32, flags="C_CONTIGUOUS")]
     rng = np.random.default_rng(1)

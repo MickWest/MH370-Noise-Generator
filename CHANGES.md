@@ -3,6 +3,49 @@
 Each entry: the date, what prompted the change, and what changed. Withdrawn or corrected claims stay listed here. See
 [`CONTRIBUTING.md`](CONTRIBUTING.md) for how to raise a challenge.
 
+## 2026-12-05: a review against the earlier analysis and the other two repositories
+
+- **Why.** A Claude agent reviewed this repository against the records of the earlier analysis and against the
+  camera-shake and drone-cloud repositories. It found statements that were out of date, a bound rounded the wrong way,
+  a range given too wide, and gaps in the run instructions and the license. No number of a test and no finding changed.
+- **The 2014 build of the plug-in.** The README, [`docs/ALGORITHM.md`](docs/ALGORITHM.md) and claim G6 of
+  [`docs/VERIFY.md`](docs/VERIFY.md) said that the builds between 2002 and 2025 were not available and were assumed
+  to be the same. On 29 November 2026 the Add Grain plug-in of After Effects CC 12.2.1 for Mac (January 2014, from
+  Adobe's update installer) was read for the camera-shake work: it has the same generator, the same tile seed and
+  restart, and the same frame XOR. These pages and [`docs/SOURCES.md`](docs/SOURCES.md) now list it, with the SHA-256
+  of the plug-in file and of the installer. Its addresses are not in the table of `ALGORITHM.md`. The builds that
+  were not read are still assumed to be the same.
+- **The outside check.** The README said that no independent person had checked the work. It now describes the check
+  that Alex Boge published on 29 November (https://github.com/DrestinBlack/mh370-grain-analysis: two AI assistants,
+  each with its own code, tested the published predictions), with its limits. That no person has yet written their
+  own code for the measurements is still said.
+- **Corrected.**
+  - [`docs/METHOD.md`](docs/METHOD.md) and [`docs/SITREC.md`](docs/SITREC.md) still said "at normal zoom" for drone
+    frames 0-1488, which the entry of 2026-12-01 corrected elsewhere. They now say "at normal speed".
+  - [`docs/RESPONSES.md`](docs/RESPONSES.md), entry 3: our copy of the audit's test gives its two means for the
+    drone video to within 0.004 (0.002 and 0.003), not "within 0.003": one difference is 0.0031.
+  - [`docs/STEREO.md`](docs/STEREO.md): the 2D copy holds 2.3 to 2.5 times the fine horizontal detail of the left
+    eye (it said 2 to 2.5; the four frames of `tools/stereo_check.py` give 2.30 to 2.53).
+  - README: for two frames 32 apart, the list of strip orders ended at XOR 63. In the drone video XOR 127 also
+    occurs, once, for the pairs on both sides of frame 2012.
+  - [`docs/VERIFY.md`](docs/VERIFY.md), G7: "no public description existed" now reads as the result of a search,
+    as the README says it.
+  - README: the stock cloud photos found in 2023 are those of the satellite video. The Timeline adds the reading of
+    the 2014 build and the stock photo in the drone video's clouds (Textures.com Aerials0022, 3 December 2026,
+    https://github.com/MickWest/MH370x-Drone-Clouds).
+- **Run instructions and license.**
+  - README: FFmpeg 5.1 or later is needed (the tools use its `-fps_mode` option).
+  - README: the command for the figures now has `--scan` and `--holdout`. Without them,
+    [`tools/make_figures.py`](tools/make_figures.py) does not make `strength.png`.
+  - [`tools/crosscheck_c.py`](tools/crosscheck_c.py) now removes its temporary build folder. The README says that
+    Python's cache folder, `tools/__pycache__`, is the only thing written outside `out/`.
+  - [`LICENSE`](LICENSE), exception 2, now names the five stills of the explanation video,
+    `docs/figures/shared_explainer_*.png`, which show frames of both videos.
+  - `requirements.txt` is unchanged: no tool calls `cv2.phaseCorrelate`, the OpenCV 5.0.0 call that wrote into its
+    inputs.
+- **Who checked.** The same agent made the changes and ran `tools/crosscheck_c.py` (PASS) and the documented figure
+  command on short runs of its inputs (all five figures made). No reviewer has read the changes.
+
 ## 2026-12-05: a comment in the self-test gave the short form of the strip order
 
 - **Why.** In a post on X of 5 December (https://x.com/arwenevenstarr_/status/2129248925198811531) the author of the

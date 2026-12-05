@@ -85,7 +85,7 @@ too, not only to this one. The drone video also had stereo formats in 2014, but 
   the maker.
 - **Use the 2D copy.** It is the closest copy of the upload that is available, for three reasons:
   - It was encoded first, 13 minutes before the stereo copy.
-  - It has the full 1280 samples (pixel columns) across, where each eye of the stereo copy has 640. It holds 2 to 2.5
+  - It has the full 1280 samples (pixel columns) across, where each eye of the stereo copy has 640. It holds 2.3 to 2.5
     times the fine horizontal detail of the left eye stretched to 1280, about as much as its own vertical detail at the
     same scale ([`stereo_check.py`](../tools/stereo_check.py), part 5).
   - It has the same bit rate as the stereo copy (the amount of data for each second of video), but spends it on one

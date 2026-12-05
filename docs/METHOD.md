@@ -159,7 +159,7 @@ Two terms in the table: the satellite vertical offset (2074) is in left-eye pixe
 
 | Video | Tested | Not tested |
 |---|---|---|
-| Drone | Frames 0-1488 (1,489 of 3,282 frames): the first section at normal zoom | Frames 1489-3281: zoomed replays of the event; a model of their scale is open |
+| Drone | Frames 0-1488 (1,489 of 3,282 frames): the first section, at normal speed | Frames 1489-3281: zoomed replays of the event; a model of their scale is open |
 | Satellite | Pictures 13-158 here, and to picture 203 in a second check (of pictures 0-410; the video's content ends at frame 1641) | Pictures after 203: the strips change width and angle; the right eye (the same picture again) |
 
 Events that are measured but not explained: at drone frames 1195 and 1196 the grain layer sits 160 pixels to one side

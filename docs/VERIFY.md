@@ -30,9 +30,10 @@ the method.
   36 ahead of the video's, on a full-frame layer at 2/3 size (or an equivalent geometry).
 - **G5.** The satellite video's grain is the recipe's output at the default Random Seed, on a grain layer that moves
   with the airliner, through at least picture 203.
-- **G6.** The same recipe is in the 2002 version of the plug-in (Grain Surgery 2.0 for After Effects) and in the
-  After Effects 2025 and 2026 versions.
-- **G7.** No one had described the seed rule in public before this work.
+- **G6.** The same recipe is in the 2002 version of the plug-in (Grain Surgery 2.0 for After Effects), in After
+  Effects CC 12.2.1 of January 2014, and in the After Effects 2025 and 2026 versions.
+- **G7.** We found no public description of the seed rule from before this work. (This is the result of a search,
+  and a search can miss one: task 6.)
 - **G8.** The recipe explains the repeat that was measured in the videos: 32 noise pictures, the strip width, the strip
   order, and, with Animation Speed 0.25, 4-frame holds like those of the satellite video.
 
@@ -49,8 +50,8 @@ The claims exactly:
 | G3 | Random Seed 7 at frame k equals Random Seed 0 at frame k XOR 7. |
 | G4 | The drone video's noise is the rule's output with Random Seed 0, frame index = frame + 36, on a 1920 x 1080 layer at 2/3 size with its origin at the frame origin (an effective geometry). |
 | G5 | The satellite video's noise (in the 2D copy, and the same in the stereo copy's left eye) is the rule's output with Random Seed 0, frame index = picture + 1, on a layer that moves with the airliner, about 1.244 eye pixels for each grain pixel across and 2.05 down, through at least picture 203. |
-| G6 | The same rule is in Grain Surgery 2.0 for After Effects (March 2002) and in After Effects 2025 and 2026. |
-| G7 | No public description of the seed rule existed before this work. |
+| G6 | The same rule is in Grain Surgery 2.0 for After Effects (March 2002), in After Effects CC 12.2.1 for Mac (January 2014), and in After Effects 2025 and 2026. |
+| G7 | No public description of the seed rule from before this work was found in our searches (forum, web, code). |
 | G8 | The rule explains the measured pattern: 32 noise pictures, 32-pixel strips of the layer, the XOR strip order, and the 4-frame holds at Animation Speed 0.25. |
 
 ## Tasks

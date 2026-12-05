@@ -32,7 +32,15 @@ that was read.
 |---|---|---|
 | After Effects 2026, version 26.5.0 (arm64 and x86_64) | `Adobe After Effects 2026/Plug-ins/Effects/AddGrain.plugin/Contents/MacOS/AddGrain` | `a7a76a26d5a1937bbe6d373bd23bf55093b81d64afc1edad4f1b0975a9370470` |
 | After Effects 2025, version 25.6.6 | `Adobe After Effects 2025/Plug-ins/Effects/AddGrain.plugin/Contents/MacOS/AddGrain` | `4f9fd3c60ff8cfe5681b2ab692ebf8d60c67e6e58cfc7a3ab311ba4cc2ef3db3` |
+| After Effects CC 12.2.1, Mac, January 2014 (x86_64; read on 29 November 2026) | `Assets1/universal/Professional/Plug-ins/Effects/AddGrain.plugin/Contents/MacOS/AddGrain` (353,936 bytes), in the archive inside the update installer below | `2128d78472dfc36d35f4abf9e8b27fce347dd4d5a74e3ab0f0bf0bbe41cdf358` |
 | Grain Surgery 2.0 for After Effects, demo, Windows ("Add Grain 2.0", "Mar 28 2002") | `AddGrain_DEMO.aex` (1,097,728 bytes), inside the installer in the archive below | `f7257bcf598fecfc7e3183d4481d926fd993ea3e35fc15840a41c560a9665344` |
+
+The 2014 build is inside Adobe's update installer of After Effects CC 12.2.1 for Mac,
+https://download.adobe.com/pub/adobe/aftereffects/mac/12.x/AfterEffects_CC_12_2_1_ftr.dmg (415,375,792 bytes, SHA-256
+`76c48c74860f853c3400c272f7beb7187ed6b6e92d53ea5ee45cb670d6b69ef9`), in the archive
+`payloads/AdobeAfterEffects12AllTrial-290114014417/AdobeAfterEffects12AllTrial-290114014417.zip`. It can be read without
+installing or running anything. The camera-shake repository describes the same installer:
+https://github.com/MickWest/MH370x-Camera-Shake/blob/main/docs/SOURCES.md.
 
 The 2002 demo is the vendor's own download as archived by the Wayback Machine on 23 June 2002:
 https://web.archive.org/web/20020623124157id_/http://www.visinf.com:80/user/GrainSurgeryFDV2Demo.zip?ID=106&ni

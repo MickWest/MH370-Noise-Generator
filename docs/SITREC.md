@@ -25,7 +25,7 @@ green over frames 0-1488, the view has found the repeat.
 | Part of the view | What it says | What it means |
 |---|---|---|
 | The first lines | "The noise repeats every 32 frames"; "Strength 30.6 (strong; a strength above 6 is unlikely without a repeat)", in the blue-difference (Cb) color plane | The noise of a frame comes back 32 frames later. The strength is a robust score of how far the repeat stands above the noise of the measurement |
-| "Where" | "frames 0-1488 (1,481 of 2,180 tested frames match)" | The repeat is found in the first section of the video, at normal zoom. Elsewhere the view finds no repeat (gray) or does not test (hatched) |
+| "Where" | "frames 0-1488 (1,481 of 2,180 tested frames match)" | The repeat is found in the first section of the video, at normal speed. Elsewhere the view finds no repeat (gray) or does not test (hatched) |
 | "Strips" | "Strips 21.15 px wide change order by an XOR of their numbers (fits 12 of 12 refined pairs)" | When the noise comes back, its vertical strips are in a new order, by the XOR rule. Add Grain's strips are 32 pixels of its layer, which is 21.33 pixels in this 1280-pixel video |
 | "Returns up to ... frames later" | "The same noise returns up to 1,632 frames later" | The repeat is not a short effect: the same noise is still there more than a minute later |
 | Repeat score by lag (chart) | Peaks at 32, 64, 96, 128 ... frames; nothing in between | A camera's noise would give no peaks at all. The dashed line is the level that chance rarely passes |

@@ -116,11 +116,15 @@ the strip width, and the 4-frame hold of the satellite video.
 
 ## Where it is in the plug-in
 
-What this section shows: where the recipe above sits in four builds of the plug-in, from a 2002 demo to After
-Effects 2026. The same recipe was found in all four; the builds in between were not available and are assumed to be
-the same. The table gives the place (address) of key steps in each program's machine code, so that another reader
-can find the same places. (Separately from this reading, After Effects 2026 was run to make renders, and the recipe
-was tested against them: [`METHOD.md`](METHOD.md), step 1.)
+What this section shows: where the recipe above sits in four builds of the plug-in, from a 2002 demo to After Effects
+2026. The same recipe was found in all four. A fifth build, After Effects CC 12.2.1 for Mac (January 2014, from
+Adobe's update installer `AfterEffects_CC_12_2_1_ftr.dmg`; [`SOURCES.md`](SOURCES.md)), was read later, on 29
+November 2026, in one reading (x86-64, with symbol names): it has the same generator (`ran2` with the same constants,
+and the polar Gaussian), the same tile seed and restart, and the same frame XOR, with Animation Speed and Animate
+Smoothly at the same parameter numbers. Its addresses are not in the table. The builds in between were not read and
+are assumed to be the same. The table gives the place (address) of key steps in each program's machine code, so that
+another reader can find the same places. (Separately from this reading, After Effects 2026 was run to make renders,
+and the recipe was tested against them: [`METHOD.md`](METHOD.md), step 1.)
 
 Static reading only; nothing was run. The macOS builds keep symbol names, for example
 `ImageLib_Drawing::NoiseNode::render`, `RandomNumberGenerator` and `AE_ADDGRAIN::FillAddGrainParameters`. The three

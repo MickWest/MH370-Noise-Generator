@@ -253,8 +253,9 @@ of the masks for frames 32 apart, we first wrote on 4 December.
 - **No hidden text.** The audit searched every Markdown file for text that a reader does not see, such as
   instructions to an AI, and found none (pages 13 and 36). There is none.
 - **Its numbers for the drone video can be repeated closely.** Our copy of its test gives its two means for the drone
-  video to within 0.003 ([`STRIP_TEST.md`](STRIP_TEST.md) has the digits, and what does not fit). Its result is right
-  for the test that it ran, and the audit itself limits the result to that test. We do not dispute it.
+  video to within 0.004 (0.002 and 0.003; [`STRIP_TEST.md`](STRIP_TEST.md) has the digits, and what does not
+  fit). Its result is right for the test that it ran, and the audit itself limits the result to that test. We do not
+  dispute it.
 - **Its sentence holds for the second part of the video.** Frames 1489-3281 are zoomed replays, 55 % of all frames.
   The strip test finds no repeat there (+0.004, +0.006, +0.002 at 32, 31 and 33 frames). The claim of this repository
   is for frames 0-1488.

@@ -34,9 +34,10 @@ two seconds later in the video, then shrunk and pasted in, together with the gra
 after the grain was on.
 
 What this means: the published videos went through visual-effects software, and the grain is a known effect, not
-the noise of a sensor. Together with the stock explosion and the stock cloud photos found by others (see Timeline), the
-videos are composites. This repository does not show who made them, with which program, or how much of the airliner
-footage was real; and it says nothing about what happened to MH370.
+the noise of a sensor. Together with the stock explosion and the stock cloud photos of the satellite video, found by
+others in 2023, and a stock cloud photo in the drone video, found in 2026 (see Timeline), the videos are composites.
+This repository does not show who made them, with which program, or how much of the airliner footage was real; and it
+says nothing about what happened to MH370.
 
 Words such as frame, picture, strip, key and seed are explained in the [Glossary](#glossary) near the end.
 
@@ -51,7 +52,8 @@ this.*
 The figure counts from the first block of 32 frames (the first pass through the 32 noise pictures). From a later
 block to the block after it, the new order is not always the one in the second row, where neighbor strips trade
 places in pairs (XOR 1 in the [Glossary](#glossary)). For two frames 32 apart, that order holds in every second block
-only; in the others the strips turn around in groups of 4, 8, 16, 32 or 64 (XOR 3, 7, 15, 31, 63).
+only; in the others the strips turn around in groups of 4, 8, 16, 32, 64 or more (XOR 3, 7, 15, 31, 63, ...; in the
+drone video XOR 127 occurs once, for pairs of frames on both sides of frame 2012).
 [`docs/ALGORITHM.md`](docs/ALGORITHM.md) has the exact rule. (Note added on 4 December 2026, after an audit tested
 the order of the second row for every pair of frames 32 apart; [`docs/RESPONSES.md`](docs/RESPONSES.md), entry 3.)
 
@@ -166,8 +168,8 @@ It shows:
 
 - **The generator.** How Add Grain makes its random numbers ([`docs/ALGORITHM.md`](docs/ALGORITHM.md)). The rule explains the 32-picture
   repeat, the strips that change order, and their width. Read in the plug-in builds of 2002 (Grain Surgery 2.0 for
-  After Effects, a Visual Infinity plug-in), 2025 and 2026; the builds in between were not available and are assumed
-  to be the same.
+  After Effects, a Visual Infinity plug-in), January 2014 (After Effects CC 12.2.1, Mac), 2025 and 2026; all have the
+  same generator. The builds in between were not read and are assumed to be the same.
 - **The drone video, frames 0-1488** (the first 62 seconds at normal speed; 1,489 of 3,282 frames): the grain is this
   generator's output with Random Seed 0 and frame number = video frame + 36, on a full-frame grain layer (a grain layer
   that covers the whole frame) shown at 2/3 size.
@@ -312,8 +314,8 @@ a terminal window, in this folder, and it prints its results as text. Step 5 com
 
 **If you run only two things:** `python3 tools/paste_check.py` (10 seconds) and the drone search of step 3 (5 minutes).
 
-**What you need.** Python 3.10 or later, FFmpeg, a C compiler for check 1b of step 1, and the packages in
-[`requirements.txt`](requirements.txt). Run every command from this folder.
+**What you need.** Python 3.10 or later, FFmpeg 5.1 or later (the tools use its `-fps_mode` option), a C compiler for
+check 1b of step 1, and the packages in [`requirements.txt`](requirements.txt). Run every command from this folder.
 
 - **Mac:** `xcode-select --install` (the C compiler), FFmpeg from https://ffmpeg.org or `brew install ffmpeg`.
 - **Linux:** `sudo apt install ffmpeg gcc python3-venv`.
@@ -324,7 +326,8 @@ a terminal window, in this folder, and it prints its results as text. Step 5 com
 
 **All steps at once.** `bash tools/run.sh all` runs every step one after the other (about 2 hours), saves the outputs
 in `out/` under the names that the comparison of step 5 reads, and ends with that comparison. `bash tools/run.sh`
-lists the single steps. Times below are for one laptop core. Nothing writes outside `out/`.
+lists the single steps. Times below are for one laptop core. Nothing writes outside `out/`, apart from Python's own
+cache folder, `tools/__pycache__`.
 
 **Step 1. The generator** (seconds; no network). Three checks, 1a, 1b and 1c (the letters in the comments):
 
@@ -416,12 +419,14 @@ or NOT RUN) and a last line that counts them. NOT RUN means that the check's out
 failure. [`docs/VERIFY.md`](docs/VERIFY.md) has tasks and a report form for an independent check, with or without our
 tools.
 
-`python3 tools/make_figures.py --search out/drone_search.csv --outdir out/figures` makes the figures of this page
-(needs `python3 -m pip install matplotlib`).
+`python3 tools/make_figures.py --search out/drone_search.csv --scan out/drone_scan.csv --holdout out/satellite-holdout.txt --outdir out/figures`
+makes the figures of this page from the outputs that `bash tools/run.sh all` saves (needs `python3 -m pip install
+matplotlib`). Without `--scan` and `--holdout` it leaves out [`strength.png`](docs/figures/strength.png).
 
 ## Status: who made this, and who checked it
 
-**Author:** Mick West, Metabunk (https://www.metabunk.org). **Status: draft, not yet checked by an independent person.**
+**Author:** Mick West, Metabunk (https://www.metabunk.org). **Status: draft.** One outside check so far, made with AI
+assistants and described below; no person has yet written their own code for these measurements.
 
 Most of the analysis, code, figures and text were produced by AI coding agents, directed by the author:
 
@@ -437,7 +442,19 @@ Most of the analysis, code, figures and text were produced by AI coding agents, 
 - **The author** chose the questions, ran After Effects for the renders (the agents cannot start desktop programs),
   made the decisions recorded here, and reviewed the results.
 
-No person has yet repeated the measurements with their own code. [`docs/VERIFY.md`](docs/VERIFY.md) asks for exactly that, and
+**The outside check.** Alex Boge (DrestinBlack on GitHub, who also reported issue 1) directed two AI assistants
+(Claude and ChatGPT), each with its own code, to test the published predictions without our generator, and published
+the result on 29 November 2026: https://github.com/DrestinBlack/mh370-grain-analysis (we read it at commit `d3b7e99`).
+The second assistant did not see the first one's numbers, but it knew the hypotheses. The check reports: in the drone
+video, the predicted strip order wins 65-66 % of the searches among 44 strips at 32 frames, against 3.6 % at 31
+frames, and a scan of the distances 1 to 96 with no formula puts 32, 64 and 96 first. In the satellite video, to
+picture 203, 123 and 207 clear matches (in two counts) follow the airliner, none follows the background, and 97 and
+131 follow neither; after picture 203 the fixed strip spacing fails, as it does in our own tests
+([`docs/METHOD.md`](docs/METHOD.md#weak-points), item 4). One assistant also ran our drone search and our paste check
+again and got our numbers. Its limits, which are also ours: it tests our hypotheses with our geometry, and it does not
+show which program made the grain or how the videos were edited. We did not run its files or recompute its counts.
+
+No person has yet repeated the measurements with code of their own. [`docs/VERIFY.md`](docs/VERIFY.md) asks for exactly that, and
 [`CONTRIBUTING.md`](CONTRIBUTING.md) says how to report it; reports are welcome as issues here or in the Metabunk thread.
 
 Draft reviews by AI reviewers in three roles (a reporter new to the case, an interested non-specialist, and a critic
@@ -451,11 +468,13 @@ who argues that the videos are authentic) led to this version.
 | 19 May and 12 Jun 2014 | "RegicideAnon" posts the satellite and the drone videos on YouTube |
 | 26 May 2014; 7 Jan 2019 | The Wayback Machine captures the satellite video (stereo and 2D) and, later, the drone video |
 | Aug 2023 | The videos go viral; on Metabunk, doctorpangloss names After Effects' Add Grain as the grain, by eye |
-| Aug-Dec 2023 | Others find that the explosion is a stock effect from the Pyromania pack and that the clouds are stock photos |
+| Aug-Dec 2023 | Others find that the explosion is a stock effect from the Pyromania pack and that the clouds of the satellite video are stock photos (Textures.com Aerials0028) |
 | 19 Nov 2023 | @EOTS_Comic finds the same grain around the plane at 00:45 and 00:47 |
 | 17 Oct 2026 | The 32-frame repeat and its strip order are posted on Metabunk |
 | 27 Nov 2026 | Renders of Add Grain show the same repeat. An earlier conclusion of this analysis, that After Effects' noise effects show no such repeat (drawn from tutorial videos), is withdrawn |
 | 28 Nov 2026 | The generator is read from the plug-in code and predicts the grain of both videos; this repository |
+| 29 Nov 2026 | The Add Grain plug-in of After Effects CC 12.2.1 (January 2014) is read: the same generator |
+| 3 Dec 2026 | Part of the drone video's distant clouds is the stock photo Textures.com Aerials0022, which the stock site showed in 2010 (https://github.com/MickWest/MH370x-Drone-Clouds) |
 
 **What is new here:** the generator itself, its prediction of the grain of both videos, the test of whose grain is where
 in the pasted frame, the archived 2D copy of the satellite video, and tools that let anyone repeat all of it.
