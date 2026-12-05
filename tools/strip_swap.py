@@ -51,8 +51,8 @@ prints the numbers and no PASS or FAIL.
 
 Another form of the test, close to the one that an audit of this repository used (docs/RESPONSES.md, entry 3):
 brightness (FFmpeg's gray picture), each frame minus its own 3 x 3 blur, strips of 32 video pixels, the whole clip.
-The audit's code is not public; the 3 x 3 blur is a guess at its filter. This form gives the audit's means and
-medians for the drone video to within 0.005, and its largest values to within 0.04:
+The code of the audit's test is not public; the 3 x 3 blur is a guess at its filter. This form gives the audit's
+means and medians for the drone video to within 0.005, and its largest values to within 0.04:
 
   python3 tools/strip_swap.py --plane gray --residual blur3 --strip 32 --frames 0:
 

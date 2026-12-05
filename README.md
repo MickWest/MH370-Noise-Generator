@@ -600,7 +600,7 @@ the positions of the noise pixels between frames". No earlier public description
   iPhone videos as controls, with high values, and it puts those values down to the scene. That is right: in every
   way that we read the two files, the values are nearly the same at 31, 32 and 33 frames (within 0.013), so they are
   not a repeat after 32 frames, and in the stated form the two videos give values near zero. How the audit got values
-  as high as it reports is not known, because its code is not public; our reading of it is an inference
+  as high as it reports is not known, because the code of its test is not public; our reading of it is an inference
   ([`docs/RESPONSES.md`](docs/RESPONSES.md), entry 3).
 
 The camera shake of the drone video, which these posts also name, is answered in

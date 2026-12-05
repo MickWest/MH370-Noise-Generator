@@ -121,6 +121,15 @@ fingerprint that changes if one byte of the file changes, is
 cell of the table on page 23: the audit itself limits its verdict to its own test. The rest of the audit is given
 here in our own words, with its page numbers and its numbers.
 
+**Added on 5 December 2026.** After we read it, the audit's repository added a Markdown version of the audit and a
+folder with the name `MW Noise Generator scripts`. We looked at both at its commit `93ba89d`. Its README calls the
+folder its analysis scripts and pipeline. The folder holds 17 code files. Each is a copy of a file of this
+repository's `tools/` and `aftereffects/` folders, byte for byte: it has the same Git hash (Git's fingerprint of a
+file's content) as our file in our commits `a4e96df` to `8c20038`, of 1 to 4 December. With them are a description of
+our tools and a Word file of objections to them, which this entry does not answer. On its page 14 the audit names
+three scripts of its own. None of the three is in the folder. So the code of the audit's test is not public, and the
+sentences below that say so still hold. The PDF is the same file as before.
+
 This entry answers the audit's test and its two control videos (pages 13 to 37). Pages 2 to 12 are about how the
 README and the other pages of this repository word and order their claims. A reader can judge that from those pages,
 and this entry does not answer it. Three points of those pages are taken up at the end. The details, with every run,
@@ -153,9 +162,9 @@ video. (A correlation says how alike two patterns are; the words are explained b
   and 34). A control at another distance shows that directly. In every way that we read the two files, the value at
   32 frames is nearly the value at 31 and at 33 frames (within 0.013). The audit reports no value for another
   distance than 32 frames.
-- **How the audit got values as high as it reports is not known.** Its code is not public. Of the ways of reading the
-  two files that we tried, one comes near its numbers: the frames read in the wrong shape, which scrambles the
-  picture. This is an inference and not a fact.
+- **How the audit got values as high as it reports is not known.** The code of its test is not public. Of the ways of
+  reading the two files that we tried, one comes near its numbers: the frames read in the wrong shape, which
+  scrambles the picture. This is an inference and not a fact.
 - **What the audit has right.** Its sentence holds for the second part of the video, frames 1489-3281, where our test
   finds no repeat either. Our copy of its test repeats its numbers for the drone video closely. A strip correlation
   with no control proves little. And for the strip order alone, we had published no control on ordinary video before
@@ -392,14 +401,14 @@ drone video gives 0.123. And on those 21 videos the strip test gives -0.003 to +
 at 31 and -0.004 to +0.004 at 33 in the Cb plane.
 
 **How the audit got values as high as it reports is not known. What follows is an inference.** The audit does not
-publish its code, and it does not say what program decoded the frames. Nobody but its author can confirm what
-follows. A correct read of the two files, upright or as stored, with the filter that fits the audit's drone numbers,
-gives no mean above 0.013, where the audit has 0.027 to 0.484. Of 8 combinations of a way of reading and a filter
-that we tried, one comes near the audit's numbers for both videos: the wrong shape. With FFmpeg's frames it gives the
-audit's 12 means, medians and largest values of page 25 to within 0.017. The audit's own strip counts fit frames of
-the stored width, and not vertical strips cut from upright frames. The fit is near and not exact, and some things do
-not fit. Our numbers are above the audit's in 30 of 36. And OpenCV's frames, which fit the audit's frame-change
-numbers better than FFmpeg's, fit its strip numbers worse in the wrong shape. Part 2 of
+publish the code of its test, and it does not say what program decoded the frames. Nobody but its author can confirm
+what follows. A correct read of the two files, upright or as stored, with the filter that fits the audit's drone
+numbers, gives no mean above 0.013, where the audit has 0.027 to 0.484. Of 8 combinations of a way of reading and a
+filter that we tried, one comes near the audit's numbers for both videos: the wrong shape. With FFmpeg's frames it
+gives the audit's 12 means, medians and largest values of page 25 to within 0.017. The audit's own strip counts fit
+frames of the stored width, and not vertical strips cut from upright frames. The fit is near and not exact, and some
+things do not fit. Our numbers are above the audit's in 30 of 36. And OpenCV's frames, which fit the audit's
+frame-change numbers better than FFmpeg's, fit its strip numbers worse in the wrong shape. Part 2 of
 [`STRIP_TEST.md`](STRIP_TEST.md) has the tables, what does not fit, and two FFmpeg commands that show the scrambled
 picture.
 
@@ -410,9 +419,10 @@ that is how the error was found. The tool can repeat the error on purpose (`--re
 
 If the inference is right, the audit's numbers for the iPhone videos measure a scrambled picture and not ordinary
 video. If it is wrong, the first part of this section still stands. The drone video has no rotation flag, so none of
-this touches the audit's numbers for the drone video. We ask the author to publish the code. Short of that, three
-things would settle it: which program and version read the frames, which filter was used, and one decoded frame of
-each control video as that program delivers it. If the frames were read correctly, we will correct this entry.
+this touches the audit's numbers for the drone video. We ask the author to publish the code of the test. Short of
+that, three things would settle it: which program and version read the frames, which filter was used, and one decoded
+frame of each control video as that program delivers it. If the frames were read correctly, we will correct this
+entry.
 
 ### The audit's other points
 
@@ -446,9 +456,9 @@ The main ones, in short. The full list, with the numbers, is in [`STRIP_TEST.md`
 - **The test does not name the generator.** Any generator that put its strips in this order would pass. That the
   random numbers are Add Grain's is the result of the tests with the generator (README, steps 3 and 4).
 - **One file.** The only drone file here is YouTube's re-encode of 2016 of the 2014 upload.
-- **What we say about the audit's own runs is a reading.** Its code is not public. That its test used a filter, and
-  that its control videos were read in the wrong shape, are inferences from its numbers. Our copy of its test is
-  close to its numbers, not equal.
+- **What we say about the audit's own runs is a reading.** The code of its test is not public. That its test used a
+  filter, and that its control videos were read in the wrong shape, are inferences from its numbers. Our copy of its
+  test is close to its numbers, not equal.
 - **Nobody outside this project has run the test.**
 
 ### What this shows and does not show

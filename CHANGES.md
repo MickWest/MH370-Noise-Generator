@@ -3,6 +3,22 @@
 Each entry: the date, what prompted the change, and what changed. Withdrawn or corrected claims stay listed here. See
 [`CONTRIBUTING.md`](CONTRIBUTING.md) for how to raise a challenge.
 
+## 2026-12-05: the audit's repository added a folder of scripts
+
+- **Why.** Entry 3 of [`docs/RESPONSES.md`](docs/RESPONSES.md) said that the audit's code is not public. On 5
+  December, after that entry was written, the audit's repository added a folder with the name `MW Noise Generator
+  scripts`, and its README calls the folder its analysis scripts and pipeline. Mick West saw it. A reader who sees
+  the folder can take our sentence to be wrong.
+- **What the folder holds.** 17 code files. Each is a copy of a file of this repository's `tools/` and
+  `aftereffects/` folders, byte for byte: it has the same Git hash as our file in our commits `a4e96df` to `8c20038`
+  (1 to 4 December). With them are a description of our tools and a Word file of objections to them. On its page 14
+  the audit names three scripts of its own, and none of the three is in the folder. The PDF of the audit is the same
+  file as before.
+- **Changed.** Where the pages, the README and the help text of the tool said "its code", they now say "the code of
+  its test". Entry 3 says at its start what the folder holds, and [`docs/STRIP_TEST.md`](docs/STRIP_TEST.md) points
+  to it. No number and no finding changed. The objections of the Word file are not answered here.
+- **Who checked.** A Claude agent compared the files by program and made the change. No reviewer has read it.
+
 ## 2026-12-04: an audit that found no strip swap, and a strip test with no generator
 
 - **Why.** An audit of this repository by Arwen (@arwenevenstarr_ on X;
@@ -17,7 +33,7 @@ Each entry: the date, what prompted the change, and what changed. Withdrawn or c
   that, for the strip order alone, we had published no control on ordinary video. It puts the high values of its two
   control videos down to the scene, and a control at another distance shows that: the two videos give nearly the same
   values at 31, 32 and 33 frames (within 0.013) in every way that we read them. How the audit got values as high as
-  it reports is not known: its code is not public.
+  it reports is not known: the code of its test is not public.
 - **Added: [`tools/strip_swap.py`](tools/strip_swap.py)**, a test of the strip order that uses no generator. For two
   frames 32 apart it correlates each strip with the strip that the rule's mask gives, and it prints the same for four
   control distances: 31 and 33 frames, and 16 and 48 frames. In the drone video (frames 0-1488) the mean at the
@@ -85,12 +101,12 @@ Each entry: the date, what prompted the change, and what changed. Withdrawn or c
   frames, and it gives no PASS or FAIL when the control distances are chosen by hand. A table of the distances, with
   what the arithmetic gives for each, was added (it is now in [`docs/STRIP_TEST.md`](docs/STRIP_TEST.md)). Other
   corrections: the runs at 64, 96 and 128 frames follow from the orders at 32 frames and are a check on the same
-  frames, not a second result; "the audit ran no control at another distance" became "reports none", because its code
-  is not public; two limits that were rounded to the nearest value are now rounded up; a sentence about the audit's
-  program that was stated as a fact is now about what its strip counts fit; the summaries said that the audit's
-  numbers are right, where the entry shows that for the drone video only; and the entry now says that the strips are
-  resampled, and that a trace of the repeat is left even in the audit's form of the test (+0.033 against +0.017 where
-  the rule gives XOR 1).
+  frames, not a second result; "the audit ran no control at another distance" became "reports none", because the code
+  of its test is not public; two limits that were rounded to the nearest value are now rounded up; a sentence about
+  the audit's program that was stated as a fact is now about what its strip counts fit; the summaries said that the
+  audit's numbers are right, where the entry shows that for the drone video only; and the entry now says that the
+  strips are resampled, and that a trace of the repeat is left even in the audit's form of the test (+0.033 against
+  +0.017 where the rule gives XOR 1).
 - **The third version was rejected as well, corrected, and split in two.** A third pair of Claude agents read it: a
   fact checker, and a critic who also read as a reader new to the subject. Neither found a wrong number. They found
   sentences that said more than the evidence, and an answer that was too long.

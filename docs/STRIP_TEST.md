@@ -386,11 +386,13 @@ the same 58 frame pairs.
 
 ### How the audit's numbers may have come about (an inference)
 
-The audit does not publish its code, and it does not say what program decoded the frames. Nobody but its author can
-confirm what follows. We tried to repeat its numbers (page 25) in each way of reading the frames that we could think
-of. The tables give the audit's kind of test for frames 32 apart, over single strips, for three of the 8 combinations
-of a way of reading and a filter that we tried; the others are in [`../data/strip_test.tsv`](../data/strip_test.tsv).
-"Residual SD" is the SD of what the filter leaves, which the audit calls the spatial high-pass residual.
+The audit does not publish the code of its test, and it does not say what program decoded the frames. (The folder of
+scripts that its repository added on 5 December 2026 holds copies of our own tools, and not that code: see the start
+of entry 3.) Nobody but its author can confirm what follows. We tried to repeat its numbers (page 25) in each way of
+reading the frames that we could think of. The tables give the audit's kind of test for frames 32 apart, over single
+strips, for three of the 8 combinations of a way of reading and a filter that we tried; the others are in
+[`../data/strip_test.tsv`](../data/strip_test.tsv). "Residual SD" is the SD of what the filter leaves, which the
+audit calls the spatial high-pass residual.
 
 Video 1 (`720p30`):
 
@@ -483,11 +485,11 @@ this page and entry 3.
 
 ### The limits of what we know about the audit's test
 
-- **The audit's code is not public, and its text says that its test used no filter.** That it used one is our reading
-  of its numbers and of a title inside one chart (entry 3, "What the audit tested"). The 3 x 3 blur is our guess at
-  the filter, the nearest of 12 that we tried by the SD of the residual over all frames (the other 11 are not in the
-  tool). It gives the audit's means and medians for the drone video to within 0.005, its largest values to within
-  0.04, and a residual SD of 0.41 against 0.42.
+- **The code of the audit's test is not public, and its text says that its test used no filter.** That it used one is
+  our reading of its numbers and of a title inside one chart (entry 3, "What the audit tested"). The 3 x 3 blur is
+  our guess at the filter, the nearest of 12 that we tried by the SD of the residual over all frames (the other 11
+  are not in the tool). It gives the audit's means and medians for the drone video to within 0.005, its largest
+  values to within 0.04, and a residual SD of 0.41 against 0.42.
 - **Our copy counts each pair of neighbor strips from both sides:** strip c of the earlier frame with its neighbor in
   the later frame, and the neighbor in the earlier frame with strip c in the later one. Its sample counts are
   therefore about twice those of the audit's chart on page 17 (129,160 against 64,575, if a sample there is one pair
