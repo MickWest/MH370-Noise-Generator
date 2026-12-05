@@ -34,6 +34,18 @@ others. The full rule is under "Why this gives the loop seen in the videos" belo
 an audit tested XOR 1 for every pair of frames 32 apart, which the figure and its caption alone seem to say; see
 [`RESPONSES.md`](RESPONSES.md), entry 3.)
 
+![The strip order of two frames 32 apart](figures/swap_order.png)
+
+*The strip order of two frames 32 apart (added on 5 December 2026). Part 1: two frames 32 apart have one block
+boundary between them, and that boundary sets the order. It is XOR 1, neighbors swap, at every second boundary only.
+At the others a larger group of strips is reversed: XOR 3, 7, 15 or 31, in the order of the marks on a ruler. Part 2:
+what each order does to the strips. The numbers are Add Grain's own strip numbers, and the layer's first strip has
+the number 8. That matters from XOR 15 on: its groups of 16 begin at the strip numbers 0, 16, 32 and so on, so the
+layer's first 8 strips get grain that the earlier frame did not show.
+[`../tools/make_figures.py`](../tools/make_figures.py) draws the figure from the generator's numbers, and it stops if
+an order is not the order of the rule. In the drone video the frame index is the video frame + 36, so its block
+boundaries are at the video frames 28, 60, 92 and so on, with the orders XOR 3, 1, 7, 1, 3, 1, 15 and so on.*
+
 ## The rule
 
 What this section shows: the exact recipe, step by step, for readers who want to check it or write their own copy.

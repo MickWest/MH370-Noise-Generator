@@ -3,6 +3,21 @@
 Each entry: the date, what prompted the change, and what changed. Withdrawn or corrected claims stay listed here. See
 [`CONTRIBUTING.md`](CONTRIBUTING.md) for how to raise a challenge.
 
+## 2026-12-05: a figure of the strip order of two frames 32 apart
+
+- **Why.** The first figure of [`docs/ALGORITHM.md`](docs/ALGORITHM.md) counts from the first block of 32 frames. It
+  can be read as "32 frames later means XOR 1", and the audit of entry 3 tested that. Since 4 December a note under
+  the figure says that the order is XOR 1 in every second block only. A note is easy to miss.
+- **Changed.** A second figure, [`docs/figures/swap_order.png`](docs/figures/swap_order.png), is under the first one.
+  Its first part shows the order at each of the first 16 block boundaries: XOR 1, 3, 1, 7, 1, 3, 1, 15, 1, 3, 1, 7,
+  1, 3, 1, 31. Its second part shows what XOR 1, 3, 7 and 15 do to the strips, with Add Grain's own strip numbers
+  (the layer's first strip is number 8). [`tools/make_figures.py`](tools/make_figures.py) draws it from the
+  generator: for each strip of the later frame it finds the equal strip of the earlier frame, and it stops if that is
+  not the order of the rule. No number and no finding changed.
+- **Who checked.** A Claude agent made the figure. In a separate run it compared the orders with the generator for
+  192 pairs of frames (3 random seeds, 4 places in the block, 16 boundaries), 24 strips each. No reviewer has read
+  the figure.
+
 ## 2026-12-05: a review against the earlier analysis and the other two repositories
 
 - **Why.** A Claude agent reviewed this repository against the records of the earlier analysis and against the

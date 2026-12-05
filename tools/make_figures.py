@@ -4,6 +4,8 @@
       --holdout out/satellite-holdout.txt --outdir docs/figures                            # about a minute
 
   strips.png      how the grain repeats: the strip order of one noise picture in successive blocks of 32 frames
+  swap_order.png  the strip order of two frames 32 apart: which order at which block boundary, and what each order
+                  does (drawn from the generator's own numbers)
   offsets.png     all 2,048 frame offsets tried on drone frame 994 (needs the CSV of drone_test.py search)
   strength.png    every held-out test: the 206 drone frames of drone_test.py scan (its CSV) and the 24 satellite
                   tests of satellite_test.py holdout (its printed output, as tools/run.sh saves it)
@@ -28,6 +30,7 @@ import matplotlib  # noqa: E402
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt  # noqa: E402
 from matplotlib.colors import LinearSegmentedColormap  # noqa: E402
+from matplotlib.lines import Line2D  # noqa: E402
 from matplotlib.patches import Patch  # noqa: E402
 
 SMOOTH = float(os.environ.get("GRAIN_SMOOTH", "3.5"))   # display smoothing of grain.png, Cb px
@@ -62,6 +65,146 @@ def strips(path):
             "follows the frame number\n(XOR with the number of the block). Camera noise is new random noise in every "
             "frame and never comes back like this.", fontsize=9.5, color=INK2, va="top")
     fig.savefig(path, dpi=150, bbox_inches="tight")
+    plt.close(fig)
+
+
+ORDERS = {1: "XOR 1: neighbors swap", 3: "XOR 3: groups of 4 are reversed", 7: "XOR 7: groups of 8 are reversed",
+          15: "XOR 15: groups of 16 are reversed", 31: "XOR 31: groups of 32 are reversed"}
+
+
+def swap_order(path):
+    """The strip order of two frames 32 apart. No order is typed in: for each strip of the later frame the function
+    finds the strip of the earlier frame that holds the same numbers of the generator, and it stops if that is not
+    the order of the rule, mask = (F1 >> 5) XOR (F2 >> 5)."""
+    n0, ns = 8, 24            # the number that Add Grain gives the layer's first strip, and the strips shown
+
+    def sources(f1):
+        """for the strips 8..31 of frame f1 + 32: the number of the equal strip of frame f1, among 0..31"""
+        a = gen.raw_noise(f1, 0, -32 * n0, 0, 32 * (n0 + ns), 2).reshape(2, n0 + ns, 32, 3)
+        b = gen.raw_noise(f1 + 32, 0, 0, 0, 32 * ns, 2).reshape(2, ns, 32, 3)
+        out = []
+        for j in range(ns):
+            hit = [i for i in range(n0 + ns) if np.array_equal(a[:, i], b[:, j])]
+            assert len(hit) == 1, (f1, j, hit)
+            out.append(hit[0])
+        return out
+
+    steps = []                # (frame index of the block boundary, mask, first frame, sources) for 16 boundaries
+    for b in range(16):
+        f1 = 32 * b + 5
+        s = sources(f1)
+        assert {(j + n0) ^ i for j, i in enumerate(s)} == {b ^ (b + 1)}, (b, s)
+        steps.append((32 * (b + 1), b ^ (b + 1), f1, s))
+    assert [m for _, m, _, _ in steps] == [1, 3, 1, 7, 1, 3, 1, 15, 1, 3, 1, 7, 1, 3, 1, 31]
+
+    def text_ink(col):        # white or dark text, whichever has more contrast on this fill
+        lin = [c / 12.92 if c <= 0.04045 else ((c + 0.055) / 1.055) ** 2.4 for c in col[:3]]
+        lum = 0.2126 * lin[0] + 0.7152 * lin[1] + 0.0722 * lin[2]
+        return "white" if 1.05 / (lum + 0.05) > (lum + 0.05) / 0.0597 else INK
+
+    w, h = 12.5, 9.15
+    left, right, x0 = 2.85 / w, 1 - 0.25 / w, 0.25 / w
+    fig = plt.figure(figsize=(w, h))
+    head = dict(fontsize=11.5, color=INK, weight="bold", va="center")
+    fig.text(x0, (h - 0.30) / h, "Add Grain: after 32 frames the same grain comes back with its strips in a new "
+             "order", fontsize=14, color=INK, weight="bold", va="center")
+    fig.text(x0, (h - 0.62) / h, "The new order is not always \"neighbors swap\". It depends on where the two "
+             "frames are in the count of frames.", fontsize=11, color=INK2, va="center")
+
+    # ---- 1: which order applies
+    fig.text(x0, (h - 1.15) / h, "1. Which order?  Two frames 32 apart have one block boundary between them, and "
+             "that boundary sets the order.", **head)
+    ax = fig.add_axes([left, (h - 3.75) / h, right - left, 2.3 / h])
+    for k in range(1, 6):
+        ax.axhline(k, color=GRID, lw=0.8, zorder=0)
+    for x, m, _, _ in steps:
+        k = int(round(np.log2(m + 1)))
+        col = BLUE if m == 1 else ORANGE
+        ax.vlines(x, 0, k, color=col, lw=2.2, zorder=2)
+        ax.plot([x], [k], "o", ms=9, color=col, mec="white", mew=1.5, zorder=3)
+        ax.text(x, k + 0.27, str(m), ha="center", va="bottom", fontsize=10.5, color=INK)
+    for b in range(16):
+        ax.text(32 * b + 16, 0.33, ("block %d" if b == 0 else "%d") % b, ha="center", va="center", fontsize=8.5,
+                color=INK2)
+    ax.set_xlim(0, 530)
+    ax.set_ylim(0, 6.05)
+    ax.set_xticks(range(0, 513, 32))
+    ax.set_yticks(range(1, 6))
+    ax.set_yticklabels([ORDERS[2 ** k - 1] for k in range(1, 6)], color=INK, fontsize=10.5)
+    ax.tick_params(axis="y", length=0, pad=8)
+    ax.tick_params(axis="x", labelsize=9.5)
+    ax.spines["left"].set_visible(False)
+    ax.set_xlabel("frame index of the block boundary  (a block is 32 frames: frames 0-31 are block 0, frames 32-63 "
+                  "are block 1, and so on)", fontsize=10, color=INK2)
+    ax.legend(handles=[Line2D([], [], marker="o", ls="", ms=9, color=BLUE, mec="white", mew=1.5,
+                              label="neighbors swap: at every second boundary only"),
+                       Line2D([], [], marker="o", ls="", ms=9, color=ORANGE, mec="white", mew=1.5,
+                              label="a larger group is reversed: at all the other boundaries")],
+              loc="upper left", frameon=False, fontsize=10, handletextpad=0.2, borderaxespad=0.1, labelcolor=INK)
+
+    # ---- 2: what each order does
+    fig.text(x0, (h - 4.75) / h, "2. What each order does.  The number in a strip of the later frame says which "
+             "strip of the earlier frame had that grain.", **head)
+    ax2 = fig.add_axes([left, (h - 8.55) / h, right - left, 3.5 / h])
+    ax2.set_xlim(-0.3, 33.0)
+    ax2.set_ylim(-0.2, 5.5)
+    ax2.axis("off")
+    ramp = plt.get_cmap("Greys")(np.linspace(0.16, 0.80, ns))
+    ch, dash = 0.60, (0, (3, 2))
+
+    def cell(n, yb, src):
+        if src >= n0:
+            ax2.add_patch(plt.Rectangle((n, yb), 0.92, ch, color=ramp[src - n0], lw=0))
+            ink = text_ink(ramp[src - n0])
+        else:                 # a strip number left of the layer: no grain of the earlier frame
+            ax2.add_patch(plt.Rectangle((n + 0.03, yb + 0.02), 0.86, ch - 0.04, fill=False, ec="#8a8a8a", lw=1,
+                                        ls=dash))
+            ink = INK2
+        ax2.text(n + 0.46, yb + ch / 2, str(src), ha="center", va="center", fontsize=9.5, color=ink)
+
+    def label(yb, first, second, col=None):
+        ax2.text(-0.95, yb + ch * 0.70, first, ha="right", va="center", fontsize=10.5, color=INK)
+        ax2.text(-0.95, yb + ch * 0.18, second, ha="right", va="center", fontsize=9.5, color=INK2)
+        if col:
+            ax2.plot([-0.5], [yb + ch * 0.70], "o", ms=7, color=col, clip_on=False)
+
+    yb = 4.42
+    for n in range(n0 + ns):
+        cell(n, yb, n)
+    label(yb, "the earlier frame", "its strips in order")
+    ax2.text(n0 / 2 - 0.04, yb + ch + 0.14, "left of the layer: no picture", ha="center", va="bottom", fontsize=9.5,
+             color=INK2)
+    ax2.text(n0 + 0.05, yb + ch + 0.14, "the layer's strips, each 32 pixels wide. Add Grain gives the first one the "
+             "number 8, not 0.", ha="left", va="bottom", fontsize=9.5, color=INK2)
+    ax2.plot([n0 - 0.04, n0 - 0.04], [-0.15, yb + ch + 0.10], color=INK2, lw=1, zorder=0)
+    for r, m in enumerate((1, 3, 7, 15), 1):
+        yb = 4.42 - 1.08 * r
+        edge, _, f1, s = next(t for t in steps if t[1] == m)
+        col = BLUE if m == 1 else ORANGE
+        for j in range(ns):
+            cell(j + n0, yb, s[j])
+        label(yb, ORDERS[m], "frames %d \u2192 %d (boundary %d)" % (f1, f1 + 32, edge), col)
+        yl = yb - 0.13
+        for g in range(0, n0 + ns, m + 1):           # one bracket under each group that is reversed
+            g0, g1 = g + 0.07, g + m + 0.85
+            if g1 <= n0:
+                continue
+            if g0 < n0:                              # a group that starts left of the layer
+                ax2.plot([g0, g0, n0 - 0.04], [yl + 0.09, yl, yl], color=col, lw=1.6, ls=dash)
+                ax2.plot([n0 - 0.04, g1, g1], [yl, yl, yl + 0.09], color=col, lw=1.6)
+                ax2.text(n0 - 0.35, yb + ch / 2, "these 8 strips get grain that\nthe earlier frame did not show",
+                         ha="right", va="center", fontsize=9.5, color=INK2, linespacing=1.25)
+            else:
+                ax2.plot([g0, g0, g1, g1], [yl + 0.09, yl, yl, yl + 0.09], color=col, lw=1.6)
+    for r in range(5):
+        ax2.text(n0 + ns + 0.1, 4.42 - 1.08 * r + ch / 2, "...", ha="left", va="center", fontsize=11, color=INK2)
+    fig.text(x0, (h - 8.72) / h, "The layer is the picture that the effect is on. A dashed box is a strip number "
+             "left of the layer. The rule: strip n of the later frame holds the grain of strip n XOR mask\nof the "
+             "earlier frame, and the mask is (block of the earlier frame) XOR (block of the later frame). Drawn "
+             "from the generator, tools/addgrain_noise.py: for each\nstrip of the later frame, the tool finds the "
+             "strip of the earlier frame with the same numbers.", fontsize=9.5, color=INK2, va="top",
+             linespacing=1.35)
+    fig.savefig(path, dpi=150, bbox_inches="tight", facecolor="white")
     plt.close(fig)
 
 
@@ -239,6 +382,7 @@ def main():
     a = ap.parse_args()
     os.makedirs(a.outdir, exist_ok=True)
     strips(os.path.join(a.outdir, "strips.png"))
+    swap_order(os.path.join(a.outdir, "swap_order.png"))
     if a.search:
         offsets(a.search, os.path.join(a.outdir, "offsets.png"))
     if a.scan and a.holdout:
