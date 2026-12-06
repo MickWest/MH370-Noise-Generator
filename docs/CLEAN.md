@@ -275,7 +275,9 @@ What this section lists: where the cleaning is still imperfect, and how much of 
 - Rounding to whole 8-bit levels adds a little fine noise in luma and Cr, where the grain is under a level or two.
 - The responses at the bright end rest on few flat pixels: of the fit's pixels, 0.8 % lie nearest the bin at
   position 112 and 0.15 % nearest the bin at 270 (two of the 9 positions where the response is measured).
-- Only frames 0-1488 (the first 62 s) were done.
+- Only frames 0-1488 (the first 62 s) were done. The frames after them are replays of parts of frames 0-1488, with
+  the grain of the frames that they copy ([`METHOD.md`](METHOD.md#how-much-of-each-video-is-tested)). The slow
+  replays could be cleaned with the grain of their source frames; that was not done.
 - No After Effects script is needed for the cleaning. The Python generator gives Add Grain's own numbers (normalized
   cross-correlation, NCC, 0.949-0.977 against After Effects renders, where 1 means the same up to brightness and
   contrast; [`EXPECTED.md`](EXPECTED.md), step 1). And the subtraction must be made per channel, with an amount that

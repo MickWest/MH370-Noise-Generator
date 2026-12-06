@@ -307,8 +307,10 @@ same strip and XOR 1, frames 32 apart, all frames.
   all 46 blocks it is +0.073 in the blocks where the rule's order is XOR 1, +0.036 where it is XOR 3, +0.026 for XOR
   7, and +0.014 for the larger masks. A likely cause, which we did not test: the grain that survives the compression
   is blurred over a good part of a strip, so each strip holds some of its neighbor's noise.
-- **The zoomed replays** (frames 1489-3281) give no repeat at this strip width. If the grain was enlarged there with
-  the picture, its strips are wider, and this test does not look for them.
+- **The frames after 1488** (replays and black frames) give no repeat. The replays carry the grain of the frames
+  that they copy ([`METHOD.md`](METHOD.md#how-much-of-each-video-is-tested)): enlarged 1.36 or 6 times, so its strips
+  are wider, or held for 5 or 20 frames, so that frames 32 apart do not hold frames 32 apart of the first part. This
+  test does not look for either.
 - **The render control is small:** 48 frames that were never scaled or compressed, with the mask 1 only: 16 frame
   pairs, and 8 with the residual in time.
 - **No test with planted grain was made for this tool.** Entry 1 has one for the generator test. The two copies that

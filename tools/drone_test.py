@@ -29,7 +29,7 @@ import addgrain_noise as gen  # noqa: E402
 from common import VIDEOS, check_file, decode_yuv, dog, ncc  # noqa: E402
 
 CROP = (81, 5, 478, 350)            # Cb plane: x, y, w, h
-LAST = 1488                         # end of the first (normal-zoom) section
+LAST = 1488                         # end of the first section (after it: replays, docs/METHOD.md)
 BAND = (0.6, 2.5)
 
 

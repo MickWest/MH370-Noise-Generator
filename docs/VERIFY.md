@@ -85,8 +85,8 @@ needs only After Effects.
    [`aftereffects/drone_grain_clean.jsx`](../aftereffects/drone_grain_clean.jsx)
    ([`docs/AE_TEST.md`](AE_TEST.md) says how). Report your version of After Effects and the summary that each script
    writes, and compare with our numbers on that page. Look at the comps "LOOK 1" and "CLEAN" at frames of your own
-   choice in frames 0-1488 (after frame 1488 the video is zoomed replays, and the comps show it as it is). Better
-   still, build the comparison yourself in After Effects, with settings that you choose.
+   choice in frames 0-1488 (the frames after 1488 are replays and black frames, and the comps show them as they
+   are). Better still, build the comparison yourself in After Effects, with settings that you choose.
 
 ## Report form
 

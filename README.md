@@ -211,10 +211,12 @@ It does not show:
 - **Whether the scenes under the grain were real or rendered.** A synthetic grain layer and one edited frame show
   that the published files went through a compositor; other evidence (the stock explosion and the stock clouds)
   addresses the scenes.
-- **The rest of each video.** The drone video after frame 1488 is a set of zoomed replays. The tests with the
-  generator were not run on it. The strip test with no generator (added on 4 December 2026) was: in the stated form
-  it finds no repeat there (+0.004 at 32 frames, against +0.006 and +0.002 at 31 and 33). In the satellite video
-  after picture 203 (of about 410) the fixed model (one strip size and angle for the whole video) stops working; the
+- **The rest of each video.** The drone video after frame 1488 holds replays of parts of frames 0-1488 and black
+  frames. The replays carry the grain of the frames that they copy, enlarged or held with the picture
+  ([`docs/METHOD.md`](docs/METHOD.md#how-much-of-each-video-is-tested)). The tests with the generator were not run
+  on them. The strip test with no generator (added on 4 December 2026) was: in the stated form it finds no repeat
+  there (+0.004 at 32 frames, against +0.006 and +0.002 at 31 and 33). In the satellite video after picture 203
+  (of about 410) the fixed model (one strip size and angle for the whole video) stops working; the
   earlier pattern analysis saw the grain strips grow and turn there, but no model of that is fitted yet. (The direct
   comparison of the two videos, [`docs/SHARED.md`](docs/SHARED.md), reaches the later pictures with a free place.) At
   drone frames 1195 and 1196 the grain layer is 160 pixels away from its place, for one frame each; why is not known.
@@ -564,6 +566,7 @@ file.
 | [`tools/check_render.py`](tools/check_render.py) | Step 1c: the generator against After Effects renders |
 | [`tools/check_provenance.py`](tools/check_provenance.py), [`tools/stereo_check.py`](tools/stereo_check.py) | Step 2 |
 | [`tools/paste_check.py`](tools/paste_check.py), [`tools/drone_test.py`](tools/drone_test.py) | Step 3 |
+| [`tools/replays.py`](tools/replays.py) | What the drone video holds after frame 1488, and whose grain it carries there |
 | [`tools/strip_swap.py`](tools/strip_swap.py), [`data/strip_test.tsv`](data/strip_test.tsv), [`data/strip_test_distances.tsv`](data/strip_test_distances.tsv) | Step 3, with no generator: the strip order of frames 32 apart (or 64, 96 and so on), in the drone video, in a known render and in any other video; its results on the drone video, 21 other videos and the two control videos of an audit; and the drone video at 65 frame distances (75 rows) |
 | [`tools/satellite_test.py`](tools/satellite_test.py) | Step 4 |
 | [`tools/test_other_video.py`](tools/test_other_video.py), [`data/other_videos.tsv`](data/other_videos.tsv), [`data/other_videos_power.tsv`](data/other_videos_power.tsv) | The drone test on any other video, its results on 21 other videos with the source and the SHA-256 of each video copy, and the power check (the drone's grain planted in each) |

@@ -3,6 +3,29 @@
 Each entry: the date, what prompted the change, and what changed. Withdrawn or corrected claims stay listed here. See
 [`CONTRIBUTING.md`](CONTRIBUTING.md) for how to raise a challenge.
 
+## 2026-12-06: what the drone video holds after frame 1488
+
+- **Why.** The entry below says that frames 1489-3281 are "zoomed replays of the first part, and their grain was
+  enlarged with the picture", and six pages called them "zoomed replays". That holds for part of them only.
+- **Found.** A new tool, [`tools/replays.py`](tools/replays.py), checks samples of each part. Frames 1489-1505,
+  2584-2611 and 3132-3281 (195 frames) are black. Frames 1506-1628 show the first part again, enlarged 1.36 times,
+  at 0.4 times its speed. Frames 1646-2368 are close-ups of frames 0-1488, enlarged 6 times. Frames 2369-2583 and
+  2612-3131 show frames 1242-1284 and 1263-1288 again at their own size, each held for 5 or 20 frames. Every checked
+  replay frame carries the grain of the frame that it copies: NCC 0.882-0.991 with that frame, and -0.169 to 0.851
+  with the frames next to it, which share the scene but not the grain. So the reason that the entry below gives (the
+  grain was enlarged) holds for the enlarged replays. In the slow replays the grain is held with the picture.
+- **Changed.** "Zoomed replays" now reads "replays", with what they are or a link to it, in
+  [`README.md`](README.md), [`docs/AE_TEST.md`](docs/AE_TEST.md), [`docs/METHOD.md`](docs/METHOD.md),
+  [`docs/RESPONSES.md`](docs/RESPONSES.md) (entry 3, two places), [`docs/STRIP_TEST.md`](docs/STRIP_TEST.md) and
+  [`docs/VERIFY.md`](docs/VERIFY.md), and in the comments and one log line of
+  [`aftereffects/drone_grain_clean.jsx`](aftereffects/drone_grain_clean.jsx). A comment of
+  [`tools/drone_test.py`](tools/drone_test.py) said "normal-zoom"; the camera zooms inside frames 0-1488 too.
+  [`docs/METHOD.md`](docs/METHOD.md) has the list above with the numbers, and [`docs/CLEAN.md`](docs/CLEAN.md) says
+  why its cleaning stops at frame 1488. [`docs/AE_TEST.md`](docs/AE_TEST.md) said that 10 sampled frames were
+  "nearly uniform"; they are black frames. No number of a test changed, and the script works as before.
+- **Who checked.** A Claude agent wrote the tool and ran it on the drone video (PASS, about a minute). Frames
+  1629-1645 are not checked. No person has run the tool.
+
 ## 2026-12-06: the cleaning inside After Effects stops after frame 1488
 
 - **Why.** The author asked for a side-by-side video of the whole drone video, made from renders of the comp

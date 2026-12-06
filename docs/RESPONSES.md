@@ -256,9 +256,10 @@ of the masks for frames 32 apart, we first wrote on 4 December.
   video to within 0.004 (0.002 and 0.003; [`STRIP_TEST.md`](STRIP_TEST.md) has the digits, and what does not
   fit). Its result is right for the test that it ran, and the audit itself limits the result to that test. We do not
   dispute it.
-- **Its sentence holds for the second part of the video.** Frames 1489-3281 are zoomed replays, 55 % of all frames.
-  The strip test finds no repeat there (+0.004, +0.006, +0.002 at 32, 31 and 33 frames). The claim of this repository
-  is for frames 0-1488.
+- **Its sentence holds for the second part of the video.** Frames 1489-3281, 55 % of all frames, are replays of
+  parts of frames 0-1488 and black frames ([`METHOD.md`](METHOD.md#how-much-of-each-video-is-tested)). The strip
+  test finds no repeat there (+0.004, +0.006, +0.002 at 32, 31 and 33 frames). The claim of this repository is for
+  frames 0-1488.
 - **A strip correlation with no control proves little, because a scene gives one too.** The audit says that the
   strips of ordinary video correlate over 32 frames because they share the scene (pages 25 and 34), and that the high
   value for the same strip in the drone video comes from stretches where the picture stands still (pages 21 and 22).
@@ -321,7 +322,7 @@ of a frame pair, and then over the frame pairs.
 | Each frame minus its own 3 x 3 blur, in place of the mean of its neighbor frames | +0.085 | +0.033 | +0.033 |
 | XOR 1 for every frame pair | +0.183 | -0.006 | -0.002 |
 | All 3,282 frames | +0.161 | 0.000 | 0.000 |
-| Only the frames after 1488 (the zoomed replays) | +0.004 | +0.006 | +0.002 |
+| Only the frames after 1488 (replays and black frames) | +0.004 | +0.006 | +0.002 |
 | All five changes together: our copy of the audit's test | +0.017 | +0.013 | +0.013 |
 | The audit's own number (page 23; a mean over all single strips) | 0.015 | not reported | not reported |
 

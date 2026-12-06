@@ -247,14 +247,15 @@ Channel Mixer for the three gains. Linear Light adds 2 × (layer - 0.5), with no
 layers of classes 1-4 have luma track mattes, so that the layers add up to each class's gains. The comp is "CLEAN:
 the video minus Add Grain's noise".
 
-The comp subtracts the grain in frames 0-1488 only, the first 62 seconds. Frames 1489-3281 are zoomed replays of
-the first part: their grain was enlarged with the picture, so Add Grain's noise at its own size does not fit there,
-and subtracting it adds noise. We measured this on renders of the comp from before this limit, at every 20th frame,
-in the blue channel, with a band for blobs of the grain's size (a 1.5-pixel blur minus a 12-pixel blur). After the
-subtraction the band was smaller in all 75 sampled frames of 0-1488 (median 0.89 of the video's), and larger in all
-80 sampled frames of 1489-3281 that are not blank (median 1.16; 10 more are nearly uniform). The band holds scene
-detail too, so these ratios are not the share of grain removed. Since 6 December the comp shows frames 1489-3281 as
-they are.
+The comp subtracts the grain in frames 0-1488 only, the first 62 seconds. Frames 1489-3281 are replays of parts of
+frames 0-1488, and black frames ([`METHOD.md`](METHOD.md#how-much-of-each-video-is-tested)). The replays carry the
+grain of the frames that they copy, enlarged with the picture (1.36 or 6 times) or held with it for 5 or 20 frames.
+So Add Grain's noise for their own frame numbers does not fit there, and subtracting it adds noise. We measured this
+on renders of the comp from before this limit, at every 20th frame, in the blue channel, with a band for blobs of the
+grain's size (a 1.5-pixel blur minus a 12-pixel blur). After the subtraction the band was smaller in all 75 sampled
+frames of 0-1488 (median 0.89 of the video's), and larger in all 80 sampled frames of 1489-3281 that are not black
+(median 1.16; the other 10 are black). The band holds scene detail too, so these ratios are not the share of grain
+removed. Since 6 December the comp shows frames 1489-3281 as they are.
 
 The size of the fine detail on the check frames (standard deviation in levels of 255, median of 48 frames; the fine
 detail is clipped at ±24 levels here):

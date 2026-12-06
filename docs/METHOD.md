@@ -159,8 +159,26 @@ Two terms in the table: the satellite vertical offset (2074) is in left-eye pixe
 
 | Video | Tested | Not tested |
 |---|---|---|
-| Drone | Frames 0-1488 (1,489 of 3,282 frames): the first section, at normal speed | Frames 1489-3281: zoomed replays of the event; a model of their scale is open |
+| Drone | Frames 0-1488 (1,489 of 3,282 frames): the first section, at normal speed | Frames 1489-3281: replays of parts of frames 0-1488, and black frames (below) |
 | Satellite | Pictures 13-158 here, and to picture 203 in a second check (of pictures 0-410; the video's content ends at frame 1641) | Pictures after 203: the strips change width and angle; the right eye (the same picture again) |
+
+**What the drone video holds after frame 1488.** Replays of parts of frames 0-1488, and black frames. We found no new
+footage there. [`tools/replays.py`](../tools/replays.py) checks samples of each part (about a minute):
+
+- frames 1489-1505, 2584-2611 and 3132-3281 (195 frames): black, with luma 0 in the whole picture;
+- frames 1506-1628: the first part again, enlarged 1.36 times, at 0.4 times its speed (frame 1510 shows frame 400,
+  and frame 1610 shows frame 440);
+- frames 1646-2368: close-ups, parts of frames 0-1488 enlarged 6 times (the six that the tool checks show frames
+  430-919). Frames 1629-1645, between the two, are not checked;
+- frames 2369-2583: frames 1242-1284 again at their own size, each held for 5 frames;
+- frames 2612-3131: frames 1263-1288 again at their own size, each held for 20 frames.
+
+The replays carry the grain of the frames that they copy, enlarged with the picture or held with it. Each checked
+frame matches its source frame best, and its neighbor frames (which share the scene but not the grain) much less: the
+held pictures at NCC 0.882-0.981 (the source frames one before and one after: -0.169 to 0.588), the 1.36 x replay at
+0.959-0.967 (the source frames around it: 0.519-0.829), and the close-ups at 0.942-0.991 (0.061-0.851). So Add
+Grain's noise for the frame numbers 1489-3281 is not in those frames, and the tests do not use them. The slow
+replays could be tested, or cleaned, with the grain of their source frames; that was not done.
 
 Events that are measured but not explained: at drone frames 1195 and 1196 the grain layer sits 160 pixels to one side
 of its place (to the right, then to the left), for one frame each; frames 1193, 1194, 1197 and 1198 score lower
