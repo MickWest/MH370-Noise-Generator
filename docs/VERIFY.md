@@ -57,7 +57,8 @@ The claims exactly:
 ## Tasks
 
 **Who these tasks are for.** Tasks 2-4 need programming, and task 1 needs the skill of reading machine code.
-Task 6 needs no code: it is a careful search. Parts of task 5 need only a careful reading of these documents.
+Task 6 needs no code: it is a careful search. Parts of task 5 need only a careful reading of these documents. Task 7
+needs only After Effects.
 
 1. **Read the plug-in** (G1, G6), if the software license and the law where you live allow it (many places allow
    reading code for interoperability and research; check first). Find the tile restart, the seed formula, the generator, the Gaussian and how the
@@ -79,6 +80,12 @@ Task 6 needs no code: it is a careful search. Parts of task 5 need only a carefu
    the same noise picture with other strips)? Does any number in these documents lack support in a tool's output?
 6. **Search for earlier work** (G7). Any public description of the seed rule, of Add Grain's 32-picture repeat, or an
    earlier identification of this noise as Add Grain. Record the date and the exact words.
+7. **Run the check in After Effects** (G4). No code is needed, only After Effects. Run
+   [`aftereffects/drone_grain_test.jsx`](../aftereffects/drone_grain_test.jsx) in a new, empty project, and then
+   [`aftereffects/drone_grain_clean.jsx`](../aftereffects/drone_grain_clean.jsx)
+   ([`docs/AE_TEST.md`](AE_TEST.md) says how). Report your version of After Effects and the summary that each script
+   writes, and compare with our numbers on that page. Look at the comps "LOOK 1" and "CLEAN" at frames of your own
+   choice. Better still, build the comparison yourself in After Effects, with settings that you choose.
 
 ## Report form
 

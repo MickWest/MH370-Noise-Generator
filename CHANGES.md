@@ -3,6 +3,30 @@
 Each entry: the date, what prompted the change, and what changed. Withdrawn or corrected claims stay listed here. See
 [`CONTRIBUTING.md`](CONTRIBUTING.md) for how to raise a challenge.
 
+## 2026-12-05: the check inside After Effects, and the grain subtracted there
+
+- **Why.** The author asked for a check that runs inside After Effects alone, with controls for each setting of the
+  effect, and for the cleanest way to subtract the grain there. The strip pattern was how the grain was found; the
+  match with the generator, and its subtraction, are how it is checked. The checks so far used our Python copy of
+  the generator.
+- **Added.** [`docs/AE_TEST.md`](docs/AE_TEST.md) and two scripts.
+  [`aftereffects/drone_grain_test.jsx`](aftereffects/drone_grain_test.jsx) makes Add Grain's noise in After Effects,
+  measures its correlation with the drone video's fine detail, and changes one setting at a time. The stated setting
+  gives a median r of +0.740 over 211 frames; one frame or one seed away, and at every unrelated setting, the median
+  is between -0.043 and +0.010. All 41 rules, set before the first run, passed. Subtracting the stated grain makes
+  the fine detail smaller in 48 of 48 frames, and the grain of one frame later makes it larger in 48 of 48.
+  [`aftereffects/drone_grain_clean.jsx`](aftereffects/drone_grain_clean.jsx) scans the grain's settings (no setting
+  is better than the stated one by more than 0.0004 in r), then subtracts the grain from the color video with a gain
+  for each channel and each of 5 brightness classes. On 48 check frames, blue's fine detail falls from 8.15 to 5.14
+  levels of 255. The README now leads with the subtraction, with a figure that After Effects made, and
+  [`docs/VERIFY.md`](docs/VERIFY.md) has a task for people with After Effects.
+- **Found on the way.** Compressed file sizes do not show the grain in this test: with lossless PNG files, every
+  subtraction made the file larger, with the right grain and with the wrong one alike.
+- **Who checked.** A Claude agent wrote both scripts and ran them, quick and full, in After Effects 2025 on the
+  author's computer, through a local connection that lets it run scripts there. It checked the measure on cases with
+  a known answer, checked the comp against the arithmetic, and checked the page's numbers against the scripts' output
+  files. No person has run the scripts, and no reviewer has read the page.
+
 ## 2026-12-05: a figure of the strip order of two frames 32 apart
 
 - **Why.** The first figure of [`docs/ALGORITHM.md`](docs/ALGORITHM.md) counts from the first block of 32 frames. It

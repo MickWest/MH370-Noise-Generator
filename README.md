@@ -70,6 +70,21 @@ start at the first frame of the published video (see "Why + 36?" below), so the 
 possible starting points were tried on one drone frame. One fits: "video frame + 36". The other 2,047 stay at the level
 of chance. It is like finding the page of a book of random numbers at which the video starts to read.*
 
+**Look at it yourself, in After Effects.** The strip pattern of the first figure is how the grain was found. The
+check is the match with the generator, and the simplest form of that check needs no statistics: make Add Grain's
+noise in After Effects at these settings, and subtract it from the video. The blotches of grain disappear. The noise
+of the next frame, subtracted the same way, makes the frame noisier. Two After Effects scripts do this with no part
+of our Python ([`docs/AE_TEST.md`](docs/AE_TEST.md)). The first measures the match and changes one setting at a time:
+one frame or one seed away, the match is gone, and all 41 of its rules, set before the first run, passed. The second
+subtracts the grain from the color video, with gains fitted on some frames and checked on others.
+
+![The video's fine detail, Add Grain's noise, the difference, and a control, all made in After Effects](docs/figures/ae_test_frame620.jpg)
+
+*Drone frame 620, as After Effects draws it. 1: the frame's fine detail (each pixel minus the mean of the 8 frames
+before and the 8 after, blue channel, contrast raised). 2: Add Grain's noise, made in After Effects with Random Seed
+0, blurred. 3: panel 1 minus panel 2: the blotches are gone, and the moving airliner, orbs and contrails stay. 4:
+panel 1 minus the noise of one frame later: noisier than panel 1.*
+
 ## How strong is this?
 
 **Astronomically strong. The match cannot be a coincidence.** The generator's setting was fixed first, on a small
@@ -223,6 +238,13 @@ The checks:
 
 The page shows the videos and the method, and links to the shake repository, where the grain-free video is also
 stabilized. Tool: [`tools/clean_drone.py`](tools/clean_drone.py).
+
+The same can be done inside After Effects, with Add Grain itself in place of our generator:
+[`aftereffects/drone_grain_clean.jsx`](aftereffects/drone_grain_clean.jsx) subtracts the grain with a gain for each
+color channel and each of 5 brightness classes, fitted on 48 frames and checked on 48 others. On the check frames the
+blue channel's fine detail falls from 8.15 to 5.14 levels of 255 (60 % of its variance), and what remains no longer
+follows the grain (r +0.013). A scan of the grain's settings in the same script finds none that beats the stated
+settings by more than 0.0004 in r ([`docs/AE_TEST.md`](docs/AE_TEST.md)).
 
 ![Drone frame 620 before and after the grain is taken out](docs/figures/clean_frame_620.png)
 
@@ -439,8 +461,10 @@ Most of the analysis, code, figures and text were produced by AI coding agents, 
   blind test.
 - **Claude**, in three reviewer roles (a reporter new to the case, an interested non-specialist, and a critic who argues
   that the videos are authentic), reviewed the draft; [`CHANGES.md`](CHANGES.md) lists what changed.
-- **The author** chose the questions, ran After Effects for the renders (the agents cannot start desktop programs),
-  made the decisions recorded here, and reviewed the results.
+- **The author** chose the questions, ran After Effects for the renders of November 2026 (then the agents could not
+  start desktop programs), made the decisions recorded here, and reviewed the results.
+- **Claude** wrote the two After Effects scripts of [`docs/AE_TEST.md`](docs/AE_TEST.md) on 5 December 2026 and ran
+  them itself in the author's After Effects 2025, through a local connection that lets an agent run scripts there.
 
 **The outside check.** Alex Boge (DrestinBlack on GitHub, who also reported issue 1) directed two AI assistants
 (Claude and ChatGPT), each with its own code, to test the published predictions without our generator, and published
@@ -521,6 +545,7 @@ file.
 | [`docs/SHARED.md`](docs/SHARED.md), [`tools/shared_noise.py`](tools/shared_noise.py) | Whether the drone and the satellite videos use the same noise, the direct comparison, and the tool that makes its numbers |
 | [`docs/videos/`](docs/videos/) | Three videos of the direct comparison: [all 192 pairs](docs/videos/shared_noise_pairs.mp4), [the same with the generator's prediction](docs/videos/shared_noise_pairs_predicted.mp4), [a step-by-step explanation](docs/videos/shared_noise_explainer.mp4) |
 | [`docs/CLEAN.md`](docs/CLEAN.md), [`tools/clean_drone.py`](tools/clean_drone.py), [`data/drone_palette_curve.csv`](data/drone_palette_curve.csv) | The drone video with its grain subtracted: the method, the videos, the checks, FatPhil's compression test, and the measured color ramp |
+| [`docs/AE_TEST.md`](docs/AE_TEST.md), [`aftereffects/drone_grain_test.jsx`](aftereffects/drone_grain_test.jsx), [`aftereffects/drone_grain_clean.jsx`](aftereffects/drone_grain_clean.jsx) | The check inside After Effects alone: the drone video against Add Grain's own noise, each setting changed alone, and the grain subtracted from the color video |
 | [`docs/STEREO.md`](docs/STEREO.md) | How YouTube made the stereo satellite video from the 2D one |
 | [`docs/PROVENANCE.md`](docs/PROVENANCE.md), [`docs/provenance_check_2026-11-28.json`](docs/provenance_check_2026-11-28.json) | Where the videos come from, how that was checked, and the record |
 | [`docs/SITREC.md`](docs/SITREC.md) | A guide to Sitrec's Noise Pattern Detection view |
