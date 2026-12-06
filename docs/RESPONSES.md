@@ -1,6 +1,6 @@
 # Responses to public criticism
 
-Each entry quotes a public post about this work, with its link and its date, and answers it with numbers and the
+Each entry quotes a public post about this work, or sums it up, with its date, and answers it with numbers and the
 work that it led to. New work that a criticism led to is in this repository, so that anyone can repeat it. A
 correction that a criticism leads to is also listed in [`../CHANGES.md`](../CHANGES.md). To raise a criticism here, see
 [`../CONTRIBUTING.md`](../CONTRIBUTING.md).
@@ -492,3 +492,252 @@ The work: [`../tools/strip_swap.py`](../tools/strip_swap.py), [`STRIP_TEST.md`](
 [`../data/strip_test.tsv`](../data/strip_test.tsv),
 [`../data/strip_test_distances.tsv`](../data/strip_test_distances.tsv), the exact strip order in
 [`ALGORITHM.md`](ALGORITHM.md), and the entry of 4 December 2026 in [`../CHANGES.md`](../CHANGES.md).
+
+## 4. "Hard-coded" settings of the drone test
+
+A post on X of 6 December 2026 lists the settings of the drone test and asks whether it reads the code right. The
+post is in a thread that also quotes the audit of entry 3. Its points, in our words (we do not link the post here):
+
+1. `tools/run.sh` does not run [`tools/test_other_video.py`](../tools/test_other_video.py), and
+   [`tools/compare_expected.py`](../tools/compare_expected.py) does not grade the other videos. (A post of 5 December
+   in the same thread said that `run.sh` "scrubs" the tests on other videos.)
+2. [`tools/drone_test.py`](../tools/drone_test.py) searches frame 994 only, and fits its filter of 75 values on
+   frames 994 and 1026.
+3. The code changes almost every hour.
+4. The test uses one color plane of low resolution (Cb), smooths it heavily, and sets by hand the frame (994), the
+   scale (2/3), the offset (36) and the frames (0-1488, the first half of the video).
+5. The After Effects scripts came on 5 December, five days after the video was called synthetic.
+6. The post of 5 December said that this repository calls a frame a match when 1 of its 44 strips matches. The new
+   post agrees that this was too simple.
+
+### In short
+
+**What the post gets right.** Points 1 and 2, and part of point 4. Each setting of the drone test was one choice, and
+the tools gave no way to change most of them. `run.sh` did not run the test on other videos, and nothing graded it.
+The search read 100 rows of the frame that were fixed in the code, and the scan fitted its filter on two frames that
+were fixed in the code. Before this post we had not run the public search on other frames, and it has a weakness that
+we did not know: where the airliner is in those 100 rows, the search loses offset 36 (2 of 14 frames) or finds it by
+a small margin (4 of 14).
+
+**What is new.** Each setting is now an option of the tool, and `run.sh` runs and grades the other videos. The runs
+below change one setting at a time:
+
+- **Frames.** Where the search reads the emptiest 100 rows of each frame, offset 36 is first of 2,048 offsets in 14
+  of 14 frames (every 100th frame).
+- **Fit frames.** Fitted on other frames, the 75 values give the published result: 206 of 206 held-out frames.
+- **Plane and band.** In Cr and in brightness the match is weaker, because the grain is 3 to 10 times weaker there,
+  and it is there: 199 and 200 of 206 frames in the scan. With no fine blur, or with a wider band, 206 of 206.
+- **Scale.** At a wrong layer scale no offset stands out.
+- **Other videos.** The graded step, on our copies of the 21 videos: no match in 21 of 21, as in entry 1, and the
+  drone video through the same scaling keeps offset 36.
+
+**What does not change: the 75 values cannot make a match.** They describe how the grain shows in the video: its
+blur, and how much each of the generator's three channels moves Cb. They are fitted on two frames and then frozen.
+Fitted at offset 36 they score a median of 0.167 on 206 other frames. Fitted in the same way at a wrong offset (37,
+100 or 1000), they fit their two frames near the level of chance (0.018 to 0.024; 75 values fitted to random numbers
+give about 0.016 on these 296,360 values) and score about 0 on the 206 other frames (medians -0.001 to 0.007). And
+the search, which finds offset 36, fits 3 values for each offset, the same for all 2,048 offsets.
+
+### Point by point
+
+**1. The other videos were not in `run.sh`, and nothing graded them. Right.** No version of `tools/run.sh` has run
+`tools/test_other_video.py` (`git log -p -- tools/run.sh`), and [`EXPECTED.md`](EXPECTED.md) said "not in
+`tools/run.sh`". So the tool was not taken out ("scrubs"); it was never in. But a reader who ran `run.sh` got no test
+on another video and no grade, and that was a gap. The results on the 21 videos were in
+[`../data/other_videos.tsv`](../data/other_videos.tsv) and in entry 1.
+
+New: `bash tools/run.sh other [VIDEO ...]` runs the drone video through the same scaling and encoding as the other
+videos, then each video given (by default every file in `videos/other/`).
+[`tools/compare_expected.py`](../tools/compare_expected.py) grades each output. The drone must give offset 36 (NCC
+0.116, within 0.010). Any other video must give no match: offset 36 not first, and the best offset below 0.06 (the 21
+videos of entry 1 gave 0.022 to 0.040). The step is part of `bash tools/run.sh long` and of the GitHub workflow. The
+21 videos are not in this repository (they belong to their makers), so on GitHub the step runs the drone only. We ran
+it on our copies of all 21 (below).
+
+**2. One frame for the search, two frames for the filter. Right.** Frame 994 was the default of `--frame`, so a
+reader could give another frame. But the search read crop rows 100-200, fixed in the code, and the scan's two fit
+frames were fixed in the code. New options: `search --frame` takes a list of frames (each one is searched alone), and
+`search --rows` takes other rows, or `auto`: the 100 rows with the smallest residual, which are the emptiest sky (the
+rule looks at the frame only, not at any prediction). `scan --fit` takes other fit frames.
+
+**3. "Almost every hour". Not right.** The repository has 30 commits in the 9 days from 28 November to 6 December, at
+most 6 in a day. The three files that compute the drone test,
+[`tools/addgrain_noise.py`](../tools/addgrain_noise.py), [`tools/common.py`](../tools/common.py) and
+[`tools/drone_test.py`](../tools/drone_test.py), are those of the first commit; the two later commits to them changed
+one comment each. The other commits added tests, pages and answers to criticism, and [`../CHANGES.md`](../CHANGES.md)
+lists each one. This entry adds options to `drone_test.py`. With no option it computes what it computed before: the
+search on frame 994 and the scan give the published numbers again.
+
+**4. The settings.** Three of the six are choices of the test: the frame, the plane and the band-pass. The runs below
+change each one. Three are not choices:
+
+- **The scale 2/3** was measured on the video, from the width of the noise strips (21.33 pixels = 32 x 2/3,
+  [`METHOD.md`](METHOD.md)), and it is what a 1920 x 1080 layer in a 1280 x 720 video gives. No step searches or fits
+  it. New: `--grain-px` sets another scale (below).
+- **The offset 36** is the output of the search: the best of 2,048 offsets, each with the same freedom. The camera
+  shake of the same video gives frame 36 too, from the motion and with no grain
+  (https://github.com/MickWest/MH370x-Camera-Shake).
+- **Frames 0-1488** are the first section of the video at normal speed. After it come black frames and replays of
+  parts of frames 0-1488, which carry the grain of the frames that they copy
+  ([`METHOD.md`](METHOD.md#how-much-of-each-video-is-tested); [`tools/replays.py`](../tools/replays.py) checks it).
+  So Add Grain's noise for the frame numbers 1489-3281 is not in those frames. New: the two slow replays were cleaned
+  with the grain of their source frames ([`CLEAN.md`](CLEAN.md#the-slow-replays)). With nothing fitted on the
+  replays, that grain takes 75 % of the variance of their fine detail away, and a wrong grain adds to it in 69 of 69
+  held pictures.
+
+**"Heavily smoothed": not right.** The band-pass is a Gaussian blur of 0.6 Cb pixels minus a blur of 2.5 Cb pixels.
+It takes the scene away and keeps the fine detail. New: `--band` sets another band-pass (below).
+
+**Cb: right, and the reason.** The video is false color, and the grain went on before the color ramp. So one unit of
+grain moves Cb 3.4 to 3.8 times as far as Cr, and 8.2 to 9.6 times as far as brightness
+([`EXPECTED.md`](EXPECTED.md), row `fit` of the cleaning: Cb -83.8 / -67.5 / -64.4 levels for each unit of grain at
+three places on the ramp, Cr +24.4 / +18.0 / +17.0, brightness -9.7 / -8.2 / -6.7). Cb has half the resolution of the
+brightness (640 x 360), because the file stores color at half resolution. New: `--plane Y` or `Cr` (below).
+
+**5. The After Effects scripts. Right about the date, not about what came before.** The test inside After Effects,
+[`aftereffects/drone_grain_test.jsx`](../aftereffects/drone_grain_test.jsx), came on 5 December (commit `c8bcbe4`), 7
+days after the repository was published on 28 November. The first commit already had
+[`aftereffects/make_renders.jsx`](../aftereffects/make_renders.jsx), the render samples that it made, and
+[`tools/check_render.py`](../tools/check_render.py): the generator against renders of After Effects itself (step 1 of
+the README, NCC 0.949 to 0.977).
+
+**6. "1 of 44 strips". Withdrawn by the post.** No test here calls a frame a match from one strip. The search
+compares the whole crop (478 x 100 Cb pixels) with the prediction for each offset. The strip test takes the mean over
+every strip of every frame pair ([`STRIP_TEST.md`](STRIP_TEST.md)).
+
+### The new runs
+
+All with [`tools/drone_test.py`](../tools/drone_test.py) on the drone video in `videos/`, on 6 December 2026 (numpy
+2.4.6, OpenCV 5.1.0). Each run changes one setting and keeps the others. The outputs are not in the repository; the
+commands at the end of this entry make them again.
+
+**The search on 14 frames** (`search --frame 100,200,...,1400`: every 100th frame, chosen before the runs). Each
+frame is searched alone, over all 2,048 offsets, each with its own 3 weights and shift. The residual SD is the
+standard deviation of what the search reads, in gray levels: about 0.8 in empty sky, more where the airliner or its
+contrail is in the rows. The emptiest rows are the 100 rows with the smallest residual SD (`--rows auto`).
+
+| Frame | Rows 100-200: residual SD | Offset 36 | Best other offset | Rank of 36 | Emptiest rows | Residual SD | Offset 36 | Best other offset | Rank of 36 |
+|---:|---:|---:|---:|---:|---|---:|---:|---:|---:|
+| 100 | 0.95 | 0.101 | 0.036 | 1 | 0-100 | 0.76 | 0.058 | 0.034 | 1 |
+| 200 | 1.00 | 0.093 | 0.033 | 1 | 50-150 | 0.89 | 0.111 | 0.035 | 1 |
+| 300 | 1.44 | 0.081 | 0.032 | 1 | 0-100 | 0.86 | 0.113 | 0.034 | 1 |
+| 400 | 2.38 | 0.039 | 0.034 | 1 | 0-100 | 0.80 | 0.110 | 0.032 | 1 |
+| 500 | 3.56 | 0.032 | 0.037 | 3 | 0-100 | 0.75 | 0.121 | 0.032 | 1 |
+| 600 | 4.74 | 0.040 | 0.038 | 1 | 250-350 | 0.75 | 0.163 | 0.029 | 1 |
+| 700 | 0.83 | 0.119 | 0.032 | 1 | 0-100 | 0.77 | 0.110 | 0.033 | 1 |
+| 800 | 3.00 | 0.043 | 0.038 | 1 | 250-350 | 0.80 | 0.130 | 0.034 | 1 |
+| 900 | 4.15 | 0.034 | 0.031 | 1 | 25-125 | 0.97 | 0.106 | 0.034 | 1 |
+| 1000 | 0.81 | 0.121 | 0.033 | 1 | 0-100 | 0.74 | 0.097 | 0.030 | 1 |
+| 1100 | 5.75 | 0.010 | 0.030 | 1,859 | 250-350 | 0.85 | 0.126 | 0.035 | 1 |
+| 1200 | 3.04 | 0.045 | 0.028 | 1 | 25-125 | 0.72 | 0.160 | 0.032 | 1 |
+| 1300 | 0.79 | 0.140 | 0.034 | 1 | 0-100 | 0.76 | 0.140 | 0.031 | 1 |
+| 1400 | 1.72 | 0.051 | 0.033 | 1 | 0-100 | 0.73 | 0.101 | 0.035 | 1 |
+
+With rows 100-200, offset 36 is first in 12 of 14 frames. In frames 400, 600, 800 and 900 its lead is small (0.002 to
+0.005), and in frames 500 and 1100 it loses (rank 3 and rank 1,859). In seven frames the residual SD in rows 100-200
+is 2.4 to 5.8, and we looked at each: the airliner is in those rows. They are the six weak frames and frame 1200,
+where offset 36 wins at 0.045 against 0.028. In the other seven frames (SD 0.79 to 1.72) it wins at 0.051 to 0.140.
+In the emptiest rows of the same 14 frames, offset 36 is first in 14 of 14, at 0.058 to 0.163, against 0.029 to 0.035
+for the best other offset. The published search (frame 994, rows 100-200, residual SD 0.77) is one of the clean
+cases.
+
+**The scan with other settings** (`scan`): the 75 values fitted on two frames and frozen, then 206 other frames
+scored at the offset and at five control offsets (one frame off, and 32 and 64 frames off).
+
+| Run | Fit on its two frames (NCC) | Held-out frames: median NCC (lowest to highest) | Above all five controls | Controls: medians |
+|---|---:|---|---:|---|
+| As published: Cb, band 0.6-2.5, fit 994 and 1026, offset 36 | 0.323 | 0.167 (0.027 to 0.394) | 206 of 206 | -0.012 to +0.017 |
+| Fit on frames 300 and 332 | 0.218 | 0.166 (0.027 to 0.399) | 206 of 206 | -0.011 to +0.016 |
+| Fit on frames 1300 and 1332 | 0.358 | 0.166 (0.026 to 0.400) | 206 of 206 | -0.012 to +0.016 |
+| Brightness (Y) in place of Cb | 0.127 | 0.050 (0.006 to 0.184) | 200 of 206 | -0.005 to +0.007 |
+| Cr in place of Cb | 0.162 | 0.089 (-0.006 to 0.203) | 199 of 206 | -0.007 to +0.014 |
+| No fine blur (band 0-2.5) | 0.250 | 0.135 (0.021 to 0.314) | 206 of 206 | -0.009 to +0.014 |
+| A wider band (0-6) | 0.486 | 0.245 (0.044 to 0.524) | 206 of 206 | -0.026 to +0.017 |
+| Fitted at offset 37 (wrong) | 0.024 | 0.007 (-0.015 to 0.037) | 0 of 206 | +0.000 to +0.127 |
+| Fitted at offset 100 (wrong) | 0.018 | -0.001 (-0.017 to 0.015) | 28 of 206 | +0.000 to +0.004 |
+| Fitted at offset 1000 (wrong) | 0.021 | -0.000 (-0.018 to 0.019) | 31 of 206 | -0.001 to +0.001 |
+
+- **The fit frames do not matter.** Fitted on frames 300 and 332, or on 1300 and 1332, the scan gives 206 of 206 and
+  a median of 0.166, as with 994 and 1026 (0.167).
+- **Brightness and Cr** hold less of the grain, and the scan finds it there too, at a lower level: medians 0.050 and
+  0.089, above all five controls in 200 and 199 of 206 frames.
+- **The band-pass** is not tuned to the result. With no fine blur the median is 0.135. A wider band gives 0.245, more
+  than the published 0.167. Both give 206 of 206.
+- **The overfit control.** Fitted at a wrong offset, the 75 values fit their two frames near the level of chance
+  (0.018 to 0.024) and score about 0 on the 206 other frames (medians -0.001 to 0.007). Above all five controls: 0,
+  28 and 31 frames, where chance alone gives about 1 in 6 (34 frames). So the filter does not make a match where the
+  noise is wrong.
+
+One number of the control at offset 37 needs a word. The filter fitted at offset 37 scores a median of 0.127 at
+offset 36, the true offset. Our reading, an inference that we did not test: the 75 values describe how the grain
+shows, not which grain it is, and each frame of the video holds a little of its neighbor frames' grain. The filter
+fitted at 36 scores 0.017 and 0.008 at offsets 35 and 37, against -0.012 to 0.000 at the far controls. In After
+Effects' own render, one frame's noise against the next frame's noise gives -0.024 ([`AE_TEST.md`](AE_TEST.md)), so
+that small part comes from the video, not from the generator. In this reading, the small part of the grain of offset
+37 in each frame gives the filter the shape of the response, and the shape then finds the grain of offset 36. In
+every reading, the match is at offset 36: the filter fitted at 37 scores 0.007 at 37.
+
+**The search in the other planes and at other layer scales:**
+
+| Search | Frames | Offset 36 first | Offset 36: NCC | Best other offset: NCC | Where offset 36 is not first |
+|---|---|---:|---|---|---|
+| Cr, emptiest rows | 100, 300, 500, 700, 900, 994, 1100, 1300 | 8 of 8 | 0.039 to 0.070 | 0.033 to 0.039 | none |
+| Brightness (Y), emptiest rows | 100, 300, 500, 700, 900, 994, 1100, 1300 | 7 of 8 | 0.023 to 0.051 | 0.033 to 0.040 | frame 900: rank 138 |
+| Layer at 100 % (2 grain px for each Cb px), rows 100-200 | 994, 700 | 0 of 2 | 0.013 to 0.014 | 0.036 to 0.039 | frame 994: rank 1,800; frame 700: rank 1,701 |
+| Layer at 1/2 (4 grain px for each Cb px), rows 100-200 | 994, 700 | 0 of 2 | 0.016 to 0.021 | 0.030 | frame 994: rank 127; frame 700: rank 865 |
+
+In Cr the search finds offset 36 in 8 of 8 frames, with a lead of 0.006 to 0.035. In brightness it is weak: first in
+7 of 8, with a lead of 0.005 to 0.016, and it loses in frame 900. Brightness holds 8 to 10 times less grain than Cb,
+and the search reads 100 rows, not the 310 rows of the scan. At a wrong layer scale no offset stands out in either
+frame: the best offset is at a chance value, and offset 36 is far down the list.
+
+**The other videos** (`bash tools/run.sh other`, on our copies of the 21 videos of entry 1, each at the frame of its
+row in [`../data/other_videos.tsv`](../data/other_videos.tsv), and the drone video through the same scaling and
+encoding):
+
+The comparison of step 5 graded all 22 outputs PASS, and none FAIL. The drone video through the scaling and encoding
+gives offset 36 at 0.116, the next best offset 0.034. Each of the 21 other videos gives no match: offset 36 is not
+first, and the best offset is at 0.022 to 0.040, with the next best within 0.007 of it. Each of the 21 repeats its
+row of the table: the same best offset and the same two values to three decimals (21 of 21).
+
+### The limits
+
+- **These runs came after the post, with the published result known.** The frames (every 100th) and the settings of
+  each run were set before the runs. The rule for the emptiest rows was written after a first check of the same day
+  had shown where rows 100-200 fail. Every one of the 2,048 offsets reads the same rows, so the rule cannot favor one
+  offset.
+- **The rule for the emptiest rows is simple.** The pixels of the screen overlay are masked (set to 0). In the top
+  rows (0-100) 15.7 % of the pixels are masked, against 2.9 to 4.7 % in the bands from row 50 down. The zeros lower
+  the SD, so the rule leans to the top rows (it chose rows 0-100 in 8 of the 14 frames), where there is less grain to
+  read. In frame 100 those rows gave 0.058, against 0.101 in rows 100-200; we did not test why.
+- **14 frames for the search.** The scan scores 206 frames, but with the 75 values fitted once.
+- **Brightness is weak in the search** (above). The result does not rest on it.
+- **The reason for the 0.127 at offset 36** (above) is an inference.
+- **Nobody outside this project has run these.**
+
+### What this shows and does not show
+
+It shows that the match does not depend on frame 994, on the two fit frames, on the Cb plane or on the band-pass. It
+depends on the noise: at offset 36, with Random Seed 0, at the measured scale, the generator's grain is in the drone
+video, and at the other offsets, seeds and scales that we tried it is not. The one real weakness that the post led us
+to was the fixed rows of the search, which can hold the airliner. It shows that the 75 values do not make a match:
+fitted at a wrong offset, they fit at chance and find nothing. It does not show more than the README says about what
+the grain result means.
+
+The work: the options of [`tools/drone_test.py`](../tools/drone_test.py), the step `other` of
+[`tools/run.sh`](../tools/run.sh) and its grade in [`tools/compare_expected.py`](../tools/compare_expected.py), the
+cleaning of the slow replays in [`tools/clean_drone.py`](../tools/clean_drone.py) and [`CLEAN.md`](CLEAN.md), and the
+entry of 6 December 2026 in [`../CHANGES.md`](../CHANGES.md). To repeat the runs (a search takes about 5 minutes for
+each frame, a scan about 6 minutes; README, step 3):
+
+```bash
+python3 tools/drone_test.py search --frame 100,200,300,400,500,600,700,800,900,1000,1100,1200,1300,1400 --workers 7
+python3 tools/drone_test.py search --frame 100,200,300,400,500,600,700,800,900,1000,1100,1200,1300,1400 --rows auto --workers 7
+python3 tools/drone_test.py scan --fit 300,332
+python3 tools/drone_test.py scan --offset 37
+python3 tools/drone_test.py --plane Y scan
+python3 tools/drone_test.py --band 0:6 scan
+python3 tools/drone_test.py --plane Cr search --frame 100,300,500,700,900,994,1100,1300 --rows auto --workers 4
+python3 tools/drone_test.py --grain-px 2 search --frame 994,700 --workers 2
+bash tools/run.sh other videos/other/*
+```

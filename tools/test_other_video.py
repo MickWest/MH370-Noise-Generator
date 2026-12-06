@@ -41,12 +41,16 @@ The planted grain of the 1,489 frames is computed once (about 1 GB in the system
 and used again by later runs.
 
 Our results on 21 other videos are in data/other_videos.tsv, and with the grain planted in
-data/other_videos_power.tsv (docs/RESPONSES.md). About 5 minutes for each frame.
+data/other_videos_power.tsv (docs/RESPONSES.md). About 5 minutes for each frame. If the video is a copy that the table
+lists (the same SHA-256), the tool tests the table's frame unless --frame is given, and prints the table's row.
+The last line of the output (RESULT ...) is what tools/compare_expected.py grades; `bash tools/run.sh other VIDEO ...`
+runs the drone check and each video given (by default every file in videos/other/).
 Needs FFmpeg, and the same Python packages as the other tools.
 """
 import os
 import sys
 import io
+import csv
 import argparse
 import hashlib
 import tempfile
@@ -218,7 +222,9 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("video", nargs="?")
     ap.add_argument("--drone", action="store_true", help="the check: videos/drone.mp4 as it is, frame 994")
-    ap.add_argument("--frame", type=int, default=994, help="the frame to test (it must be in the first %d frames)" % (dt.LAST + 1))
+    ap.add_argument("--frame", type=int, default=None,
+                    help="the frame to test (it must be in the first %d frames; default: the table's frame for a "
+                         "listed copy, else 994)" % (dt.LAST + 1))
     ap.add_argument("--out", help="also save the scores of all 2,048 offsets here (CSV)")
     ap.add_argument("--plant", type=float, default=None,
                     help="power check: add the drone's grain at this multiple of its level (1 = the drone's level)")
@@ -230,7 +236,14 @@ def main():
     if a.plant_before_encoding and (a.plant is None or a.drone):
         ap.error("--plant-before-encoding needs --plant and a VIDEO (give videos/drone.mp4, not --drone)")
     video = os.path.join(VIDEOS, "drone.mp4") if a.drone else a.video
-    frame = 994 if a.drone else a.frame
+    sha = hashlib.sha256(open(video, "rb").read()).hexdigest()
+    rows = table_rows(sha)
+    scaled = not a.drone and not a.plant_before_encoding
+    row = None
+    for r in rows:      # the drone video has two rows: as it is, and through the scaling and encoding
+        if r["kind"] != "check" or ("scaling" in r["video"]) == scaled:
+            row = r
+    frame = 994 if a.drone else a.frame if a.frame is not None else int(row["frame"]) if row else 994
     with tempfile.TemporaryDirectory() as tmp:
         src = video
         cache = None
@@ -272,6 +285,19 @@ def main():
         print("planted %+.2f: offset 36 at NCC %.3f, rank %d of %d; best other offset %d at %.3f" % (
             a.plant, s36, 1 + int((res[:, 1] > s36).sum()), len(res), other[j, 0], other[j, 1]))
     print("(the drone video, frame 994: offset 36 at 0.123, next best 0.031; through the scaling and encoding: 0.116 and 0.034)")
+    if row and a.plant is None:
+        print("table row (data/other_videos.tsv, %s): frame %s, best offset %s at %s, next best %s" % (
+            row["video"], row["frame"], row["best_offset"], row["best_ncc"], row["next_best_ncc"]))
+    print("RESULT sha256=%s frame=%d scaled=%s plant=%s best_offset=%d best_ncc=%.5f next_best=%.5f median=%.5f" % (
+        sha, frame, "yes" if scaled else "no", "none" if a.plant is None else "%g" % a.plant, res[o[0], 0],
+        res[o[0], 1], res[o[1], 1], np.median(res[:, 1])))
+
+
+def table_rows(sha):
+    """The rows of data/other_videos.tsv for a copy with this SHA-256."""
+    path = os.path.join(os.path.dirname(VIDEOS), "data", "other_videos.tsv")
+    with open(path, newline="") as f:
+        return [r for r in csv.DictReader(f, delimiter="\t") if r["sha256_of_the_copy_used"] == sha]
 
 
 if __name__ == "__main__":

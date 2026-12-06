@@ -44,6 +44,21 @@ in **206 of 206** frames; median NCC 0.167 (0.027-0.394).
   1195 gives 0.066 with the layer moved +160 video pixels, frame 1196 gives 0.057 with it moved -160.
 - With `--step 16` (the first run, two noise phases): 94 of 94, median 0.167 (0.029-0.460).
 
+**Other settings** (options added on 6 December 2026; [`RESPONSES.md`](RESPONSES.md), entry 4, has the tables):
+
+- `search --frame 100,200,...,1400` (every 100th frame, rows 100-200): offset 36 first in 12 of 14 frames; rank 3 in
+  frame 500 and rank 1,859 in frame 1100, where the airliner is in those rows. With `--rows auto`: first in **14 of
+  14**, offset 36 at 0.058-0.163, the best other offset 0.029-0.035.
+- `scan --fit 300,332` and `scan --fit 1300,1332`: 206 of 206, median 0.166 (in-sample fit 0.218 and 0.358).
+- `--plane Y scan`: 200 of 206, median 0.050; `--plane Cr scan`: 199 of 206, median 0.089. `--band 0:2.5 scan`: 206
+  of 206, median 0.135; `--band 0:6 scan`: 206 of 206, median 0.245.
+- `scan --offset 37`, `100`, `1000` (the filter fitted at a wrong offset): in-sample fit 0.024, 0.018, 0.021;
+  held-out median 0.007, -0.001, -0.000; above all five controls in 0, 28 and 31 of 206 (at 37, the control offset 36
+  has median 0.127).
+- `--plane Cr search --rows auto` on 8 frames: offset 36 first in 8 of 8 (0.039-0.070); `--plane Y`: 7 of 8 (frame
+  900: rank 138). `--grain-px 2` and `--grain-px 4` (frames 994 and 700): offset 36 first in 0 of 2, the best offset
+  0.030-0.039.
+
 **Frames 1083 and 1132** ([`paste_check.py`](../tools/paste_check.py), [`docs/PASTE.md`](PASTE.md); NCC by distance from the airliner outline in frame
 1083):
 
@@ -118,7 +133,12 @@ test that choice.
 
 ## The drone test on other videos
 
-[`tools/test_other_video.py`](../tools/test_other_video.py) (not in `tools/run.sh`; about 5 minutes for each frame):
+[`tools/test_other_video.py`](../tools/test_other_video.py) (about 5 minutes for each frame). Since 6 December 2026
+`bash tools/run.sh other [VIDEO ...]` runs it on the drone video and on each video given (by default every file in
+`videos/other/`), and [`tools/compare_expected.py`](../tools/compare_expected.py) grades each output: the drone must
+give offset 36 at 0.116 (within 0.010) with the next best at most 0.045; any other video must give no match, offset
+36 not first and the best offset below 0.06. Before that date the tool was not in `tools/run.sh`
+([`RESPONSES.md`](RESPONSES.md), entry 4).
 
 - `--drone` (the drone video as it is, frame 994): offset **36**, NCC 0.123, next best 0.031, the same as the search
   of step 3.
@@ -157,6 +177,7 @@ test that choice.
 | `check` | held-out frames (every 7th from 3, 213): correlation with the grain, median -0.84 before, 0.01 after (after: -0.25 to 0.11); variance of the fine detail, median 10.13 before, 3.14 after (69 % of the variance, 44 % of the RMS removed). Fit frames (every 7th from 0, 213): -0.84 before, 0.00 after (-0.25 to 0.10); 10.00 before, 3.11 after |
 | `compression` | smaller than the frame / smaller than both wrong grains, of 6 frames: Cb JPEG95 6/6, JPEG90 6/6, low DCT bands 6/6; Cb PNG, WebP, mid and high bands 0/6; Cr: 0/6 smaller with every measure, smaller than both wrong grains 6/6 except the high band (1/6); luma 0/6 smaller, smaller than both wrong grains JPEG90 6/6, low bands 6/6, JPEG95 5/6, PNG and WebP 3/6 |
 | `figures` | palette slope against the measured response, positions 45-85: luma 1.47, Cb 0.94, Cr 1.39 |
+| `replays` (`python3 tools/clean_drone.py replays`, after `fit`) | 69 held pictures of the slow replays: variance of the fine detail, median 12.23 before, 3.09 after (75 % removed); correlation with the source frame's grain, median -0.88 before, -0.27 after (-0.46 to 0.34); controls, variance median: the next source frame's grain 19.93, the grain of the replay frame's own number 19.86, each larger than before in 69 of 69; the grain against the source frame: 1.179 times as strong in frames 2369-2583, 1.194 in 2612-3131; variant with the other replay's ratio: correlation after, median 0.05 and -0.01 |
 
 ## A second, separate implementation
 

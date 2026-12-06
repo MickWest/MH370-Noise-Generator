@@ -3,6 +3,56 @@
 Each entry: the date, what prompted the change, and what changed. Withdrawn or corrected claims stay listed here. See
 [`CONTRIBUTING.md`](CONTRIBUTING.md) for how to raise a challenge.
 
+## 2026-12-06: the settings of the drone test, after a post on X
+
+- **Why.** A post on X listed the settings of the drone test: `tools/run.sh` did not run the test on other videos and
+  nothing graded it; the search used one frame (994), and the scan fitted its 75 values on two fixed frames; the test
+  used one color plane (Cb), one band-pass, the scale 2/3 and frames 0-1488.
+  [`docs/RESPONSES.md`](docs/RESPONSES.md), entry 4, answers each point.
+- **Found.** The post was right that the tools could not change most of these settings, and that nothing graded the
+  other videos. The search read crop rows 100-200, fixed in the code. On 14 frames (every 100th) with those rows,
+  offset 36 is first in 12, by a small lead in 4 (0.002 to 0.005), and it loses in 2 (frames 500 and 1100); in each
+  of the weak frames the airliner is in those rows. In the emptiest 100 rows of the same frames, offset 36 is first
+  in 14 of 14 (0.058 to 0.163; the best other offset 0.029 to 0.035). The scan gives 206 of 206 with other fit frames
+  (median 0.166) and with other band-passes (0.135 and 0.245), and 200 and 199 of 206 in brightness and Cr (0.050 and
+  0.089). Fitted at a wrong offset (37, 100, 1000), the 75 values fit their two frames near the level of chance
+  (0.018 to 0.024) and score about 0 on the other frames (medians -0.001 to 0.007). At a wrong layer scale no offset
+  stands out. On our copies of the 21 other videos the graded step gives no match in 21 of 21, each the same as its
+  row of `data/other_videos.tsv`, and the drone video through the same scaling keeps offset 36 (0.116).
+- **Changed.** [`tools/drone_test.py`](tools/drone_test.py) has an option for each setting: `search --frame` (a
+  list), `--workers` and `--rows` (`a:b` or `auto`), `scan --fit`, and `--plane`, `--band` and `--grain-px` for both
+  modes. With no option it computes what it computed before: the search on frame 994 gives the same 2,048 values, and
+  the scan the published numbers. A search on several frames prints the rows that it read and their residual SD.
+  `bash tools/run.sh other [VIDEO ...]` runs [`tools/test_other_video.py`](tools/test_other_video.py) on the drone
+  video and on each video given; it is part of `long` and of the GitHub workflow, and
+  [`tools/compare_expected.py`](tools/compare_expected.py) grades its outputs. For a copy that
+  `data/other_videos.tsv` lists, `test_other_video.py` now tests the table's frame, and it prints a last line that
+  the comparison reads. [`README.md`](README.md) (step 3) and [`docs/EXPECTED.md`](docs/EXPECTED.md) describe the new
+  options and the new step. The head of [`docs/RESPONSES.md`](docs/RESPONSES.md) now says that an entry quotes a post
+  or sums it up; entry 4 does not link the post.
+- **Not changed.** The default rows of the search stay 100-200, so that step 3 gives the published numbers. Entry 4
+  says where those rows fail.
+- **Who checked.** A Claude agent made the changes and ran the tests. No person has run them, and no second agent has
+  reviewed this entry.
+
+## 2026-12-06: the slow replays cleaned
+
+- **Why.** [`docs/METHOD.md`](docs/METHOD.md) and [`docs/CLEAN.md`](docs/CLEAN.md) said that the slow replays (frames
+  2369-2583 and 2612-3131, frames of 1242-1288 held for 5 or 20 frames) could be cleaned with the grain of their
+  source frames, and that it was not done. The author asked for it.
+- **Added.** [`tools/clean_drone.py`](tools/clean_drone.py) has a new step `replays`. It subtracts from each frame of
+  the slow replays the grain of the frame of 1242-1288 that it shows, with the responses and frame factor fitted on
+  frames 0-1488; nothing is fitted on the replays. On the 69 held pictures the median variance of the fine detail
+  goes from 12.23 to 3.09 (75 % less). The grain of the next source frame, or of the replay frame's own number, makes
+  it larger in 69 of 69 (19.93 and 19.86). A part of the grain is left: the correlation with the grain goes from
+  -0.88 to -0.27, and the grain shows 1.179 and 1.194 times as strongly in the two replays as in their source frames
+  (why is not known). With the other replay's factor, the correlation after is 0.05 and -0.01. The outputs for frames
+  0-1488 are unchanged, byte for byte. [`docs/CLEAN.md`](docs/CLEAN.md) has a new section, "The slow replays",
+  [`docs/EXPECTED.md`](docs/EXPECTED.md) a new row, and [`docs/METHOD.md`](docs/METHOD.md) and
+  [`README.md`](README.md) say that it was done.
+- **Who checked.** A Claude agent wrote the step and ran it twice (the same `replays_check.json` both times). Another
+  Claude agent compared the page with the step's log. No person has run it.
+
 ## 2026-12-06: what the drone video holds after frame 1488
 
 - **Why.** The entry below says that frames 1489-3281 are "zoomed replays of the first part, and their grain was

@@ -14,3 +14,5 @@ out/
 .venv/
 *.csv
 !data/*.csv
+# copies of other videos for tools/run.sh other (third-party videos; see data/other_videos.tsv)
+videos/other/

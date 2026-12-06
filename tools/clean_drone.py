@@ -20,11 +20,19 @@ Steps (each writes into --out, default out/clean):
   clean        every frame 0-1488. -> cleaned.mp4 (color), cleaned_gray.mp4 (the palette position after cleaning,
                25-135 as black to white), grain.mp4 (what was subtracted from Cb: mid-gray 0, 20 gray levels for each
                level of Cb, brighter = more subtracted), comparison_noise.mp4
+  replays      the two slow replays (frames 2369-2583 and 2612-3131, docs/METHOD.md): each picture there is a frame
+               of 1242-1288 held for 5 or 20 frames, with that frame's grain. This step subtracts the grain of the
+               source frame, with the responses and the frame factor that the step fit found for the source frame
+               (nothing is fitted on the replays), and checks the first frame of each held picture against two
+               controls: the grain of the next source frame, and the grain of the replay frame's own number.
+               -> replays_check.json, cleaned_replays.mp4 and comparison_replays.mp4 (frames 2369-3131; the black
+               frames 2584-2611 between the replays stay as they are)
   figures      the figures of docs/CLEAN.md (needs matplotlib: python3 -m pip install matplotlib). -> figures/
-  all          palette, fit, check and compression (not clean or figures)
+  all          palette, fit, check and compression (not clean, replays or figures)
 
   python3 tools/clean_drone.py all            # about 4 minutes on a recent laptop
   python3 tools/clean_drone.py clean          # about 3 minutes, after fit
+  python3 tools/clean_drone.py replays        # about 4 minutes, after fit
   python3 tools/clean_drone.py figures        # after fit and check
 
 The stabilized version of cleaned.mp4 is made in the repository MH370x-Camera-Shake (docs/STABILIZE.md there).
@@ -53,6 +61,16 @@ JUMP = {1195: 80, 1196: -80}      # the grain layer is moved by +160 and -160 vi
 W, H = 1280, 720
 FS = W * H * 3 // 2
 COMPRESSION_FRAMES = (100, 460, 620, 1006, 1110, 1390)
+SLOW = ((2369, 2583, 5, 1242), (2612, 3131, 20, 1263))   # first, last, frames per picture, first source frame
+
+
+def source_of(i):
+    """The frame of 0-1488 that frame i of a slow replay holds, and whether i is the first frame of its hold; None
+    outside the slow replays (tools/replays.py checks this mapping)."""
+    for first, last, hold, src0 in SLOW:
+        if first <= i <= last:
+            return src0 + (i - first) // hold, (i - first) % hold == 0
+    return None
 
 
 # ------------------------------------------------------------------------------------------- the palette position
@@ -333,14 +351,17 @@ def load_model(out):
     return np.array(f["response"], np.float32), (lambda i: float(np.interp(i, sf, sc))), rc
 
 
-def clean_frame(i, Y, U, V, model, grain_frame=None):
+def clean_frame(i, Y, U, V, model, grain_frame=None, scale_frame=None, factor=1.0):
     """Subtract the grain of `grain_frame` (default: the frame itself) from each channel, with that channel's response
-    at the pixel's palette position and the frame's scale. Returns the new Y, U, V; t before and after; the Cb part
-    of what was subtracted (8-bit levels); and the flat fit pixels."""
+    at the pixel's palette position and the scale of `scale_frame` (default: the frame itself), times `factor`.
+    Returns the new Y, U, V; t before and after; the Cb part of what was subtracted (8-bit levels); and the flat fit
+    pixels."""
     _, scale, rc = model
     t, off = t_plane(Y, U, V)
     v = picture_pixels(t)
-    g = grain(i if grain_frame is None else grain_frame) * scale(i)
+    g = grain(i if grain_frame is None else grain_frame) * scale(i if scale_frame is None else scale_frame)
+    if factor != 1.0:
+        g = g * factor
     B = basis(t)
     sub = {c: np.where(v, (B * rc[c]).sum(-1) * g, 0.0).astype(np.float32) for c in ("Y", "U", "V")}
     Yn = np.clip(np.round(Y - cv2.resize(sub["Y"], (W, H), interpolation=cv2.INTER_LINEAR)), 0, 255).astype(np.uint8)
@@ -520,6 +541,139 @@ def step_clean(out):
         p.stdin.close()
         p.wait()
     print("clean: wrote cleaned.mp4, cleaned_gray.mp4, grain.mp4 and comparison_noise.mp4 in %s" % out)
+
+
+def grain_strength(t, off, g, model):
+    """How strongly the grain g shows in a frame: the least-squares factor of the fitted response by position, on flat
+    fit pixels, as the step fit measures it for each fit frame (before smoothing)."""
+    coef = model[0]
+    v = fit_pixels(t, off) & flat(t)
+    hg, ht = hp(g), hp(t)
+    sel = v & (np.abs(ht) < 6 * 1.4826 * np.median(np.abs(ht[v])) + 1e-6)
+    a = (basis(t[sel]) @ coef) * hg[sel]
+    return float(np.dot(a, ht[sel]) / np.dot(a, a))
+
+
+def step_replays(out):
+    """The slow replays: subtract the grain of each held picture's source frame, with the responses and the factor
+    that the step fit found for the source frame (nothing is fitted on the replays), and check it on the first frame
+    of each held picture (43 + 26 pictures). The same measures as the step check (flat fit pixels, as palette
+    position), on the pixels that all the subtractions leave on the palette. Controls, with the same responses and
+    factor: the grain of the next source frame (s + 1), and the grain of the replay frame's own number (i), which is
+    what a cleaning by frame number would subtract.
+    Then, as a measure and not as part of the cleaning: how strongly the grain shows in each held picture against its
+    source frame (the factor of grain_strength), and a variant that multiplies the subtraction by the median of that
+    ratio in the OTHER replay (fitted on one replay, tested on the other)."""
+    model = load_model(out)
+    first, last = SLOW[0][0], SLOW[-1][1]
+    sources = {src0 + k for f0, l0, hold, src0 in SLOW for k in range((l0 - f0 + 1) // hold)}
+    out_c = writer(os.path.join(out, "cleaned_replays.mp4"), W, H, "yuv420p")
+    out_cmp = writer(os.path.join(out, "comparison_replays.mp4"), 1920, 1080, "rgb24")
+    rows, heads, k_src = [], {}, {}
+    for i, Y, U, V in yuv_frames(VIDEO, last + 1):
+        if i < first:
+            if i in sources:
+                t, off = t_plane(Y, U, V)
+                k_src[i] = grain_strength(t, off, grain(i), model)
+            continue
+        src = source_of(i)
+        if src is None:                                   # the black frames between the two replays
+            Yn, Un, Vn, t, tc = Y, U, V, None, None
+        else:
+            s, head = src
+            Yn, Un, Vn, t, tc, sub, v0 = clean_frame(i, Y, U, V, model, grain_frame=s, scale_frame=s)
+            if head:
+                variants = {"source": (Yn, Un, Vn)}
+                for name, gf in (("next", s + 1), ("own", i)):
+                    variants[name] = clean_frame(i, Y, U, V, model, grain_frame=gf, scale_frame=s)[:3]
+                hb = hp(t)
+                v = v0.copy()
+                ha = {}
+                for name, (y2, u2, v2) in variants.items():
+                    t2, off2 = t_plane(y2, u2, v2)
+                    v &= fit_pixels(t2, off2)
+                    ha[name] = hp(t2)
+                _, off = t_plane(Y, U, V)
+                heads[i] = (Y.copy(), U.copy(), V.copy(), v, hb)
+                if v.sum() >= 2000:
+                    g_s, g_i = hp(grain(s)), hp(grain(i))
+                    sd = lambda x: float(np.sqrt(np.mean(x[v] ** 2)))
+                    r = lambda x, g: float(np.corrcoef(x[v], g[v])[0, 1])
+                    rows.append(dict(frame=i, source=s, replay=0 if i <= SLOW[0][1] else 1, fit_frame=s % 7 == 0,
+                                     pixels=int(v.sum()), sd_before=sd(hb), sd_after=sd(ha["source"]),
+                                     sd_after_next=sd(ha["next"]), sd_after_own=sd(ha["own"]), r_before=r(hb, g_s),
+                                     r_after=r(ha["source"], g_s), r_before_own=r(hb, g_i),
+                                     strength=grain_strength(t, off, grain(s), model)))
+        out_c.stdin.write(np.concatenate([Yn.ravel(), Un.ravel(), Vn.ravel()]).tobytes())
+        canvas = np.zeros((1080, 1920, 3), np.uint8)
+        canvas[40:580, :960] = cv2.resize(yuv_to_rgb(Y, U, V), (960, 540), interpolation=cv2.INTER_AREA)
+        canvas[40:580, 960:] = cv2.resize(yuv_to_rgb(Yn, Un, Vn), (960, 540), interpolation=cv2.INTER_AREA)
+        if t is not None:
+            cy, cx = 180, 320
+            med = float(np.median(t[cy - 60:cy + 60, cx - 120:cx + 120]))
+            for img, xo in ((gray8(t, med - 10, med + 10), 0), (gray8(tc, med - 10, med + 10), 960)):
+                crop = img[cy - 60:cy + 60, cx - 120:cx + 120]
+                canvas[620:1060, xo + 40:xo + 920] = np.repeat(cv2.resize(crop, (880, 440), interpolation=cv2.INTER_NEAREST)[:, :, None], 3, 2)
+        canvas[40:1080, 958:962] = 255
+        label(canvas, "Original", 16, 29)
+        label(canvas, "Grain removed (the grain of the frame that the replay shows)", 976, 29)
+        label(canvas, ("frame %4d   %6.2f s   shows frame %d" % (i, i / 24.0, src[0]) if src else
+                       "frame %4d   %6.2f s   black" % (i, i / 24.0)) +
+              "     below: palette position (gray), middle of the picture, 20 units, enlarged", 16, 608, 0.6)
+        out_cmp.stdin.write(canvas.tobytes())
+        if i % 200 == 0:
+            print("replays: frame %d" % i, flush=True)
+    for p in (out_c, out_cmp):
+        p.stdin.close()
+        p.wait()
+    # the strength of the grain against the source frame, by replay; and the variant with the other replay's ratio
+    for r_ in rows:
+        r_["strength_ratio"] = r_["strength"] / k_src[r_["source"]]
+    ratio = [float(np.median([r_["strength_ratio"] for r_ in rows if r_["replay"] == j])) for j in (0, 1)]
+    for r_ in rows:
+        Y, U, V, v, hb = heads[r_["frame"]]
+        f_ = ratio[1 - r_["replay"]]
+        y2, u2, v2 = clean_frame(r_["frame"], Y, U, V, model, grain_frame=r_["source"], scale_frame=r_["source"],
+                                 factor=f_)[:3]
+        t2, off2 = t_plane(y2, u2, v2)
+        w = v & fit_pixels(t2, off2)
+        ha, g_s = hp(t2), hp(grain(r_["source"]))
+        r_["other_ratio"] = f_
+        r_["sd_after_other"] = float(np.sqrt(np.mean(ha[w] ** 2)))
+        r_["sd_before_other"] = float(np.sqrt(np.mean(hb[w] ** 2)))
+        r_["r_after_other"] = float(np.corrcoef(ha[w], g_s[w])[0, 1])
+    json.dump(rows, open(os.path.join(out, "replays_check.json"), "w"), indent=1)
+    med = lambda k, rs: float(np.median([r[k] for r in rs]))
+    for name, rs in (("all held pictures", rows), ("held pictures whose source frame no fit used",
+                                                   [r for r in rows if not r["fit_frame"]])):
+        vb, va = med("sd_before", rs) ** 2, med("sd_after", rs) ** 2
+        print("replays: %s (%d): variance of the fine detail, median %.2f before, %.2f after (%.0f %% of the variance, "
+              "%.0f %% of the RMS removed); correlation with the source frame's grain, median %.2f before, %.2f after "
+              "(after: %.2f to %.2f)" % (name, len(rs), vb, va, 100 * (1 - va / vb), 100 * (1 - np.sqrt(va / vb)),
+                                         med("r_before", rs), med("r_after", rs), min(r["r_after"] for r in rs),
+                                         max(r["r_after"] for r in rs)))
+    for k, what in (("sd_after_next", "the next source frame's grain (s + 1)"),
+                    ("sd_after_own", "the grain of the replay frame's own number")):
+        vc = med(k, rows) ** 2
+        n_up = sum(r[k] > r["sd_before"] for r in rows)
+        print("replays: control, %s: variance median %.2f (before %.2f); larger than before in %d of %d pictures" % (
+            what, vc, med("sd_before", rows) ** 2, n_up, len(rows)))
+    print("replays: the original's fine detail against the grain of the replay frame's own number: correlation median "
+          "%.2f (%.2f to %.2f)" % (med("r_before_own", rows), min(r["r_before_own"] for r in rows),
+                                   max(r["r_before_own"] for r in rows)))
+    for j, (f0, l0, hold, src0) in enumerate(SLOW):
+        rs = [r for r in rows if r["replay"] == j]
+        print("replays: frames %d-%d (%d pictures): the grain shows %.3f times as strongly as in the source frame "
+              "(median; %.3f to %.3f)" % (f0, l0, len(rs), ratio[j], min(r["strength_ratio"] for r in rs),
+                                          max(r["strength_ratio"] for r in rs)))
+    for j, (f0, l0, hold, src0) in enumerate(SLOW):
+        rs = [r for r in rows if r["replay"] == j]
+        vb, va = med("sd_before_other", rs) ** 2, med("sd_after_other", rs) ** 2
+        print("replays: variant (not in the videos), frames %d-%d with the other replay's ratio %.3f: variance median "
+              "%.2f before, %.2f after (%.0f %% removed); correlation with the grain after: median %.2f (%.2f to %.2f)"
+              % (f0, l0, ratio[1 - j], vb, va, 100 * (1 - va / vb), med("r_after_other", rs),
+                 min(r["r_after_other"] for r in rs), max(r["r_after_other"] for r in rs)))
+    print("replays: wrote replays_check.json, cleaned_replays.mp4 and comparison_replays.mp4 in %s" % out)
 
 
 # ---- figures
@@ -704,7 +858,8 @@ def step_figures(out):
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("step", nargs="?", default="all", choices=["palette", "fit", "check", "compression", "clean", "figures", "all"])
+    ap.add_argument("step", nargs="?", default="all",
+                    choices=["palette", "fit", "check", "compression", "clean", "replays", "figures", "all"])
     ap.add_argument("--out", default=os.path.join(ROOT, "out", "clean"))
     a = ap.parse_args()
     os.makedirs(a.out, exist_ok=True)
@@ -720,6 +875,8 @@ def main():
         step_compression(a.out)
     if a.step == "clean":
         step_clean(a.out)
+    if a.step == "replays":
+        step_replays(a.out)
     if a.step == "figures":
         step_figures(a.out)
 

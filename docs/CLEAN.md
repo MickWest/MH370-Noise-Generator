@@ -2,10 +2,10 @@
 
 **In short.** The grain of the 2014 "drone" video is the output of Add Grain's generator, number for number
 ([README](../README.md), [`SHARED.md`](SHARED.md)). So the grain of every frame can be computed, and subtracted again.
-This page does that for the first 62 seconds (frames 0-1488, to 1:02), over the whole picture. The video is false
-color, so the grain shows differently in each color channel, depending on where a pixel is on the color ramp. The
-program measures each channel's response to the grain at each place on the ramp, and subtracts that. The videos below
-show the result.
+This page does that for the first 62 seconds (frames 0-1488, to 1:02), over the whole picture, and for the two slow
+replays later in the video ("The slow replays", below). The video is false color, so the grain shows differently in
+each color channel, depending on where a pixel is on the color ramp. The program measures each channel's response to
+the grain at each place on the ramp, and subtracts that. The videos below show the result for frames 0-1488.
 
 This is also a test of the grain result. If the computed grain is the grain in the video, subtracting it takes the
 grain away. If it were the wrong grain, subtracting it would add a second noise (see "FatPhil's compression test").
@@ -250,6 +250,38 @@ construction, from the fit itself. What remains in flat sky is mostly the codec'
 that the video's compression leaves). In the wide shot, cloud texture carries most of the fine detail, so less of it
 is grain.
 
+## The slow replays
+
+**What this section shows:** the same cleaning on the two slow replays later in the video, where each picture is a
+frame of 1242-1288 held for 5 or 20 frames, with that frame's grain
+([`METHOD.md`](METHOD.md#how-much-of-each-video-is-tested)).
+
+Frames 2369-2583 show frames 1242-1284, each for 5 frames, and frames 2612-3131 show frames 1263-1288, each for 20
+frames. The step `replays` subtracts from each of these frames the grain of the frame that it shows (its source
+frame), with the responses and the frame factor that the step `fit` found for that source frame. Nothing is fitted
+on the replays. It checks the first frame of each held picture, 69 pictures, with the measures of the table above.
+
+- **The right grain takes most of the fine detail away.** The median variance goes from 12.23 to 3.09, 75 % less.
+  The 59 pictures whose source frame no fit used give the same (12.22 to 3.04).
+- **A wrong grain adds to it.** With the grain of the next source frame and the same responses, the median variance
+  is 19.93, larger than before in 69 of 69 pictures. With the grain of the replay frame's own number, which a
+  cleaning by frame number would subtract, it is 19.86, larger in 69 of 69. The replay frames do not correlate with
+  that grain (median 0.00; -0.04 to 0.06).
+- **A part of the grain is left.** The correlation with the source frame's grain goes from -0.88 to -0.27 (median;
+  after: -0.46 to 0.34), not to about 0 as in frames 0-1488. The grain shows more strongly in the replays than in
+  their source frames, measured as the step `fit` measures the factor of a frame: 1.179 times in frames 2369-2583
+  (median; 1.102 to 1.250) and 1.194 times in frames 2612-3131 (1.120 to 1.302). Why is not known. A possible
+  cause, not tested: the video's compression kept more of the fine grain in a picture that is held still.
+- **With that factor the rest goes too.** A variant multiplies the subtraction by the median ratio of the other
+  replay, so that the factor comes from one replay and is tested on the other. In frames 2369-2583 (factor 1.194)
+  the median variance goes from 12.04 to 2.54 (79 % less) and the correlation after is 0.05 (-0.08 to 0.47). In
+  frames 2612-3131 (factor 1.179) it goes from 12.51 to 3.17 (75 % less), and the correlation after is -0.01 (-0.14
+  to 0.44). The videos of this step do not use the variant.
+
+All the numbers: `out/clean/replays_check.json`. The step writes `out/clean/cleaned_replays.mp4` and
+`out/clean/comparison_replays.mp4` (frames 2369-3131, 32 s; the black frames between the two replays stay as they
+are). They are not on this page.
+
 ## Corrected the same day
 
 The method and the check above are the final version, after these five corrections.
@@ -275,9 +307,10 @@ What this section lists: where the cleaning is still imperfect, and how much of 
 - Rounding to whole 8-bit levels adds a little fine noise in luma and Cr, where the grain is under a level or two.
 - The responses at the bright end rest on few flat pixels: of the fit's pixels, 0.8 % lie nearest the bin at
   position 112 and 0.15 % nearest the bin at 270 (two of the 9 positions where the response is measured).
-- Only frames 0-1488 (the first 62 s) were done. The frames after them are replays of parts of frames 0-1488, with
-  the grain of the frames that they copy ([`METHOD.md`](METHOD.md#how-much-of-each-video-is-tested)). The slow
-  replays could be cleaned with the grain of their source frames; that was not done.
+- Frames 0-1488 and the two slow replays were done. The other frames after 1488 are black, or replays enlarged 1.36
+  and 6 times, with the grain enlarged with the picture ([`METHOD.md`](METHOD.md#how-much-of-each-video-is-tested));
+  those were not cleaned.
+- In the slow replays a part of the grain is left ("The slow replays", above).
 - No After Effects script is needed for the cleaning. The Python generator gives Add Grain's own numbers (normalized
   cross-correlation, NCC, 0.949-0.977 against After Effects renders, where 1 means the same up to brightness and
   contrast; [`EXPECTED.md`](EXPECTED.md), step 1). And the subtraction must be made per channel, with an amount that
@@ -293,13 +326,15 @@ From this folder:
 ```
 python3 tools/clean_drone.py all        # about 4 minutes on a recent laptop: palette, fit, check, compression -> out/clean/
 python3 tools/clean_drone.py clean      # about 3 minutes: the four videos
+python3 tools/clean_drone.py replays    # about 4 minutes: the slow replays and their two videos
 python3 tools/clean_drone.py figures    # the figures of this page
 ```
 
 The steps one by one: `palette` (measures the ramp again from the video and compares it with
 [`data/drone_palette_curve.csv`](../data/drone_palette_curve.csv)), `fit` (the responses and the factor of each frame,
 `grain_fit.json`), `check` (the table above, `grain_check.json`), `compression` (FatPhil's test), `clean`
-(`cleaned.mp4`, `cleaned_gray.mp4`, `grain.mp4`, `comparison_noise.mp4`), `figures`. Our numbers are in
+(`cleaned.mp4`, `cleaned_gray.mp4`, `grain.mp4`, `comparison_noise.mp4`), `replays` (the slow replays,
+`replays_check.json`, `cleaned_replays.mp4`, `comparison_replays.mp4`), `figures`. Our numbers are in
 [`EXPECTED.md`](EXPECTED.md). The tool gave the same numbers in a fresh Python environment made only from
 `requirements.txt` (no SciPy is needed).
 
@@ -318,4 +353,5 @@ model, in the Claude Code tool), directed by Mick West, who asked for the grain 
 saw the uncleaned parts of the first version. Claude wrote the code, fitted the responses, ran the tests, made the
 videos and figures, and wrote this page. FatPhil proposed the compression test, and Tony Adams published the After
 Effects recipe of the grain. Two more Claude agents, in the role of readers new to the work, reviewed the page; their
-points were corrected. No person outside the work has checked it.
+points were corrected. No person outside the work has checked it. On 6 December 2026 a Claude agent added the slow
+replays (the step `replays`).

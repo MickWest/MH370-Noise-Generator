@@ -178,7 +178,9 @@ frame matches its source frame best, and its neighbor frames (which share the sc
 held pictures at NCC 0.882-0.981 (the source frames one before and one after: -0.169 to 0.588), the 1.36 x replay at
 0.959-0.967 (the source frames around it: 0.519-0.829), and the close-ups at 0.942-0.991 (0.061-0.851). So Add
 Grain's noise for the frame numbers 1489-3281 is not in those frames, and the tests do not use them. The slow
-replays could be tested, or cleaned, with the grain of their source frames; that was not done.
+replays were cleaned with the grain of their source frames ([`CLEAN.md`](CLEAN.md#the-slow-replays)). With nothing
+fitted on the replays, that grain takes 75 % of the variance of the fine detail away. The grain of the replay frame's
+own number, or of the next source frame, makes it larger in 69 of 69 held pictures.
 
 Events that are measured but not explained: at drone frames 1195 and 1196 the grain layer sits 160 pixels to one side
 of its place (to the right, then to the left), for one frame each; frames 1193, 1194, 1197 and 1198 score lower

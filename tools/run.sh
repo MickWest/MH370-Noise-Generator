@@ -1,11 +1,14 @@
 #!/usr/bin/env bash
 # Run the steps of README.md and save their output in out/, under the names that tools/compare_expected.py reads.
 #   bash tools/run.sh quick | drone-search | drone-scan | satellite-search | satellite-holdout | satellite-holdout-eye
-#   bash tools/run.sh shared | long | all | compare
+#   bash tools/run.sh shared | other [VIDEO ...] | long | all | compare
 # quick: steps 1 and 2, and the paste check and the strip test of step 3 (a few minutes; step 2 needs network access
 #        to web.archive.org).
 # shared: the two videos against each other, docs/SHARED.md (about 35 minutes with 6 worker processes).
-# long: the searches and scans of steps 3 and 4 and shared, one after the other (about 2 hours on one laptop).
+# other: the drone test on other videos (tools/test_other_video.py, about 5 minutes each): the drone video itself
+#        through the same scaling and encoding, then each VIDEO given, or every file in videos/other/. The other
+#        videos are not in this repository: data/other_videos.tsv gives the source and the SHA-256 of each copy.
+# long: the searches and scans of steps 3 and 4, shared and other, one after the other (about 2 hours on one laptop).
 # all: quick, long, then compare. The GitHub workflow runs the same steps.
 set -euo pipefail
 SELF="$(cd "$(dirname "$0")" && pwd)/$(basename "$0")"
@@ -45,8 +48,21 @@ case "${1:-}" in
         step satellite-holdout-eye "$PY" tools/satellite_test.py --view eye holdout --key 29 --sv 2.05 --offset 2074 ;;
     shared)
         step shared "$PY" tools/shared_noise.py --out out all ;;
+    other)
+        shift
+        step other_drone_scaled "$PY" tools/test_other_video.py videos/drone.mp4
+        if [ $# -eq 0 ]; then
+            set -- videos/other/*
+        fi
+        for v in "$@"; do
+            [ -f "$v" ] || continue
+            n=$(basename "$v")
+            step "other_${n%.*}" "$PY" tools/test_other_video.py "$v"
+        done ;;
     long)
-        for s in drone-search drone-scan satellite-search satellite-holdout satellite-holdout-eye shared; do bash "$SELF" "$s"; done ;;
+        for s in drone-search drone-scan satellite-search satellite-holdout satellite-holdout-eye shared other; do
+            bash "$SELF" "$s"
+        done ;;
     all)
         bash "$SELF" quick
         bash "$SELF" long
@@ -55,7 +71,7 @@ case "${1:-}" in
     compare)
         "$PY" tools/compare_expected.py out ;;
     *)
-        sed -n '2,7p' "$SELF"
+        sed -n '2,12p' "$SELF"
         exit 2
         ;;
 esac

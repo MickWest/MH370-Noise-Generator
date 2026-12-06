@@ -213,10 +213,13 @@ It does not show:
   addresses the scenes.
 - **The rest of each video.** The drone video after frame 1488 holds replays of parts of frames 0-1488 and black
   frames. The replays carry the grain of the frames that they copy, enlarged or held with the picture
-  ([`docs/METHOD.md`](docs/METHOD.md#how-much-of-each-video-is-tested)). The tests with the generator were not run
-  on them. The strip test with no generator (added on 4 December 2026) was: in the stated form it finds no repeat
-  there (+0.004 at 32 frames, against +0.006 and +0.002 at 31 and 33). In the satellite video after picture 203
-  (of about 410) the fixed model (one strip size and angle for the whole video) stops working; the
+  ([`docs/METHOD.md`](docs/METHOD.md#how-much-of-each-video-is-tested)). The search and the scan were not run on
+  them. The two slow replays were cleaned with the grain of their source frames (added on 6 December 2026): that
+  grain takes 75 % of the variance of their fine detail away, and a wrong grain adds to it in 69 of 69 held
+  pictures ([`docs/CLEAN.md`](docs/CLEAN.md#the-slow-replays)). The strip test with no generator (added on 4
+  December 2026) was run on the frames after 1488: in the stated form it finds no repeat there (+0.004 at 32
+  frames, against +0.006 and +0.002 at 31 and 33). In the satellite video after picture 203 (of about 410) the
+  fixed model (one strip size and angle for the whole video) stops working; the
   earlier pattern analysis saw the grain strips grow and turn there, but no model of that is fitted yet. (The direct
   comparison of the two videos, [`docs/SHARED.md`](docs/SHARED.md), reaches the later pictures with a free place.) At
   drone frames 1195 and 1196 the grain layer is 160 pixels away from its place, for one frame each; why is not known.
@@ -409,7 +412,12 @@ the test on a known Add Grain render, and `python3 tools/strip_swap.py VIDEO` on
 every starting frame of the generator on one frame, and prints the best offsets with their scores. The scan fixes one
 filter on two frames, then scores 206 other frames at the found setting and at five wrong ones, and tests the Random
 Seed, the layer position and the two frames where the layer jumps. It prints in how many frames the found setting
-beats all five wrong ones, then the other tests.
+beats all five wrong ones, then the other tests. Options change one setting at a time: the frames of the search
+(`search --frame 100,200,300 --workers 3`), its rows (`--rows auto`), the fit frames of the scan
+(`scan --fit 300,332`), the plane (`--plane Y` or `Cr`), the band-pass (`--band 0:2.5`) and the layer scale
+(`--grain-px 2`). [`docs/RESPONSES.md`](docs/RESPONSES.md), entry 4, has the results. To run the search on other
+videos: `bash tools/run.sh other VIDEO ...`; step 5 grades them
+([`docs/EXPECTED.md`](docs/EXPECTED.md#the-drone-test-on-other-videos)).
 
 **Step 4. The satellite video:**
 

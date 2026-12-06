@@ -44,6 +44,51 @@ def near(v, ref, tol):
     return abs(v - ref) <= tol
 
 
+DRONE_SHA = "f11499cc30c23b6ab3cc3284bf601597c16f243e828b55d93a039fbecc07d251"
+CHANCE = 0.06       # the best NCC of 2,048 offsets in a video with no such grain: 0.022-0.040 in 21 videos
+
+
+def other_videos(root):
+    """The drone test on other videos (bash tools/run.sh other): the RESULT line of each output out/other_*.txt.
+    The drone video through the scaling and encoding must give offset 36; any other video must give no match: offset
+    36 not first and the best offset at a chance value. A copy that data/other_videos.tsv lists is also compared
+    with its row (for information: in a video with no match the best offset can change with the encoder)."""
+    results = []
+    for d, _, files in os.walk(root):
+        for n in sorted(files):
+            if n.startswith("other_") and n.endswith(".txt"):
+                t = open(os.path.join(d, n), encoding="utf-8", errors="replace").read()
+                m = re.findall(r"^RESULT (.*)$", t, re.M)
+                if m:
+                    results.append((n[6:-4], dict(kv.split("=", 1) for kv in m[-1].split())))
+    rows = {}
+    tsv = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "data", "other_videos.tsv")
+    with open(tsv, newline="") as f:
+        for r in csv.DictReader(f, delimiter="\t"):
+            if r["kind"] != "check":
+                rows[r["sha256_of_the_copy_used"]] = r
+    drone = [r for n, r in results if r["sha256"] == DRONE_SHA and r["scaled"] == "yes" and r["plant"] == "none"]
+    exp = "offset 36, NCC 0.116; next 0.034"
+    if not drone:
+        check("3 other videos: the drone video through the same scaling and encoding", exp, None, None)
+    for r in drone:
+        check("3 other videos: the drone video through the same scaling and encoding", exp,
+              "offset %s, NCC %.3f; next %.3f" % (r["best_offset"], float(r["best_ncc"]), float(r["next_best"])),
+              r["best_offset"] == "36" and near(float(r["best_ncc"]), 0.116, 0.010) and float(r["next_best"]) <= 0.045)
+    others = [(n, r) for n, r in results if r["sha256"] != DRONE_SHA and r["plant"] == "none"]
+    exp = "no match: offset 36 not first, best below %.2f" % CHANCE
+    if not others:
+        check("3 other videos (not in this repository; bash tools/run.sh other VIDEO ...)", exp, None, None)
+    for n, r in others:
+        row = rows.get(r["sha256"])
+        got = "frame %s: best offset %s at %.3f, next %.3f" % (r["frame"], r["best_offset"], float(r["best_ncc"]),
+                                                               float(r["next_best"]))
+        if row:
+            got += " (our row: %s at %s)" % (row["best_offset"], row["best_ncc"])
+        check("3 other video %s%s" % (n, "" if row else " (not in data/other_videos.tsv)"), exp, got,
+              r["best_offset"] != "36" and float(r["best_ncc"]) < CHANCE)
+
+
 def main():
     root = sys.argv[1] if len(sys.argv) > 1 else "out"
 
@@ -116,6 +161,8 @@ def main():
         med = v[len(v) // 2] if len(v) % 2 else 0.5 * (v[len(v) // 2 - 1] + v[len(v) // 2])
         check("3 drone scan, held-out frames", "206 of 206 above all controls, median 0.167",
               "%d of %d above all controls, median %.3f" % (wins, len(s), med), wins == len(s) == 206 and near(med, 0.167, 0.015))
+
+    other_videos(root)
 
     p = find(root, "strip_swap_render.json")
     exp = "32 frames apart: XOR 1 +0.974, same strip +0.002; XOR 1 at 31, 33, 16 frames at most 0.004 in size"
