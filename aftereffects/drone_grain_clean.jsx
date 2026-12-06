@@ -14,7 +14,10 @@
 //   3. It checks the gains on "check" frames, which the fit did not use: the size of the video's fine detail (a frame
 //      minus the mean of the 8 frames before and the 8 after) before and after, by channel and by class, and the
 //      correlation that is left with the grain. A control subtracts the grain of one frame later, with the same gains.
-//   4. It builds the comp "CLEAN: the video minus Add Grain's noise", and comps to look at.
+//   4. It builds the comp "CLEAN: the video minus Add Grain's noise", and comps to look at. The subtraction runs in
+//      frames 0-1488 only. Frames 1489-3281 are zoomed replays of the first part: their grain was enlarged with the
+//      picture, so Add Grain's noise at its own size does not fit there, and subtracting it would add noise. The
+//      comps show those frames as they are. (All fit, check and scan frames are in frames 0-1488.)
 //
 // How the subtraction works: one layer of the grain plate for each class, in the Linear Light blend mode. Linear
 // Light adds 2 x (layer - 0.5), with no clipping in a 32-bit project. A Channel Mixer on each layer sets the gain of
@@ -34,7 +37,7 @@
 (function () {
     var CFG = $.global.MH370_GRAIN_CLEAN || {};
     var QUIET = !!CFG.video;                    // no dialogs
-    var TOOL = "drone_grain_clean", DATE = "2026-12-05";
+    var TOOL = "drone_grain_clean", DATE = "2026-12-06";
     var FPS = 24, W = 1280, H = 720;
     var HALF = 8;                               // neighbor frames on each side for the background
     var CLIP = 24;                              // the fine detail is clipped at +-24 levels of 255
@@ -44,6 +47,7 @@
     var SOFT = 2;                               // each class edge goes from 0 to 1 over +-2 levels of luma
     var LUMABLUR = 3;                           // Gaussian Blur of the luma before the class edges
     var JUMPS = [[1194, 0], [1195, 160], [1196, -160], [1197, 0]];      // the grain layer moves in frames 1195 and 1196
+    var LAST = 1488;                            // the last frame subtracted; frames 1489-3281 are zoomed replays
     var K = STEPS.length + 1;                   // number of classes
     var AG = "VISINF Grain Implant";            // Add Grain's match name (Visual Infinity)
     var N = {
@@ -567,6 +571,7 @@
         for (var k = 0; k < K; k++) {
             var p = c.layers.add(plateComp);
             p.name = "grain plate, " + (k ? "luma " + STEPS[k - 1] + " and above" : "the whole picture") + ", Linear Light";
+            p.outPoint = (LAST + 1) / FPS;      // no subtraction in the zoomed replays (frames 1489-3281)
             rectMask(p, 160, 0, 1120, H);       // the picture: the black side bars stay as they are
             var m = [[0, 0, 0], [0, 0, 0], [0, 0, 0]], kc = [0, 0, 0];
             for (var ch = 0; ch < 3; ch++) {
@@ -579,6 +584,7 @@
             if (k) {
                 var mt = c.layers.add(S.steps[k - 1]);
                 mt.name = "matte: luma " + STEPS[k - 1] + " and above";
+                mt.outPoint = (LAST + 1) / FPS;
                 p.setTrackMatte(mt, TrackMatteType.LUMA);
             }
         }
@@ -617,7 +623,8 @@
         tr(L3.layers.add(r), "ADBE Position").setValue([W + W / 2, H / 2]);
         label(L3, "Fine detail of the video (frame minus its 16 neighbors, +-" + CLIP + " levels)", 24, 44, 26);
         label(L3, "The same, minus the fitted grain", W + 24, 44, 26);
-        log("comps R, CLEAN, LOOK 1-3 made  " + secs() + " s");
+        log("comps R, CLEAN, LOOK 1-3 made; the subtraction runs in frames 0-" + LAST + " only (frames " +
+            (LAST + 1) + " on are zoomed replays, shown as they are)  " + secs() + " s");
         S.clean = clean;
         return {clean: clean, look: [L1, L2, L3]};
     }
@@ -823,6 +830,12 @@
             locate();
             S.fitFrames = CFG.fitFrames || (mode === "full" ? list(12, 31, 48, 1488) : list(12, 93, 16, 1488));
             S.checkFrames = CFG.checkFrames || (mode === "full" ? list(27, 31, 48, 1488) : list(27, 93, 16, 1488));
+            for (var q = 0; q < S.checkFrames.length; q++) {
+                if (S.checkFrames[q] > LAST) {
+                    throw new Error("Check frame " + S.checkFrames[q] + " is after frame " + LAST +
+                                    ": the comps do not subtract there.");
+                }
+            }
             plateGain(S.fitFrames[0]);
             S.scanFrames = CFG.scanFrames || (mode === "full" ? list(10, 61, 24, 1488) : list(10, 122, 12, 1488));
             S.scan = CFG.noScan ? null : scan(S.scanFrames);

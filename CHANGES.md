@@ -3,6 +3,24 @@
 Each entry: the date, what prompted the change, and what changed. Withdrawn or corrected claims stay listed here. See
 [`CONTRIBUTING.md`](CONTRIBUTING.md) for how to raise a challenge.
 
+## 2026-12-06: the cleaning inside After Effects stops after frame 1488
+
+- **Why.** The author asked for a side-by-side video of the whole drone video, made from renders of the comp
+  "CLEAN" of [`aftereffects/drone_grain_clean.jsx`](aftereffects/drone_grain_clean.jsx). From frame 1489 on, the
+  cleaned side showed more blotches than the video.
+- **Found.** Frames 1489-3281 are zoomed replays of the first part, and their grain was enlarged with the picture.
+  The comp subtracted Add Grain's noise at its own size there too, which adds noise. On renders of the comp, at every
+  20th frame, the blue channel's band for blobs of the grain's size was smaller after the subtraction in all 75
+  sampled frames of 0-1488 (median 0.89 of the video's), and larger in all 80 sampled frames of 1489-3281 that are
+  not blank (median 1.16). [`docs/AE_TEST.md`](docs/AE_TEST.md) did not say that the comp ran over the replays.
+- **Changed.** The script ends the grain layers of its subtraction comps after frame 1488, so "CLEAN" shows frames
+  1489-3281 as they are, and it stops if a check frame is after frame 1488. [`docs/AE_TEST.md`](docs/AE_TEST.md) and
+  [`docs/VERIFY.md`](docs/VERIFY.md) say so. No number changes: all fit, check and scan frames are in frames 0-1488,
+  and a full run of the changed script gave the same gains and checks, line for line, as the run on the page.
+- **Who checked.** A Claude agent made the video, found the fault, changed the script and ran it in the author's
+  After Effects 2025. Renders of frames 1484-1493 show "CLEAN" as before the change up to frame 1488 (within 1 level
+  of 255) and equal to the video from frame 1489 (within 1 level). No person has run the changed script.
+
 ## 2026-12-05: the check inside After Effects, and the grain subtracted there
 
 - **Why.** The author asked for a check that runs inside After Effects alone, with controls for each setting of the
