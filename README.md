@@ -85,6 +85,12 @@ before and the 8 after, blue channel, contrast raised). 2: Add Grain's noise, ma
 0, blurred. 3: panel 1 minus panel 2: the blotches are gone, and the moving airliner, orbs and contrails stay. 4:
 panel 1 minus the noise of one frame later: noisier than panel 1.*
 
+**A video of the check** (3.5 minutes, captions, no sound) goes through the four steps, the control, each setting
+changed alone, and the cleaning of the color video. Each picture panel in it comes from After Effects renders of the
+scripts' comps:
+
+https://github.com/user-attachments/assets/1a5d1945-898b-41af-8e5c-f7173dcf6c55
+
 ## How strong is this?
 
 **Astronomically strong. The match cannot be a coincidence.** The generator's setting was fixed first, on a small
@@ -465,6 +471,7 @@ Most of the analysis, code, figures and text were produced by AI coding agents, 
   start desktop programs), made the decisions recorded here, and reviewed the results.
 - **Claude** wrote the two After Effects scripts of [`docs/AE_TEST.md`](docs/AE_TEST.md) on 5 December 2026 and ran
   them itself in the author's After Effects 2025, through a local connection that lets an agent run scripts there.
+  It also made the video of that check from After Effects renders of the scripts' comps.
 
 **The outside check.** Alex Boge (DrestinBlack on GitHub, who also reported issue 1) directed two AI assistants
 (Claude and ChatGPT), each with its own code, to test the published predictions without our generator, and published

@@ -35,6 +35,14 @@ square pattern of the video compression; and a dark arc in the sky that the grai
 a second noise. Anyone with After Effects can make this picture: run the test script, open the comp "LOOK 1", and
 step through the frames.
 
+A video (3.5 minutes, captions, no sound) goes through the whole check: the four steps (the fine detail, Add Grain's
+noise, the comparison, the subtraction), the control, each setting changed alone, and the cleaning of the color
+video. Each picture panel in it is cut from After Effects renders of the two scripts' comps. The correlation that it
+shows for each frame was computed from those renders, and it agrees with the test's own table within 0.002 in the 20
+frames that both have:
+
+https://github.com/user-attachments/assets/1a5d1945-898b-41af-8e5c-f7173dcf6c55
+
 ## The two scripts
 
 | Script | What it does | Time of our runs |

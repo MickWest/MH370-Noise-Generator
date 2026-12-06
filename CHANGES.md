@@ -26,6 +26,15 @@ Each entry: the date, what prompted the change, and what changed. Withdrawn or c
   author's computer, through a local connection that lets it run scripts there. It checked the measure on cases with
   a known answer, checked the comp against the arithmetic, and checked the page's numbers against the scripts' output
   files. No person has run the scripts, and no reviewer has read the page.
+- **A video.** A captioned video of the check (3 min 32 s, no sound), linked from the README and
+  [`docs/AE_TEST.md`](docs/AE_TEST.md). Each picture panel is cut from After Effects renders of the scripts' comps; a
+  program of ours (not in this repository) placed the panels, raised their contrast, drew the outlines and charts,
+  and wrote the captions. The correlation that it shows for each frame, computed from the renders, agrees with the
+  test's table within 0.002 in the 20 frames that both have. A second Claude agent read the video's stills against
+  [`docs/AE_TEST.md`](docs/AE_TEST.md) and the run files and raised 16 points; the captions and layout were changed
+  for them before the final render. The main ones: a caption that said only the right frame matches (the noise
+  pictures repeat every 32 frames, and those relatives match weakly), and a caption that said the same places match
+  "in every frame" (the stated setting ranges from +0.335 to +0.916 over the 211 frames).
 
 ## 2026-12-05: a figure of the strip order of two frames 32 apart
 
