@@ -3,6 +3,36 @@
 Each entry: the date, what prompted the change, and what changed. Withdrawn or corrected claims stay listed here. See
 [`CONTRIBUTING.md`](CONTRIBUTING.md) for how to raise a challenge.
 
+## 2026-12-08: how the 2014 plug-in was compared with the 2026 plug-in
+
+- **Why.** A question from the owner of this repository: how was it checked that the Add Grain generator of 2014 is
+  the same as that of 2026? The pages said so in a few sentences. The 2014 build had been read once, and its
+  addresses were not given.
+- **Found.** A second, separate reading put the 2014 plug-in (x86_64) beside the x86_64 part of the 2026 plug-in. The
+  `ran2` constants, the uniform and Gaussian steps, the seed setup, the tile seed, the frame XOR and the parameter
+  numbers are the same. One difference was not known before: the 2014 Gaussian calls `log` (64-bit), and the 2025
+  and 2026 builds call `logf` (32-bit). With the arithmetic of each build repeated in numpy, 11.5 % of the values
+  differ, by at most 2 units in the last place of a 32-bit number (2.38 x 10^-7); the draws and their order do not
+  change. Two more differences are in branches that this work never reaches (a tile seed of 0, and the seed -2^31).
+  A line of `docs/ALGORITHM.md` was wrong: the "| 1" in the tile seed does not keep the seed from 0 when S is odd.
+  The seeds of this work are still never 0, because S is far too small. A separate check by another AI agent, with
+  `otool` and the two new tools, found no wrong claim in the new section and four imprecise details, now fixed: the
+  2026 render runs the copy that splits the rows over threads (the table had given the single-thread copy first),
+  the wording of the uniform constant, the end of the 2026 frame range, and the 2025 parameter line of the tool. It
+  also noted that the code cuts the frame index toward zero; step 1 of the rule now says so.
+- **Answered.** A post on X of 9 December 2026 asked whether Add Grain makes a random pattern or a repeating one, and
+  about older versions. [`docs/RESPONSES.md`](docs/RESPONSES.md), entry 5, answers it: both (a fixed recipe that
+  repeats), the Noise effect, the 2014 comparison with its one difference and its limits, and the render that would
+  settle it.
+- **Changed.** [`docs/ALGORITHM.md`](docs/ALGORITHM.md) has a new section, "How the 2014 build was compared with the
+  2026 build": the method, a table of what is the same with its addresses in both builds, the differences and their
+  size, what was not checked, and the commands to repeat it. Its table of addresses has a 2014 row, and the line on
+  tile seeds of 0 is corrected. New tools: [`tools/plugin_facts.py`](tools/plugin_facts.py) lists the facts of the
+  recipe in a reader's own copy of the plug-in (macOS), for one build or side by side, and
+  [`tools/log_precision.py`](tools/log_precision.py) measures the size of the difference. [`README.md`](README.md),
+  [`docs/VERIFY.md`](docs/VERIFY.md) (G6 and task 1) and [`docs/SOURCES.md`](docs/SOURCES.md) point to the new
+  section.
+
 ## 2026-12-06: the settings of the drone test, after a post on X
 
 - **Why.** A post on X listed the settings of the drone test: `tools/run.sh` did not run the test on other videos and

@@ -31,7 +31,10 @@ the method.
 - **G5.** The satellite video's grain is the recipe's output at the default Random Seed, on a grain layer that moves
   with the airliner, through at least picture 203.
 - **G6.** The same recipe is in the 2002 version of the plug-in (Grain Surgery 2.0 for After Effects), in After
-  Effects CC 12.2.1 of January 2014, and in the After Effects 2025 and 2026 versions.
+  Effects CC 12.2.1 of January 2014, and in the After Effects 2025 and 2026 versions. The 2014 version computes one
+  logarithm with more precision, so its values can differ in their last bits (at most 2.4 x 10^-7; how this was
+  found, and what was not checked: [`ALGORITHM.md`](ALGORITHM.md), "How the 2014 build was compared with the 2026
+  build").
 - **G7.** We found no public description of the seed rule from before this work. (This is the result of a search,
   and a search can miss one: task 6.)
 - **G8.** The recipe explains the repeat that was measured in the videos: 32 noise pictures, the strip width, the strip
@@ -50,7 +53,7 @@ The claims exactly:
 | G3 | Random Seed 7 at frame k equals Random Seed 0 at frame k XOR 7. |
 | G4 | The drone video's noise is the rule's output with Random Seed 0, frame index = frame + 36, on a 1920 x 1080 layer at 2/3 size with its origin at the frame origin (an effective geometry). |
 | G5 | The satellite video's noise (in the 2D copy, and the same in the stereo copy's left eye) is the rule's output with Random Seed 0, frame index = picture + 1, on a layer that moves with the airliner, about 1.244 eye pixels for each grain pixel across and 2.05 down, through at least picture 203. |
-| G6 | The same rule is in Grain Surgery 2.0 for After Effects (March 2002), in After Effects CC 12.2.1 for Mac (January 2014), and in After Effects 2025 and 2026. |
+| G6 | The same rule is in Grain Surgery 2.0 for After Effects (March 2002), in After Effects CC 12.2.1 for Mac (January 2014), and in After Effects 2025 and 2026. The 2014 build calls `log` where 2025 and 2026 call `logf`; the values differ by at most 2.4 x 10^-7. |
 | G7 | No public description of the seed rule from before this work was found in our searches (forum, web, code). |
 | G8 | The rule explains the measured pattern: 32 noise pictures, 32-pixel strips of the layer, the XOR strip order, and the 4-frame holds at Animation Speed 0.25. |
 
@@ -63,6 +66,10 @@ needs only After Effects.
 1. **Read the plug-in** (G1, G6), if the software license and the law where you live allow it (many places allow
    reading code for interoperability and research; check first). Find the tile restart, the seed formula, the generator, the Gaussian and how the
    frame index and the Random Seed enter. Compare with [`docs/ALGORITHM.md`](ALGORITHM.md) and note every difference.
+   On a Mac, [`tools/plugin_facts.py`](../tools/plugin_facts.py) lists the constants and the key operations in your own copy of
+   any version, with their addresses, as a place to start; it does not check how the operations are put together.
+   Both readings so far were made by AI agents, so a reading by a person is the check that is most missing. If you
+   have a version from 2014 to 2024, its facts are new information.
 2. **Write your own generator and test it on renders** (G1-G3, G8). Use [`data/render_samples/`](../data/render_samples/), or make your own
    renders ([`aftereffects/make_renders.jsx`](../aftereffects/make_renders.jsx)). Test G3 without any generator.
 3. **The drone video** (G4). Search the frame offset (the generator's frame number minus the video's; at least

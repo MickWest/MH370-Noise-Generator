@@ -58,7 +58,7 @@ Add Grain has three controls that set the random numbers: **Random Seed**, **Ani
 Smoothly**. All other controls (Intensity, Size, Softness, color, blend) act on the noise after it is made.
 
 1. **Frame index.** F = floor(Animation Speed x layer time in frames). At the default speed of 1, F is the frame
-   number of the layer.
+   number of the layer. (The code cuts toward zero, which is the floor for layer times of 0 or more.)
 2. **Node seed.** S = Random Seed XOR F. With Animate Smoothly on, a second picture is made with Random Seed XOR
    (F + 1) and faded in by the fraction of F. At whole frames, or with smoothing off, only the first picture counts.
 3. **Tiles.** The layer is cut into tiles of one row and 32 pixels. At the start of each tile, the random generator
@@ -128,15 +128,15 @@ the strip width, and the 4-frame hold of the satellite video.
 
 ## Where it is in the plug-in
 
-What this section shows: where the recipe above sits in four builds of the plug-in, from a 2002 demo to After Effects
-2026. The same recipe was found in all four. A fifth build, After Effects CC 12.2.1 for Mac (January 2014, from
-Adobe's update installer `AfterEffects_CC_12_2_1_ftr.dmg`; [`SOURCES.md`](SOURCES.md)), was read later, on 29
-November 2026, in one reading (x86-64, with symbol names): it has the same generator (`ran2` with the same constants,
-and the polar Gaussian), the same tile seed and restart, and the same frame XOR, with Animation Speed and Animate
-Smoothly at the same parameter numbers. Its addresses are not in the table. The builds in between were not read and
-are assumed to be the same. The table gives the place (address) of key steps in each program's machine code, so that
-another reader can find the same places. (Separately from this reading, After Effects 2026 was run to make renders,
-and the recipe was tested against them: [`METHOD.md`](METHOD.md), step 1.)
+What this section shows: where the recipe above sits in five builds of the plug-in, from a demo of 2002 to After
+Effects 2026. The same recipe was found in all five. The 2014 build, After Effects CC 12.2.1 for Mac (January 2014,
+from Adobe's update installer `AfterEffects_CC_12_2_1_ftr.dmg`; [`SOURCES.md`](SOURCES.md)), differs from the 2025 and
+2026 builds in one detail: the precision of one logarithm, which changes some values in their last bits. The next
+section, "How the 2014 build was compared with the 2026 build", gives the method, the difference and its size, and
+what was not checked. The builds between 2014 and 2025 were not read and are assumed to be the same. The table gives
+the place (address) of key steps in each program's machine code, so that another reader can find the same places.
+(Separately from these readings, After Effects 2026 was run to make renders, and the recipe was tested against them:
+[`METHOD.md`](METHOD.md), step 1.)
 
 Static reading only; nothing was run. The macOS builds keep symbol names, for example
 `ImageLib_Drawing::NoiseNode::render`, `RandomNumberGenerator` and `AE_ADDGRAIN::FillAddGrainParameters`. The three
@@ -147,17 +147,120 @@ controls are parameters 0x0d (Random Seed), 0x27 (Animation Speed) and 0x26 (Ani
 | After Effects 2026 (26.5.0), arm64 | 0xad1c | 0x1f52c | |
 | After Effects 2026 (26.5.0), x86_64 | 0xb6e3 | 0x2769e | |
 | After Effects 2025 (25.6.6), arm64 | 0xa22c | 0x1f1e8 | |
+| After Effects CC 12.2.1 (January 2014), Mac, x86_64 | 0x5453 | 0x1b0c6 | uniform 0xb800, Gaussian 0xb700 |
 | Grain Surgery 2.0 demo for After Effects, Windows, built 28 March 2002 | 0x10002976 | 0x10071845 | uniform 0x1007b2a0, Gaussian 0x1007b400 |
 
-Two readings were made separately and agree on every point above. Details that they add:
+For the 2002, 2025 and 2026 builds, two readings were made separately and agree on every point above. The 2014 build
+was also read twice (next section). The 2026 x86_64 tile restart in the table, 0x2769e, is in the single-thread copy
+of the render routine. After Effects uses the copy that splits the rows over threads, which computes the same seeds
+(0x278cc; next section). Which copy the arm64 addresses are in was not checked. Details that the readings add:
 
 - In the 2002 build the multiplication by 40014 is written as shifts and adds, and the division by 53668 as a
   multiplication by a magic number, so a search for the constant 40014 does not find it.
 - The constructor writes 123456789 to the second state word (as in *Numerical Recipes*), but the tile setup
   overwrites it with the tile seed.
-- A tile seed of 0 takes a different branch. The seeds in this work are never 0 (the "| 1").
+- A tile seed of 0 takes a different branch: the seed is replaced by a clock value, so such a tile does not repeat. A
+  tile seed is 0 only when S equals the tile's own part of the seed, which is at least 16,777,216 (2^24) in every
+  row; S in this work, the searches included, is below 65,536. (Corrected on 8 December 2026: this line said that the
+  "| 1" keeps the seeds from 0, which is not enough when S is odd.)
 - For a region that starts inside a strip, the code restarts at the strip's start and skips the earlier draws, so
   the values do not depend on the region that is rendered.
+
+## How the 2014 build was compared with the 2026 build
+
+What this section shows: how the claim "the 2014 plug-in has the same generator as the 2026 plug-in" was checked,
+what is the same, the one difference that was found and its size, and what was not checked.
+
+**The method.** The 2014 plug-in is a program for Intel Macs only (x86_64). The 2026 plug-in has an x86_64 part
+beside its part for Apple silicon (arm64), so the two can be compared in the same machine language. Both keep the
+names of their routines (`RandomNumberGenerator::setSeed`, `RandomNumberGenerator::getNextGaussian`,
+`ImageLib_Drawing::NoiseNode::render`, `FillAddGrainParameters`), so each step is found by its name, not by a search
+for a pattern. Two readings were made, both by AI agents, with Apple's disassembler (`otool -tV`, which shows the
+machine code as text). Nothing was run.
+
+1. On 29 November 2026, a first reading of the 2014 routines against the rule above.
+2. On 8 December 2026, a second, separate reading. It put each 2014 routine beside the same routine of the 2026
+   x86_64 part and followed each value through both. It also made [`../tools/plugin_facts.py`](../tools/plugin_facts.py), which finds the
+   constants and the key operations of the table below by machine, and prints them for each build with their
+   addresses. In the x86_64 part of the 2025 build, the tool finds the same constants, the same `logf`, and the same
+   seed, frame and parameter operations.
+
+| Step | 2014, x86_64 | 2026, x86_64 | Same |
+|---|---|---|---|
+| `ran2`: its 12 integer constants (40014, 40692, 53668, 12211, 52774, 3791, the two moduli, the first modulus minus 1, and the three multipliers that the compiler uses for its divisions) | all 12, in the uniform routine at 0xb800 | all 12, in the Gaussian routine at 0x18980 (the compiler put the uniform routine inside it) | yes |
+| `ran2`: the start (a seed below 1 is made positive; 40 steps, of which the last 32 fill the table) | 0xb80f | 0x189f0 | yes, except one seed (difference 3) |
+| Uniform value: the integer, made a 32-bit number, times the stored constant AM (bits 0x30000001, about 1/2147483563), not above 0.99999988 | 0xb93c, 0xb944 | 0x189b0, 0x189b8 | yes |
+| Gaussian: v = 2u - 1 (64-bit, then rounded to 32-bit), r = v1^2 + v2^2 (32-bit), accept if 0 < r < 1, return fac x v1 and keep fac x v2 for the next call | 0xb700 | 0x18980 | yes |
+| Gaussian: fac = 0.5 x sqrt(-2 ln r / r) | `log`, 64-bit | `logf`, 32-bit | **no** (difference 1) |
+| `setSeed`: a positive seed is negated; the second state word gets 123456789 | 0xb6c4, 0xb6ab | 0x187d5, 0x187c2 | yes |
+| `setSeed`: a seed of 0 | reads the system tick count (`TickCount`) | reads the processor clock (`clock`) | no (difference 2) |
+| Tile seed and restart (step 3 of the rule), with the XOR of the node seed | 0x1b0c6 | 0x278cc, in the copy that splits the rows over threads (the copy that After Effects uses); the same in the single-thread copy, 0x2769e | yes |
+| A region that starts inside a strip: a restart at the strip's start, and the earlier draws skipped | 0x1afd8 | 0x27816 (single-thread copy: 0x27513) | yes |
+| Frame index: the layer time in whole frames, times Animation Speed (parameter 0x27), cut to an integer F; the two picture seeds XOR F and F + 1; Animate Smoothly (parameter 0x26) sets the fade | 0x5402 to 0x5492 | 0xb5b9 to 0xb78f | yes |
+| Random Seed is parameter 0x0d | 0x53b3 | 0xb470 | yes |
+
+**Differences.**
+
+1. **The logarithm.** In 2014 the factor calls `log` on r as a 64-bit number. In 2025 and 2026 it calls `logf` on r
+   as a 32-bit number, and makes the result 64-bit. The other operations of the factor are the same, in the same
+   order. The random draws and the accept test do not change, so the same values come in the same order. Only the
+   last bits of a value can change, and a change does not carry on to the next value. [`../tools/log_precision.py`](../tools/log_precision.py)
+   repeats both forms of the arithmetic on 12,407,642 values (a 1280 x 720 layer, frame indices 0-31, every 7th
+   tile), with `logf` modelled as the 64-bit log rounded to 32 bits. 1,432,033 values (11.5 %) differ, by at most 2
+   units in the last place of a 32-bit number (2.38 x 10^-7). The correlation of the two sets of values is 1 - 1.2 x
+   10^-14. For strong grain in 8 bits (the raw value times 0.5, around 50 % grey), 4 of the 12,407,642 values change
+   by one level. The generator of this repository computes the factor in 64-bit: it differs from the 2014 arithmetic
+   by at most 2.08 x 10^-7, and from the 2026 arithmetic by at most 2.64 x 10^-7. (The C copy in
+   [`../tools/reference_c/`](../tools/reference_c/) calls `logf`, as 2026 does.) So "the same generator" means: the same seeds, the same
+   random numbers, the same method and the same order, with values that agree to about 2 x 10^-7. A change of this
+   size moves a correlation score by less than 10^-6 (a calculation from the correlation above, not a run of the
+   tests), and this repository gives its scores to 3 decimal places.
+2. **A tile seed of 0.** In 2014 the seed is then replaced by the system tick count; in 2025 and 2026 by the
+   processor clock. Both change with the time, so such a tile does not repeat in either build. The seeds of this work
+   are never 0 (the list above).
+3. **The seed -2,147,483,648 (-2^31).** In 2014 `ran2` then starts from 1; in 2025 and 2026 from -2^31. A tile seed
+   has this value only in rows 32,512 and higher (y + 256 at least 32,768) or with S at least 2^31; not in this work.
+
+The 2026 build also differs in form only: it puts the uniform routine inside the Gaussian routine, it uses newer
+instructions (AVX) for the same 32-bit and 64-bit operations, and it splits the rows of a picture over threads
+(`noise_render_callback`; a setting of the noise node selects this copy, and After Effects sets it). Each row
+restarts the generator at each strip, so the split does not change a value.
+
+**What was not checked.**
+
+- **No 2014 output.** After Effects CC 12.2.1 was not run, and its machine code was not run in an emulator, so no
+  number made by the 2014 plug-in was compared with the rule. The 2026 plug-in was run, and its renders were compared
+  ([`METHOD.md`](METHOD.md), step 1).
+- **The builds in between.** After Effects CC 2014 (13.0) to 2024 were not read. They are assumed to be the same,
+  because the 2014 and the 2025 builds agree.
+- **Windows.** Of the Windows builds, only the 2002 demo was read. The videos could have been made on Windows.
+- **arm64.** The arm64 parts of 2025 and 2026 were read by hand (the table of the section above); the tool reads
+  x86_64 only.
+- **The later stages** (blur and color) were not compared between builds ("What was not read", below).
+- **The readers.** Both readings were made by AI agents. A reading by a person who reads x86-64 machine code is still
+  to be done ([`VERIFY.md`](VERIFY.md), task 1). A render from an old version of After Effects with the settings of
+  [`../aftereffects/make_renders.jsx`](../aftereffects/make_renders.jsx), tested with [`../tools/check_render.py`](../tools/check_render.py), would test the whole chain, the
+  stages that were not read included.
+
+**Repeat it.** On a Mac with the Xcode command-line tools (`xcode-select --install`), for an installed version:
+
+```bash
+python3 tools/plugin_facts.py "/Applications/Adobe After Effects 2026/Plug-ins/Effects/AddGrain.plugin"
+```
+
+The 2014 plug-in can be taken out of the installer of [`SOURCES.md`](SOURCES.md) without installing or running anything (this
+needs `7z`, for example from Homebrew), and the two builds can then be given together:
+
+```bash
+7z x -oae2014 AfterEffects_CC_12_2_1_ftr.dmg AfterEffects_CC_12_2_1_ftr/payloads/AdobeAfterEffects12AllTrial-290114014417/AdobeAfterEffects12AllTrial-290114014417.zip
+unzip -d ae2014 ae2014/AfterEffects_CC_12_2_1_ftr/payloads/AdobeAfterEffects12AllTrial-290114014417/AdobeAfterEffects12AllTrial-290114014417.zip "Assets1/universal/Professional/Plug-ins/Effects/AddGrain.plugin/*"
+python3 tools/plugin_facts.py ae2014/Assets1/universal/Professional/Plug-ins/Effects/AddGrain.plugin "/Applications/Adobe After Effects 2026/Plug-ins/Effects/AddGrain.plugin"
+```
+
+On the files of [`SOURCES.md`](SOURCES.md) (checked by their SHA-256), the tool ends with the lines "All ran2 and Gaussian
+constants were found in every build given." and "The builds call different logarithms: _log, _logf". Each fact comes
+with its address in each build, so that it can be checked by eye with `otool -arch x86_64 -tV`. The tool reads the
+plug-in and writes nothing from it, except the facts when `--json` is given.
 
 ## What was not read
 

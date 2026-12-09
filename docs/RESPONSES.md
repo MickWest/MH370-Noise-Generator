@@ -741,3 +741,104 @@ python3 tools/drone_test.py --plane Cr search --frame 100,300,500,700,900,994,11
 python3 tools/drone_test.py --grain-px 2 search --frame 994,700 --workers 2
 bash tools/run.sh other videos/other/*
 ```
+
+## 5. "Random pattern" or repeating?
+
+> I asked an AI since I know nothing about After Effects. It claims the Grain effect is/was a random pattern. On
+> older versions there was a Noise effect which creates repeating patterns. So, which is it?
+
+EnjoyTheDecline on X, 9 December 2026: https://x.com/EnjoyTheDecline/status/2130612385492987936
+
+### In short
+
+**Both words fit Add Grain.** Its grain looks random, but it comes from a fixed recipe for random numbers (`ran2` of
+*Numerical Recipes*), which starts again from a seed made from the Random Seed setting and the frame number. So the
+same settings give the same grain every time, and the grain repeats: frame 0 and frame 32 show the same grain with
+its strips of 32 pixels in another order, and so on for any two frames 32 apart ([`ALGORITHM.md`](ALGORITHM.md), "Why this gives
+the loop seen in the videos"). The drone video shows this repeat. Its grain in frames 0-1488 is this output at Random
+Seed 0, with a frame number 36 ahead of the video ([`../README.md`](../README.md)).
+
+**This was read and measured, not taken from a description.** We read the recipe in the plug-in's machine code, and
+we rendered Add Grain in After Effects 2026 and compared the renders with the recipe ([`METHOD.md`](METHOD.md), step
+1, and [`AE_TEST.md`](AE_TEST.md)).
+
+**The Noise effect does not make this grain.** The test of [`AE_TEST.md`](AE_TEST.md) put four other noise effects of After
+Effects 2026 in place of Add Grain: Noise, Noise HLS, Fractal Noise and Turbulent Noise. None of them matches the
+drone video (median r -0.006 to +0.006 on 48 frames, against +0.733 for Add Grain at its stated settings). We did not
+test whether the Noise effect repeats, or the Noise effect of older versions.
+
+**Older versions of Add Grain have the same generator.** The plug-in of After Effects CC 12.2.1 (January 2014) has
+it, with one very small difference (below). So do the Windows demo of Grain Surgery 2.0 for After Effects (2002), the
+Visual Infinity plug-in that Add Grain comes from, and the builds of 2025 and 2026.
+
+**We once made the AI's mistake.** Before this repository, this analysis concluded from tutorial videos that the
+noise effects of After Effects show no repeating pattern. Renders of Add Grain on 27 November 2026 showed the repeat,
+and the conclusion was withdrawn ([`../CHANGES.md`](../CHANGES.md)). We think that the repeat is hard to see by eye, because the
+strips change order; a measurement finds it. A description, from an AI or from a tutorial, does not test this. A
+render does (below).
+
+### How the 2014 plug-in was compared with the 2026 plug-in
+
+**The record was weak until 8 December 2026.** One sentence of the README said that the 2014 plug-in has the same
+generator. Under it was one reading of the 2014 machine code by an AI agent, on 29 November 2026. The pages gave no
+addresses for 2014, so nobody could check that reading, and it missed one difference.
+
+**What is new.**
+
+- A second reading, on 8 December 2026, put each step of the 2014 code beside the same step of the 2026 code, in the
+  same machine language (x86_64). [`ALGORITHM.md`](ALGORITHM.md), "How the 2014 build was compared with the 2026
+  build", gives each step with its address in both builds.
+- A new tool, [`../tools/plugin_facts.py`](../tools/plugin_facts.py), finds the constants and the key operations in
+  any copy of the plug-in and prints them with their addresses, for one build or for two side by side. A reader with
+  a Mac can check the claim on their own copy, without our word. The same section says how to take the 2014 plug-in
+  out of Adobe's installer without installing or running it.
+- A separate AI agent then checked every address and every claim of that section against the code. It found no wrong
+  claim and four imprecise details, which are now fixed ([`../CHANGES.md`](../CHANGES.md), 8 December 2026).
+
+**What is the same.** The 12 integer constants of the random-number routine, the 7 floating-point constants of the
+uniform and Gaussian steps, the seed of each frame and of each tile, the restart at each strip, and the parameter
+numbers. So the same settings give the same random numbers in the same order, and the same repeat.
+
+**One difference.** The Gaussian step of 2014 takes a logarithm in 64-bit (`log`); the 2025 and 2026 builds take it
+in 32-bit (`logf`). Only the last bits of a value can change, and a change does not carry on to the next value.
+[`../tools/log_precision.py`](../tools/log_precision.py) repeats both forms on 12,407,642 values, with `logf` modelled
+as the 64-bit log rounded to 32 bits. 11.5 % of the values differ, by at most 2.38 x 10^-7, and in 8 bits 4 of the
+12,407,642 values change by one level. The generator of this repository differs from the 2014 form by at most 2.08 x
+10^-7, and from the 2026 form by at most 2.64 x 10^-7. A change of this size moves a correlation score by less than
+10^-6 (a calculation, not a run of the tests), and this repository gives its scores to 3 decimal places. Two more
+differences are in branches that this work never reaches (a tile seed of 0, and the seed of -2^31); the section
+gives the reasons.
+
+So "the same generator" means the same seeds, the same random numbers and the same order, with values that agree to
+about 2 x 10^-7. It does not mean bit for bit. The README and [`ALGORITHM.md`](ALGORITHM.md) now say so. The drone
+test compares the video with the generator of this repository, not with the 2014 plug-in; the 2014 reading answers
+whether the After Effects of 2014 could make this grain. The code says that it could.
+
+### The limits
+
+- **Nothing from 2014 was run.** This work has no render from an After Effects of 2014 or earlier, and the 2014
+  machine code was not run in an emulator. The comparison reads the code; it does not measure its output.
+- **Few builds.** The builds of 2002 (a Windows demo), January 2014, 2025 and 2026 were read. After Effects CC 2014
+  (13.0) to 2024 were not, and of the Windows builds only the 2002 demo was read.
+- **AI agents only.** Both readings and the check were made by AI agents. No person who reads x86-64 machine code has
+  checked them ([`VERIFY.md`](VERIFY.md), task 1).
+- **The later stages** of Add Grain (blur and color) were not compared between builds.
+- **The other noise effects** were tested only in After Effects 2026, and only for a match with the drone grain.
+
+### What would settle it
+
+A render of Add Grain in an After Effects of 2014 or earlier. [`../aftereffects/make_renders.jsx`](../aftereffects/make_renders.jsx)
+makes the renders, and [`../tools/check_render.py`](../tools/check_render.py) tests them against the generator of this
+repository (README, step 1c), the repeat included. The script has not been run in exactly this form (its parts ran in
+After Effects 2026). If it fails in an old version, please send a report ([`../CONTRIBUTING.md`](../CONTRIBUTING.md)).
+Such a render would test the seeds, the constants and the later stages together. It would not show the logarithm
+difference, which is too small.
+
+The work: section "How the 2014 build was compared with the 2026 build" of [`ALGORITHM.md`](ALGORITHM.md), the two
+tools above, and the entry of 8 December 2026 in [`../CHANGES.md`](../CHANGES.md). To repeat it on a Mac (the commands
+for the 2014 plug-in are in that section):
+
+```bash
+python3 tools/plugin_facts.py "/Applications/Adobe After Effects 2026/Plug-ins/Effects/AddGrain.plugin"
+python3 tools/log_precision.py
+```

@@ -190,7 +190,10 @@ It shows:
 - **The generator.** How Add Grain makes its random numbers ([`docs/ALGORITHM.md`](docs/ALGORITHM.md)). The rule explains the 32-picture
   repeat, the strips that change order, and their width. Read in the plug-in builds of 2002 (Grain Surgery 2.0 for
   After Effects, a Visual Infinity plug-in), January 2014 (After Effects CC 12.2.1, Mac), 2025 and 2026; all have the
-  same generator. The builds in between were not read and are assumed to be the same.
+  same generator. The builds in between were not read and are assumed to be the same. The 2014 build computes one
+  logarithm with more precision than the 2025 and 2026 builds, so its values can differ in their last bits (at most
+  2.4 x 10^-7); how the builds were compared, and what was not checked, is in [`docs/ALGORITHM.md`](docs/ALGORITHM.md),
+  "How the 2014 build was compared with the 2026 build".
 - **The drone video, frames 0-1488** (the first 62 seconds at normal speed; 1,489 of 3,282 frames): the grain is this
   generator's output with Random Seed 0 and frame number = video frame + 36, on a full-frame grain layer (a grain layer
   that covers the whole frame) shown at 2/3 size.
@@ -515,6 +518,7 @@ who argues that the videos are authentic) led to this version.
 | 27 Nov 2026 | Renders of Add Grain show the same repeat. An earlier conclusion of this analysis, that After Effects' noise effects show no such repeat (drawn from tutorial videos), is withdrawn |
 | 28 Nov 2026 | The generator is read from the plug-in code and predicts the grain of both videos; this repository |
 | 29 Nov 2026 | The Add Grain plug-in of After Effects CC 12.2.1 (January 2014) is read: the same generator |
+| 8 Dec 2026 | A second reading puts the 2014 plug-in beside the 2026 plug-in, with a tool that any reader can run on their own copy: the same generator, except one logarithm in 32-bit since 2025 (values differ by at most 2.4 x 10^-7) |
 | 3 Dec 2026 | Part of the drone video's distant clouds is the stock photo Textures.com Aerials0022, which the stock site showed in 2010 (https://github.com/MickWest/MH370x-Drone-Clouds) |
 
 **What is new here:** the generator itself, its prediction of the grain of both videos, the test of whose grain is where
@@ -572,6 +576,7 @@ file.
 | [`tools/addgrain_noise.py`](tools/addgrain_noise.py) | The generator (raw noise of Add Grain), with a self-test |
 | [`tools/reference_c/addgrain_tiles.c`](tools/reference_c/addgrain_tiles.c), [`tools/crosscheck_c.py`](tools/crosscheck_c.py) | A second implementation in C, and the comparison |
 | [`tools/check_render.py`](tools/check_render.py) | Step 1c: the generator against After Effects renders |
+| [`tools/plugin_facts.py`](tools/plugin_facts.py), [`tools/log_precision.py`](tools/log_precision.py) | The facts of the recipe in your own copy of the plug-in (macOS), for one build or side by side; and the size of the one difference between the 2014 and the 2026 builds |
 | [`tools/check_provenance.py`](tools/check_provenance.py), [`tools/stereo_check.py`](tools/stereo_check.py) | Step 2 |
 | [`tools/paste_check.py`](tools/paste_check.py), [`tools/drone_test.py`](tools/drone_test.py) | Step 3 |
 | [`tools/replays.py`](tools/replays.py) | What the drone video holds after frame 1488, and whose grain it carries there |
